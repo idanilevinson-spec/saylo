@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import SiteFooter from "@/components/SiteFooter";
+import { breadcrumbJsonLd, jsonLdHtml } from "@/lib/site/breadcrumbs";
 import {
   BUSINESS_ADDRESS,
   BUSINESS_NAME,
@@ -10,12 +11,27 @@ import {
 
 interface LegalPageProps {
   title: string;
+  // The page's own address ("/terms"), for its breadcrumb in search results.
+  path?: string;
   children: ReactNode;
 }
 
-export default function LegalPage({ title, children }: LegalPageProps) {
+export default function LegalPage({ title, path, children }: LegalPageProps) {
   return (
     <>
+      {path && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: jsonLdHtml(
+              breadcrumbJsonLd([
+                { name: "Saylo", path: "/" },
+                { name: title, path },
+              ]),
+            ),
+          }}
+        />
+      )}
       <section className="px-4 pt-16 pb-8 max-w-2xl mx-auto">
         <h1 className="text-4xl font-bold tracking-tight">{title}</h1>
         <p className="mt-2 text-sm text-muted">עודכן לאחרונה: {LEGAL_UPDATED}</p>

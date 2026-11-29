@@ -15,6 +15,12 @@ const AI_TRAINING_BOTS = [
   "Applebot-Extended",
   "meta-externalagent",
   "Bytespider",
+  "anthropic-ai",
+  "cohere-ai",
+  "Diffbot",
+  "omgili",
+  "AI2Bot",
+  "Timpibot",
 ];
 
 export default function robots(): MetadataRoute.Robots {
@@ -29,6 +35,7 @@ export default function robots(): MetadataRoute.Robots {
           "/admin",
           "/admin/",
           "/consent/",
+          "/guardian-report/",
           "/dashboard",
           "/placement",
           "/learn",
@@ -44,6 +51,10 @@ export default function robots(): MetadataRoute.Robots {
           "/review",
           "/profile",
           "/progress",
+          "/bagrut",
+          "/mistakes",
+          "/patterns",
+          "/practice",
         ],
       },
     ],

@@ -3,7 +3,7 @@ import LegalPage, { ContactDetails, LegalSection, LegalList } from "@/components
 import { CONTACT_EMAIL } from "@/lib/legal/siteInfo";
 import { siteOpenGraph } from "@/lib/og/meta";
 
-const DESCRIPTION = "איזה מידע Saylo אוספת ולמה, איך המידע משמש את מורה ה-AI, עם מי הוא משותף, כמה זמן הוא נשמר ומה הזכויות שלכם.";
+const DESCRIPTION = "איזה מידע Saylo אוספת ולמה, איך המידע משמש את מורה ה-AI, עם מי הוא משותף, כמה זמן הוא נשמר, עוגיות, אבטחת מידע ומה הזכויות שלכם.";
 
 export const metadata: Metadata = {
   title: "מדיניות פרטיות | Saylo",
@@ -22,7 +22,7 @@ function MailLink() {
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="מדיניות פרטיות">
+    <LegalPage title="מדיניות פרטיות" path="/privacy">
       <LegalSection title="מי אחראי על המידע">
         <p>המידע נאסף ומנוהל על ידי העסק שפרטיו להלן. לכל שאלה בנושא פרטיות אפשר לפנות אליו בכל אחת מהדרכים:</p>
         <ContactDetails />

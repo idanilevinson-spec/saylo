@@ -51,6 +51,10 @@ export function learningResourceJsonLd(opts: {
         isAccessibleForFree: true,
         isPartOf: WEBSITE,
         publisher: ORG,
+        // Free to read is not free to reuse: the lesson is Saylo's, and the
+        // terms say what may be done with it (same link as TextRights).
+        copyrightHolder: ORG,
+        license: `${SITE}/terms#intellectual-property`,
       },
       breadcrumbList(opts.trail),
     ],

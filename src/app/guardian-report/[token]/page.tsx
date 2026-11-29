@@ -11,6 +11,8 @@ interface PageProps {
 
 export const metadata: Metadata = {
   title: "דוח פעילות תקופתי — Saylo",
+  // A private step, not a page to find in search.
+  robots: { index: false, follow: false },
 };
 
 interface GuardianReportConsentInfo {
