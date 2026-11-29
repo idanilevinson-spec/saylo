@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import LegalPage, { EmailLink, LegalSection, LegalList } from "@/components/LegalPage";
 import { siteOpenGraph } from "@/lib/og/meta";
 
-const DESCRIPTION = "הצהרת הנגישות של Saylo: התאמות הנגישות שבוצעו באתר ובאפליקציה, מגבלות ידועות, ואיך לפנות אלינו בנושא נגישות.";
+const DESCRIPTION = "הצהרת הנגישות של Saylo: המחויבות שלנו, התאמות הנגישות שבוצעו באתר ובאפליקציה, מגבלות ידועות, ואיך לפנות אלינו בנושא נגישות.";
 
 export const metadata: Metadata = {
   title: "הצהרת נגישות | Saylo",
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function AccessibilityPage() {
   return (
-    <LegalPage title="הצהרת נגישות">
+    <LegalPage title="הצהרת נגישות" path="/accessibility">
       <LegalSection title="המחויבות שלנו לנגישות">
         <p>
           אנחנו ב-Saylo רוצים שכל אחד יוכל ללמוד באתר ובאפליקציה, כולל אנשים עם מוגבלות. אנחנו פועלים להנגשת השירות

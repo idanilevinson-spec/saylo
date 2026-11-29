@@ -11,6 +11,8 @@ interface PageProps {
 
 export const metadata: Metadata = {
   title: "בקשת אישור הורה — Saylo",
+  // A private step, not a page to find in search.
+  robots: { index: false, follow: false },
 };
 
 interface ConsentInfo {

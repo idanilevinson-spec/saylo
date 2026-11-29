@@ -22,8 +22,9 @@ export const revalidate = 3600;
 // are"); then the title and heading shouldn't say it twice.
 const hasHebrew = (s: string) => /[֐-׿]/.test(s);
 
-const grammarDescription = (nameEn: string, level: CefrLevel) =>
-  `הסבר בעברית ל-${nameEn} (רמה ${level}): מתי משתמשים, איך בונים משפט, דוגמאות, והטעויות הנפוצות של דוברי עברית.`;
+// "withPractice" only when the page really shows the "נסו בעצמכם" sentences.
+const grammarDescription = (nameEn: string, level: CefrLevel, withPractice: boolean) =>
+  `הסבר בעברית ל-${nameEn} (רמה ${level}): מתי משתמשים, איך בונים משפט, דוגמאות, והטעויות הנפוצות של דוברי עברית${withPractice ? ", עם משפטים לנסות בעצמכם" : ""}.`;
 
 export async function generateStaticParams() {
   return (await listPublicGrammar()).map((t) => ({ slug: t.slug }));
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const topic = await getPublicGrammar((await params).slug);
   if (!topic) return {};
   const title = grammarTopicTitle(topic.name_en, topic.name_he);
-  const description = grammarDescription(topic.name_en, topic.cefr_level);
+  const description = grammarDescription(topic.name_en, topic.cefr_level, topic.samples.length > 0);
   const path = `/english-grammar/${topic.slug}`;
   return {
     title: `${title} | Saylo`,
@@ -57,7 +58,7 @@ export default async function EnglishGrammarTopic({ params }: { params: Promise<
           __html: jsonLdHtml(
             learningResourceJsonLd({
               name: grammarTopicTitle(topic.name_en, topic.name_he),
-              description: grammarDescription(topic.name_en, topic.cefr_level),
+              description: grammarDescription(topic.name_en, topic.cefr_level, topic.samples.length > 0),
               path: `/english-grammar/${topic.slug}`,
               level: topic.cefr_level,
               resourceType: "Grammar lesson",

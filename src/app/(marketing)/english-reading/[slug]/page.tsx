@@ -26,10 +26,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const text = await getPublicReading((await params).slug);
   if (!text) return {};
   const title = `קטע קריאה באנגלית: ${text.title_en} (${text.cefr_level})`;
-  const description = `${text.title_he}: קטע קריאה באנגלית ברמה ${text.cefr_level}, ${text.words} מילים, עם ${text.questions.length} שאלות הבנה${text.openQuestions.length ? " ושאלות פתוחות" : ""}.`;
+  // Search results cut a title at about 60 characters, so a long English
+  // title gives up the site name, and then the word "קטע", before it is cut.
+  const short = `קריאה באנגלית: ${text.title_en} (${text.cefr_level})`;
+  const pageTitle = [`${title} | Saylo`, title, short].find((t) => t.length <= 60) ?? short;
+  const description = `${text.title_he}: קטע קריאה באנגלית ברמה ${text.cefr_level}, ${text.words} מילים, עם ${text.questions.length} שאלות הבנה${text.openQuestions.length ? " ושאלות פתוחות" : ""}. הקטע והשאלות פתוחים לקריאה בחינם, ובדיקת התשובות ב-Saylo.`;
   const path = `/english-reading/${text.slug}`;
   return {
-    title: `${title} | Saylo`,
+    title: pageTitle,
     description,
     alternates: { canonical: path },
     openGraph: pageOpenGraph(title, description, path),

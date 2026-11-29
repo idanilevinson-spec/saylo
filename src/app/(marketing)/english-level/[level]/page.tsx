@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: { params: Promise<{ level: st
   const level = levelFrom((await params).level);
   if (!level) return {};
   const title = `אנגלית ברמה ${level} (${CEFR_NAME_HE[level]}): מה יודעים ומה לומדים`;
-  const description = `מה אפשר לעשות באנגלית ברמה ${level} לפי סולם CEFR, ודוגמאות אמיתיות למילים, לנושאי הדקדוק ולטקסטים שלומדים ברמה הזו.`;
+  const description = `מה אפשר לעשות באנגלית ברמה ${level} (${CEFR_NAME_HE[level]}) לפי סולם CEFR, ודוגמאות אמיתיות למילים, לנושאי הדקדוק ולטקסטים שלומדים ברמה הזו.`;
   const path = `/english-level/${level.toLowerCase()}`;
   return {
     title: `${title} | Saylo`,

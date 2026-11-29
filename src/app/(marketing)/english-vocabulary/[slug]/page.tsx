@@ -28,7 +28,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     .slice(0, 4)
     .map((w) => w.headword)
     .join(", ");
-  const description = `אוצר מילים באנגלית בנושא ${topic.name_he} (רמה ${topic.cefr_level}): ${sample} ועוד, כל מילה עם תרגום, הגייה ומשפט לדוגמה.`;
+  // The fullest line that still fits the roughly 160 characters search
+  // results show.
+  const lead = `אוצר מילים באנגלית בנושא ${topic.name_he} (רמה ${topic.cefr_level})`;
+  const description =
+    [
+      `${lead}: ${topic.wordCount} מילים, בהן ${sample} ועוד, כל מילה עם תרגום, הגייה, משפט לדוגמה והגדרה באנגלית.`,
+      `${lead}: ${topic.wordCount} מילים, בהן ${sample} ועוד, כל מילה עם תרגום, הגייה ומשפט לדוגמה.`,
+    ].find((d) => d.length <= 160) ?? `${lead}: ${sample} ועוד, כל מילה עם תרגום, הגייה ומשפט לדוגמה.`;
   const path = `/english-vocabulary/${topic.slug}`;
   return {
     title: `${title} | Saylo`,

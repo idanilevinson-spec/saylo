@@ -6,7 +6,7 @@ import { TRIAL_DAYS } from "@/lib/subscriptions/plans";
 import { TRIAL_TEACHER_CONVERSATIONS, TRIAL_TEACHER_MESSAGES } from "@/lib/subscriptions/teacherTrial";
 import { siteOpenGraph } from "@/lib/og/meta";
 
-const DESCRIPTION = "תנאי השימוש ב-Saylo: החשבון, ניסיון חינם, מנוי ותשלום, שימוש הוגן במורה ה-AI, גיל וקטינים, וזכויות ואחריות.";
+const DESCRIPTION = "תנאי השימוש ב-Saylo: החשבון, ניסיון חינם, מנוי ותשלום, שימוש הוגן במורה ה-AI, גיל וקטינים, קניין רוחני, וזכויות ואחריות.";
 
 export const metadata: Metadata = {
   title: "תנאי שימוש | Saylo",
@@ -19,7 +19,7 @@ const linkClass = "text-primary hover:underline";
 
 export default function TermsPage() {
   return (
-    <LegalPage title="תנאי שימוש">
+    <LegalPage title="תנאי שימוש" path="/terms">
       <LegalSection title="כללי">
         <p>
           תנאים אלה חלים על השימוש באתר ובאפליקציה של Saylo, שמופעלים על ידי {BUSINESS_NAME}. פתיחת חשבון או

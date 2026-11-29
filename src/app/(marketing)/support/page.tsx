@@ -5,10 +5,11 @@ import OpenSupportButton from "@/components/support/OpenSupportButton";
 import { siteOpenGraph } from "@/lib/og/meta";
 import { TRIAL_TEACHER_CONVERSATIONS, TRIAL_TEACHER_MESSAGES } from "@/lib/subscriptions/teacherTrial";
 
-const DESCRIPTION = "עזרה ב-Saylo: יצירת קשר, ביטול מנוי, מחיקת חשבון, ותשובות לשאלות נפוצות על המורה, הניסיון והחשבון.";
+const DESCRIPTION =
+  "עזרה ב-Saylo: יצירת קשר, ביטול מנוי, מחיקת חשבון, ותשובות לשאלות נפוצות על המורה, הניסיון והחשבון. אפשר לפנות בצ'אט העזרה או במייל.";
 
 export const metadata: Metadata = {
-  title: "תמיכה | Saylo",
+  title: "תמיכה ויצירת קשר | Saylo",
   description: DESCRIPTION,
   alternates: { canonical: "/support" },
   openGraph: siteOpenGraph("תמיכה", DESCRIPTION, "/support"),
@@ -18,7 +19,7 @@ const linkClass = "text-primary hover:underline";
 
 export default function SupportPage() {
   return (
-    <LegalPage title="תמיכה">
+    <LegalPage title="תמיכה" path="/support">
       <LegalSection title="יצירת קשר">
         <p>
           נתקלתם בבעיה או שיש לכם שאלה? עוזר התמיכה עונה מיד על רוב השאלות, ואפשר גם להשאיר פרטים ונחזור אליכם

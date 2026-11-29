@@ -4,7 +4,7 @@ import LegalPage, { BusinessDetails, EmailLink, LegalSection, LegalList } from "
 import { TRIAL_DAYS } from "@/lib/subscriptions/plans";
 import { siteOpenGraph } from "@/lib/og/meta";
 
-const DESCRIPTION = "ביטול מנוי ב-Saylo: איך עובד החידוש, ביטול החידוש האוטומטי, ביטול עסקה והחזר בתוך 14 ימים, ומנוי שנרכש באפליקציה.";
+const DESCRIPTION = "ביטול מנוי ב-Saylo: איך עובד החידוש, ביטול החידוש האוטומטי, ביטול עסקה והחזר בתוך 14 ימים, מנוי שנרכש באפליקציה ורכישה על ידי קטין.";
 
 export const metadata: Metadata = {
   title: "ביטולים והחזרים | Saylo",
@@ -17,7 +17,7 @@ const linkClass = "text-primary hover:underline";
 
 export default function RefundsPage() {
   return (
-    <LegalPage title="מדיניות ביטולים והחזרים">
+    <LegalPage title="מדיניות ביטולים והחזרים" path="/refunds">
       <LegalSection title="ניסיון חינם">
         <p>
           {TRIAL_DAYS} ימי הניסיון הם בלי כרטיס אשראי ובלי חיוב. אין מה לבטל: אם לא בחרתם מסלול ושילמתם, לא יחויב
