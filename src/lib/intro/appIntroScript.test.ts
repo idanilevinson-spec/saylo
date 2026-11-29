@@ -182,3 +182,37 @@ describe("appIntroScript: the logo waits for a still screen", () => {
     expect(settleAt(() => 932, { withRaf: false })).toBe(0);
   });
 });
+
+// Whether the script asks for the page to be held back under the plate
+// (data-intro-hold): only the iOS app needs that.
+function holdsPage(app: boolean) {
+  const attrs: Record<string, string> = {};
+  const env = {
+    document: { referrer: "", documentElement: { setAttribute: (k: string, v: string) => (attrs[k] = v) } },
+    location: { pathname: "/", search: "" },
+    navigator: { userAgent: "iPhone" },
+    sessionStorage: { getItem: () => null, setItem: () => undefined },
+    localStorage: { getItem: () => null },
+    performance: { getEntriesByType: () => [{ type: "navigate" }] },
+    matchMedia: () => ({ matches: false }),
+    window: app ? { Capacitor: { isNativePlatform: () => true } } : {},
+    requestAnimationFrame: undefined,
+  };
+  const scope = new Proxy(env, {
+    has: (t, k) => k in t,
+    get: (t, k) => (k === Symbol.unscopables ? undefined : (t as Record<string | symbol, unknown>)[k]),
+  });
+  new Function("scope", `with (scope) { ${appIntroScript} }`)(scope);
+  expect(attrs["data-intro"]).toBe("play");
+  return "data-intro-hold" in attrs;
+}
+
+describe("appIntroScript: holding the page under the plate", () => {
+  it("holds it in the iOS app, where the web view draws the page over the plate at launch", () => {
+    expect(holdsPage(true)).toBe(true);
+  });
+
+  it("does not hold it in a browser, so the page's text paints with the first frame", () => {
+    expect(holdsPage(false)).toBe(false);
+  });
+});
