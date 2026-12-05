@@ -7,7 +7,8 @@ import { useAuth } from "@/context/AuthProvider";
 import KidsStationGame, { type KidsStationResult } from "@/components/kids/KidsStationGame";
 import { recordGameAnswer } from "@/lib/games/recordGameAnswer";
 import { saveKidsSession, saveLocalKidsStars } from "@/lib/kids/progressStore";
-import { KIDS_STATIONS, getKidsStation, type KidsStation, type KidsWord } from "@/lib/kids/stations";
+import { KIDS_STATIONS, KIDS_TOWER_SLUG, buildKidsTower, getKidsStation, type KidsStation, type KidsWord } from "@/lib/kids/stations";
+import { shuffle } from "@/lib/utils/shuffle";
 import { updateSrsForVocabularyItem } from "@/lib/srs/queue";
 import { supabase } from "@/lib/supabase/browserClient";
 
@@ -60,10 +61,12 @@ function StationRound({ station, onReplay }: { station: KidsStation; onReplay: (
     );
   }
 
-  const after = KIDS_STATIONS[KIDS_STATIONS.indexOf(station) + 1];
+  const isTower = station.slug === KIDS_TOWER_SLUG;
+  const after = isTower ? undefined : KIDS_STATIONS[KIDS_STATIONS.indexOf(station) + 1];
   return (
     <KidsStationGame
       station={station}
+      skipMeet={isTower}
       onWordSettled={onWordSettled}
       onFinish={onFinish}
       onReplay={onReplay}
@@ -72,12 +75,30 @@ function StationRound({ station, onReplay }: { station: KidsStation; onReplay: (
   );
 }
 
+// The tower's show is a fresh mix each time, so it is drawn after mount
+// (nothing random may run while the server renders) and again per replay.
+function TowerRound({ onReplay }: { onReplay: () => void }) {
+  const [tower, setTower] = useState<KidsStation | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTower(buildKidsTower(shuffle));
+  }, []);
+  if (!tower) return <div className="max-w-xl mx-auto px-4 py-24 text-center text-muted">טוען...</div>;
+  return <StationRound station={tower} onReplay={onReplay} />;
+}
+
 export default function KidsStationPage() {
   const { station: slug } = useParams<{ station: string }>();
   const { loading } = useAuth();
   const [round, setRound] = useState(0);
   const station = getKidsStation(slug);
 
+  if (loading) {
+    return <div className="max-w-xl mx-auto px-4 py-24 text-center text-muted">טוען...</div>;
+  }
+  if (slug === KIDS_TOWER_SLUG) {
+    return <TowerRound key={round} onReplay={() => setRound((r) => r + 1)} />;
+  }
   if (!station) {
     return (
       <div className="max-w-xl mx-auto px-4 py-24 text-center">
@@ -87,9 +108,6 @@ export default function KidsStationPage() {
         </Link>
       </div>
     );
-  }
-  if (loading) {
-    return <div className="max-w-xl mx-auto px-4 py-24 text-center text-muted">טוען...</div>;
   }
   // Keyed by station too: "next station" is a link to the same page file.
   return <StationRound key={`${station.slug}-${round}`} station={station} onReplay={() => setRound((r) => r + 1)} />;

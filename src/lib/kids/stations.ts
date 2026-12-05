@@ -116,7 +116,7 @@ export function getKidsStation(slug: string): KidsStation | undefined {
 
 // ---------- Building one play-through ----------
 
-export type KidsQuestionKind = "listen" | "read";
+export type KidsQuestionKind = "listen" | "read" | "spell";
 
 export interface KidsQuestion {
   kind: KidsQuestionKind;
@@ -124,6 +124,8 @@ export interface KidsQuestion {
   word: KidsWord;
   // listen: four pictures to choose from. read: three written words.
   options: KidsWord[];
+  // spell: the word's own letters, mixed up, to tap back into order.
+  letters: string[];
 }
 
 export const LISTEN_OPTIONS = 4;
@@ -131,29 +133,67 @@ export const READ_OPTIONS = 3;
 
 type Shuffle = <T>(items: T[]) => T[];
 
-// Two rounds over the same six words: first "hear it, tap the picture"
-// (no reading at all), then "see the picture, tap the written word". The
-// distractors come from the same station, so the choice is always between
-// words the child has just met. `shuffle` is passed in so the order can be
-// fixed in tests and so nothing random runs during server rendering.
+// The letters of a word in a mixed order that is never the word itself
+// (a "puzzle" that arrives already solved teaches nothing).
+export function mixLetters(word: string, shuffle: Shuffle): string[] {
+  const letters = word.split("");
+  let mixed = shuffle(letters);
+  if (mixed.join("") === word) mixed = [...mixed].reverse();
+  if (mixed.join("") === word) mixed = [...letters.slice(1), letters[0]];
+  return mixed;
+}
+
+// Three rounds over the same six words, each asking a little more:
+//   listen — hear it, tap the picture (no reading at all);
+//   read   — see the picture, tap the written word (recognising it);
+//   spell  — see the picture, build the word from its letters (producing it).
+// The distractors come from the same station, so the choice is always
+// between words the child has just met. `shuffle` is passed in so the order
+// can be fixed in tests and so nothing random runs during server rendering.
 export function buildKidsQuestions(station: KidsStation, shuffle: Shuffle): KidsQuestion[] {
-  const make = (kind: KidsQuestionKind, optionCount: number): KidsQuestion[] =>
+  const choice = (kind: "listen" | "read", optionCount: number): KidsQuestion[] =>
     shuffle(station.words).map((word) => {
       const others = shuffle(station.words.filter((w) => w.en !== word.en)).slice(0, optionCount - 1);
-      return { kind, word, options: shuffle([word, ...others]) };
+      return { kind, word, options: shuffle([word, ...others]), letters: [] };
     });
-  return [...make("listen", LISTEN_OPTIONS), ...make("read", READ_OPTIONS)];
+  const spell: KidsQuestion[] = shuffle(station.words).map((word) => ({
+    kind: "spell",
+    word,
+    options: [],
+    letters: mixLetters(word.en, shuffle),
+  }));
+  return [...choice("listen", LISTEN_OPTIONS), ...choice("read", READ_OPTIONS), ...spell];
+}
+
+// ---------- The big show (the tower) ----------
+
+// Once every station is on air, the tower at the end of the road opens:
+// the same three rounds, over one word drawn from each station. It is a
+// different mix every time, which gives a child who finished the map a
+// reason to come back.
+export const KIDS_TOWER_SLUG = "tower";
+
+export function buildKidsTower(shuffle: Shuffle): KidsStation {
+  return {
+    slug: KIDS_TOWER_SLUG,
+    nameHe: "השידור הגדול",
+    nameEn: "The big show",
+    cover: "rainbow",
+    words: KIDS_STATIONS.map((station) => shuffle(station.words)[0]),
+  };
 }
 
 // ---------- Stars ----------
 
 export type KidsStars = 1 | 2 | 3;
 
-// Finishing always earns a star: a child is never sent away with nothing.
-// Three stars allow one slip across the twelve questions.
-export function starsFor(wrongTaps: number): KidsStars {
-  if (wrongTaps <= 1) return 3;
-  if (wrongTaps <= 4) return 2;
+// `slips` = how many questions took more than one try. Finishing always
+// earns a star: a child is never sent away with nothing. Three stars allow
+// roughly one slip in ten questions; two stars, one in three.
+export function starsFor(slips: number, total: number): KidsStars {
+  const share = total > 0 ? slips / total : 0;
+  if (share <= 0.12) return 3;
+  if (share <= 0.34) return 2;
   return 1;
 }
 
@@ -170,13 +210,14 @@ export function mergeKidsProgress(a: KidsProgress, b: KidsProgress): KidsProgres
 }
 
 // Anything read back from storage or the database is checked before it is
-// trusted: unknown stations and out-of-range numbers are dropped.
+// trusted: unknown stations and out-of-range numbers are dropped. The
+// tower keeps its stars under its own slug, outside the map's 18.
 export function parseKidsProgress(raw: unknown): KidsProgress {
   if (!raw || typeof raw !== "object") return {};
   const out: KidsProgress = {};
-  for (const station of KIDS_STATIONS) {
-    const value = (raw as Record<string, unknown>)[station.slug];
-    if (value === 1 || value === 2 || value === 3) out[station.slug] = value;
+  for (const slug of [...KIDS_STATIONS.map((s) => s.slug), KIDS_TOWER_SLUG]) {
+    const value = (raw as Record<string, unknown>)[slug];
+    if (value === 1 || value === 2 || value === 3) out[slug] = value;
   }
   return out;
 }

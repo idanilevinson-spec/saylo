@@ -1,9 +1,10 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
 import EnglishText from "@/components/EnglishText";
-import { KIDS_STATIONS, nextKidsStation, totalKidsStars, type KidsProgress } from "@/lib/kids/stations";
+import { KIDS_STATIONS, KIDS_TOWER_SLUG, nextKidsStation, totalKidsStars, type KidsProgress } from "@/lib/kids/stations";
 import Bip from "./Bip";
 import KidsPicture from "./KidsPicture";
 
@@ -20,6 +21,10 @@ const RIGHT = 71;
 
 const stationX = (i: number) => (i % 2 === 0 ? RIGHT : LEFT);
 const stationY = (i: number) => TOP + i * STEP;
+
+// Set by the game when a station is finished, read once by the map so Bip
+// can be seen walking on from there instead of just appearing further along.
+export const KIDS_FROM_KEY = "saylo-kids-from";
 
 export function Star({ on, size = 18, className = "" }: { on: boolean; size?: number; className?: string }) {
   return (
@@ -42,7 +47,8 @@ export default function KidsMap({ progress, stationHref = (slug) => `/games/kids
   const maxStars = KIDS_STATIONS.length * 3;
   const allDone = next === null;
   const lastY = stationY(KIDS_STATIONS.length - 1);
-  const height = lastY + TOWER + 40;
+  // The open tower carries a label with stars, which needs more ground.
+  const height = lastY + TOWER + (allDone ? 120 : 40);
   const towerY = lastY + TOWER - 36;
 
   // The road: a smooth S through every station, then on to the tower.
@@ -57,6 +63,45 @@ export default function KidsMap({ progress, stationHref = (slug) => `/games/kids
     .join(" ");
 
   const nextIndex = next ? KIDS_STATIONS.indexOf(next) : -1;
+
+  // Where Bip stands: beside the next station, or beside the tower once
+  // every station is on air.
+  const beside = (i: number) => ({ left: `${stationX(i) === RIGHT ? RIGHT - 37 : LEFT + 37}%`, top: stationY(i) - 4 });
+  const home = nextIndex >= 0 ? beside(nextIndex) : { left: "24%", top: towerY - 34 };
+  const [walkFrom, setWalkFrom] = useState<number | null>(null);
+  const [walking, setWalking] = useState(false);
+  // Read once and kept: an effect can run twice (React's strict mode), and
+  // the second run must still know where Bip is walking from.
+  const cameFrom = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (cameFrom.current === undefined) {
+      cameFrom.current = null;
+      try {
+        cameFrom.current = window.sessionStorage.getItem(KIDS_FROM_KEY);
+        window.sessionStorage.removeItem(KIDS_FROM_KEY);
+      } catch {
+        // No storage: Bip simply stands at the next station.
+      }
+    }
+    const from = KIDS_STATIONS.findIndex((s) => s.slug === cameFrom.current);
+    if (from < 0 || from === nextIndex) return;
+    // Start where the child just was, then walk on.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setWalkFrom(from);
+    const go = setTimeout(() => {
+      setWalkFrom(null);
+      setWalking(true);
+    }, 450);
+    const stop = setTimeout(() => setWalking(false), 450 + 1150);
+    return () => {
+      clearTimeout(go);
+      clearTimeout(stop);
+    };
+    // Read once, when the map opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const bipSpot = walkFrom !== null ? beside(walkFrom) : home;
+  const towerStars = progress[KIDS_TOWER_SLUG] ?? 0;
 
   return (
     <div className="kids-world max-w-xl mx-auto px-4 pt-6 pb-12">
@@ -132,32 +177,54 @@ export default function KidsMap({ progress, stationHref = (slug) => `/games/kids
           })}
         </ol>
 
-        {/* Bip waits beside the next station, on the road's free side. */}
-        {nextIndex >= 0 && (
-          <Bip
-            mood="idle"
-            className="kids-map-bip"
-            style={{ left: `${stationX(nextIndex) === RIGHT ? RIGHT - 37 : LEFT + 37}%`, top: stationY(nextIndex) - 4 }}
-          />
-        )}
+        <Bip
+          mood={allDone && walkFrom === null && !walking ? "cheer" : "idle"}
+          className="kids-map-bip"
+          style={bipSpot}
+          {...{ "data-walking": walking }}
+        />
 
-        <div
-          className="kids-tower absolute -translate-x-1/2 flex flex-col items-center"
-          data-on={allDone}
-          style={{ left: "50%", top: towerY - 74 }}
-        >
-          {allDone && <Bip mood="cheer" className="w-16 absolute -top-2 start-[-64px]" />}
-          <svg viewBox="0 0 80 96" width="80" height="96" aria-hidden="true">
-            <path className="kids-tower-wave" d="M26 20a16 16 0 0 1 0-18M54 20a16 16 0 0 0 0-18" />
-            <path className="kids-tower-wave" d="M16 26a28 28 0 0 1 0-30M64 26a28 28 0 0 0 0-30" style={{ animationDelay: "0.25s" }} />
-            <circle className="kids-tower-lamp" cx="40" cy="11" r="7" />
-            <path className="kids-tower-frame" d="M40 20 22 92M40 20l18 72M30 58h20M26 76h28M34 40h12M30 58l24 18M50 58 26 76M34 40l16 18M46 40 30 58" />
-          </svg>
-          <p className="mt-1 text-xs font-bold text-center w-40">
-            {allDone ? "כל התחנות משדרות. כל הכבוד!" : "המגדל יידלק כשכל התחנות ישדרו"}
-          </p>
-        </div>
+        {allDone ? (
+          <Link
+            href={stationHref(KIDS_TOWER_SLUG)}
+            className="kids-tower kids-tower-link absolute -translate-x-1/2 flex flex-col items-center"
+            data-on="true"
+            style={{ left: "50%", top: towerY - 74 }}
+            aria-label={`השידור הגדול: כל המילים יחד. ${towerStars ? `${towerStars} כוכבים מתוך 3` : "עוד לא שיחקתם"}`}
+          >
+            <TowerArt />
+            <span className="kids-station-label !mt-1" aria-hidden="true">
+              <span className="block font-bold text-[0.95rem]">השידור הגדול</span>
+              <span className="block text-xs text-muted whitespace-nowrap">מילה מכל תחנה</span>
+              <span className="mt-1 flex justify-center gap-0.5" dir="ltr">
+                {[1, 2, 3].map((n) => (
+                  <Star key={n} on={towerStars >= n} size={17} />
+                ))}
+              </span>
+            </span>
+          </Link>
+        ) : (
+          <div
+            className="kids-tower absolute -translate-x-1/2 flex flex-col items-center"
+            data-on="false"
+            style={{ left: "50%", top: towerY - 74 }}
+          >
+            <TowerArt />
+            <p className="mt-1 text-xs font-bold text-center w-44">כשכל התחנות ישדרו, המגדל ייפתח</p>
+          </div>
+        )}
       </nav>
     </div>
+  );
+}
+
+function TowerArt() {
+  return (
+    <svg viewBox="0 0 80 96" width="80" height="96" aria-hidden="true">
+      <path className="kids-tower-wave" d="M26 20a16 16 0 0 1 0-18M54 20a16 16 0 0 0 0-18" />
+      <path className="kids-tower-wave" d="M16 26a28 28 0 0 1 0-30M64 26a28 28 0 0 0 0-30" style={{ animationDelay: "0.25s" }} />
+      <circle className="kids-tower-lamp" cx="40" cy="11" r="7" />
+      <path className="kids-tower-frame" d="M40 20 22 92M40 20l18 72M30 58h20M26 76h28M34 40h12M30 58l24 18M50 58 26 76M34 40l16 18M46 40 30 58" />
+    </svg>
   );
 }

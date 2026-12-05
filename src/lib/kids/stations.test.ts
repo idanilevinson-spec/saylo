@@ -4,6 +4,8 @@ import {
   LISTEN_OPTIONS,
   READ_OPTIONS,
   buildKidsQuestions,
+  buildKidsTower,
+  mixLetters,
   mergeKidsProgress,
   nextKidsStation,
   parseKidsProgress,
@@ -37,35 +39,54 @@ describe("kids stations content", () => {
 
 describe("buildKidsQuestions", () => {
   for (const shuffle of [keepOrder, reverse]) {
-    it(`asks every word once per round, with the answer among the options (${shuffle.name})`, () => {
-      for (const station of KIDS_STATIONS) {
+    it(`asks every word once per round, with the answer always reachable (${shuffle.name})`, () => {
+      for (const station of [...KIDS_STATIONS, buildKidsTower(shuffle)]) {
         const questions = buildKidsQuestions(station, shuffle);
-        expect(questions).toHaveLength(12);
+        expect(questions).toHaveLength(18);
         const listen = questions.slice(0, 6);
-        const read = questions.slice(6);
+        const read = questions.slice(6, 12);
+        const spell = questions.slice(12);
         expect(listen.every((q) => q.kind === "listen" && q.options.length === LISTEN_OPTIONS)).toBe(true);
         expect(read.every((q) => q.kind === "read" && q.options.length === READ_OPTIONS)).toBe(true);
-        for (const round of [listen, read]) {
+        expect(spell.every((q) => q.kind === "spell")).toBe(true);
+        for (const round of [listen, read, spell]) {
           expect(new Set(round.map((q) => q.word.en)).size).toBe(6);
         }
-        for (const q of questions) {
+        for (const q of [...listen, ...read]) {
           const names = q.options.map((o) => o.en);
           expect(names).toContain(q.word.en);
           expect(new Set(names).size).toBe(names.length);
         }
+        for (const q of spell) {
+          expect([...q.letters].sort().join("")).toBe(q.word.en.split("").sort().join(""));
+          expect(q.letters.join("")).not.toBe(q.word.en);
+        }
       }
     });
   }
+
+  it("never hands over a word already in order", () => {
+    expect(mixLetters("cat", keepOrder).join("")).toBe("tac");
+    expect(mixLetters("egg", keepOrder).join("")).toBe("gge");
+    expect(mixLetters("bed", reverse).join("")).toBe("deb");
+  });
+
+  it("builds the tower from one word of each station", () => {
+    const tower = buildKidsTower(keepOrder);
+    expect(tower.words).toHaveLength(KIDS_STATIONS.length);
+    tower.words.forEach((word, i) => expect(KIDS_STATIONS[i].words).toContainEqual(word));
+  });
 });
 
 describe("stars and progress", () => {
-  it("always gives at least one star and three for at most one slip", () => {
-    expect(starsFor(0)).toBe(3);
-    expect(starsFor(1)).toBe(3);
-    expect(starsFor(2)).toBe(2);
-    expect(starsFor(4)).toBe(2);
-    expect(starsFor(5)).toBe(1);
-    expect(starsFor(40)).toBe(1);
+  it("always gives at least one star and three for about one slip in ten", () => {
+    expect(starsFor(0, 18)).toBe(3);
+    expect(starsFor(2, 18)).toBe(3);
+    expect(starsFor(3, 18)).toBe(2);
+    expect(starsFor(6, 18)).toBe(2);
+    expect(starsFor(7, 18)).toBe(1);
+    expect(starsFor(18, 18)).toBe(1);
+    expect(starsFor(0, 0)).toBe(3);
   });
 
   it("keeps the best stars when merging", () => {
@@ -77,7 +98,7 @@ describe("stars and progress", () => {
   });
 
   it("drops unknown stations and bad values when parsing", () => {
-    expect(parseKidsProgress({ animals: 3, food: 7, nope: 2, home: "3" })).toEqual({ animals: 3 });
+    expect(parseKidsProgress({ animals: 3, food: 7, nope: 2, home: "3", tower: 2 })).toEqual({ animals: 3, tower: 2 });
     expect(parseKidsProgress(null)).toEqual({});
     expect(parseKidsProgress("x")).toEqual({});
   });

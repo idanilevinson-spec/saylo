@@ -380,3 +380,65 @@
 :root[data-a11y-motion="reduced"] .kids-world .bip[data-mood="cheer"] .bip-signal { opacity: 1; }
 :root[data-a11y-motion="reduced"] .kids-world .bip[data-mood="oops"] .bip-body { transform: rotate(-5deg); }
 :root[data-a11y-motion="reduced"] .kids-world .kids-station[data-next="true"] .kids-station-disc::after { display: none; }
+
+/* ---------- The spelling round ---------- */
+
+.kids-slots { display: flex; justify-content: center; gap: 6px; }
+.kids-slots span {
+  flex: 1 1 0;
+  max-width: 2.6rem;
+  height: 3.2rem;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-content);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  border-bottom: 4px solid var(--card-border);
+  transition: border-color 160ms;
+}
+.kids-slots span[data-filled="true"] { border-color: var(--primary); animation: kids-letter 260ms var(--ease-out); }
+.kids-slots[data-solved="true"] span { border-color: var(--success); color: var(--success); }
+@keyframes kids-letter {
+  from { transform: translateY(10px) scale(0.6); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.kids-tile {
+  width: 3.5rem;
+  height: 3.75rem;
+  border-radius: 0.9rem;
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1;
+}
+/* A placed tile leaves its seat empty rather than closing the row up, so
+   the remaining letters don't move under the child's finger. */
+.kids-choice[data-state="used"] { visibility: hidden; }
+.kids-choice[data-state="nope"] { animation: game-shake 320ms cubic-bezier(0.36, 0.07, 0.19, 0.97); border-color: var(--danger); }
+
+/* The picture on a "meet" card answers a tap with a wiggle. */
+.kids-wiggle { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.kids-wiggle:active svg { animation: kids-wiggle 420ms var(--ease-out); }
+@keyframes kids-wiggle {
+  30% { transform: rotate(-7deg) scale(1.05); }
+  65% { transform: rotate(5deg) scale(1.03); }
+}
+
+/* Bip walking from the station just finished to the next one. */
+.kids-map-bip { transition: left 1100ms var(--ease-in-out), top 1100ms var(--ease-in-out); }
+.kids-map-bip[data-walking="true"] .bip-body { animation: bip-walk 280ms ease-in-out infinite; }
+@keyframes bip-walk {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: translateY(-5px) rotate(4deg); }
+}
+
+/* The tower once it is open for the big show. */
+.kids-tower-link { border-radius: 1rem; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.kids-tower-link:focus-visible { outline: 3px solid var(--primary); outline-offset: 4px; }
+.kids-tower-link:active svg { transform: translateY(3px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .kids-world .kids-map-bip { transition: none; }
+}
+:root[data-a11y-motion="reduced"] .kids-world .kids-map-bip { transition: none; }

@@ -16,9 +16,10 @@ interface BipProps {
   // Changing this restarts the reaction even when the mood stays the same
   // (two right answers in a row should both get a jump).
   beat?: number | string;
+  "data-walking"?: boolean;
 }
 
-export default function Bip({ mood = "idle", className = "", style, beat }: BipProps) {
+export default function Bip({ mood = "idle", className = "", style, beat, "data-walking": walking }: BipProps) {
   return (
     <svg
       key={beat}
@@ -26,6 +27,7 @@ export default function Bip({ mood = "idle", className = "", style, beat }: BipP
       className={`bip ${className}`}
       data-mood={mood}
       style={style}
+      data-walking={walking}
       aria-hidden="true"
       focusable="false"
     >
