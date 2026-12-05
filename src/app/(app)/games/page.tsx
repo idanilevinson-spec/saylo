@@ -21,6 +21,7 @@ import {
 import { useAuth } from "@/context/AuthProvider";
 import { supabase } from "@/lib/supabase/browserClient";
 import MotionLink from "@/components/MotionLink";
+import KidsPicture from "@/components/kids/KidsPicture";
 import type { VocabularyGameType } from "@/types/database";
 
 interface GameEntry {
@@ -203,6 +204,25 @@ export default function GamesHubPage() {
         )}
       </div>
 
+      {/* Learners under 13 get the picture-and-sound world first: it needs
+          no reading in English, which the games below all do. */}
+      {profile?.age_band === "child" && (
+        <Link
+          href="/games/kids"
+          className="game-press lit-plate group relative overflow-hidden mt-8 flex items-center gap-4 bg-card border border-primary/50 rounded-lg p-5 sm:p-6 hover:border-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+        >
+          <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-primary" />
+          <span className="inline-flex w-16 h-16 shrink-0 items-center justify-center rounded-full bg-[#fffaf0] border-2 border-[#ecdcb7]">
+            <KidsPicture name="cat" className="w-11 h-11" />
+          </span>
+          <span className="flex-1 min-w-0">
+            <span className="block text-lg font-bold">מסע התחנות</span>
+            <span className="mt-0.5 block text-sm text-muted">שש תחנות של תמונות וצלילים. מקשיבים, רואים, בוחרים, ואוספים כוכבים.</span>
+          </span>
+          <ChevronLeft size={20} aria-hidden="true" className="text-primary shrink-0 transition-transform group-hover:-translate-x-0.5" />
+        </Link>
+      )}
+
       {/* The one featured action: today's challenge, built from the words
           due for review, with its once-a-day bonus. */}
       <section
@@ -309,9 +329,25 @@ export default function GamesHubPage() {
         </div>
       </section>
 
+      {profile?.age_band !== "child" && (
+        <Link
+          href="/games/kids"
+          className="lit-plate lit-hover group mt-10 flex items-center gap-4 rounded-lg border border-card-border p-4 hover:border-primary/40 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+        >
+          <span className="inline-flex w-9 h-9 shrink-0 items-center justify-center rounded-full bg-[#fffaf0] border border-[#ecdcb7]">
+            <KidsPicture name="cat" className="w-6 h-6" />
+          </span>
+          <span className="flex-1 min-w-0">
+            <span className="font-bold">מסע התחנות</span>
+            <span className="block text-sm text-muted">משחק תמונות וצלילים לילדים ולמתחילים, בלי צורך לקרוא באנגלית</span>
+          </span>
+          <ChevronLeft size={18} aria-hidden="true" className="text-muted shrink-0 transition-transform group-hover:-translate-x-0.5" />
+        </Link>
+      )}
+
       <Link
         href="/games/leaderboard"
-        className="lit-plate lit-hover group mt-10 flex items-center gap-4 rounded-lg border border-card-border p-4 hover:border-primary/40 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+        className={`lit-plate lit-hover group ${profile?.age_band === "child" ? "mt-10" : "mt-3"} flex items-center gap-4 rounded-lg border border-card-border p-4 hover:border-primary/40 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2`}
       >
         <Trophy size={20} aria-hidden="true" className="text-accent-hover shrink-0" />
         <span className="flex-1 min-w-0">
