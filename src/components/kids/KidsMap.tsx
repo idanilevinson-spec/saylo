@@ -86,7 +86,7 @@ export default function KidsMap({ progress, stationHref = (slug) => `/games/kids
     const from = KIDS_STATIONS.findIndex((s) => s.slug === cameFrom.current);
     if (from < 0 || from === nextIndex) return;
     // Start where the child just was, then walk on.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+     
     setWalkFrom(from);
     const go = setTimeout(() => {
       setWalkFrom(null);
