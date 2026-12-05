@@ -1,0 +1,444 @@
+/* The kids' world ("מסע התחנות"). Everything here is scoped under
+   .kids-world, so nothing leaks into the rest of the app: this is a
+   separate skin for young learners, not a change to the app's own look.
+
+   Scene colours are flat fields (no gradients), in a day and a night
+   version that follow the app's theme. Picture cards stay light in both,
+   like real flash cards, so the drawings never sit on a dark surface. */
+
+.kids-world {
+  --kids-sky: #d9ecff;
+  --kids-hill-far: #a9dcbc;
+  --kids-hill-near: #77c596;
+  --kids-road: #fff3d1;
+  --kids-road-dash: #e2b657;
+  --kids-card: #fffaf0;
+  --kids-card-edge: #ecdcb7;
+  --kids-card-ink: #27364f;
+  --kids-star: #f2a900;
+  --kids-star-off: color-mix(in srgb, var(--foreground) 16%, transparent);
+  --kids-lamp: #e5484d;
+  --bip: var(--primary);
+  --bip-dark: color-mix(in srgb, var(--primary) 68%, #05102b);
+  --bip-ink: #1b2233;
+}
+
+:root[data-theme="dark"] .kids-world {
+  --kids-sky: #101b36;
+  --kids-hill-far: #1c4744;
+  --kids-hill-near: #163a3c;
+  --kids-road: #2c3550;
+  --kids-road-dash: #f2c45a;
+  --kids-card: #fdf6e4;
+  --kids-card-edge: #d9c89f;
+  --kids-star: #ffc93c;
+  --bip-dark: color-mix(in srgb, var(--primary) 62%, #05102b);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .kids-world {
+    --kids-sky: #101b36;
+    --kids-hill-far: #1c4744;
+    --kids-hill-near: #163a3c;
+    --kids-road: #2c3550;
+    --kids-road-dash: #f2c45a;
+    --kids-card: #fdf6e4;
+    --kids-card-edge: #d9c89f;
+    --kids-star: #ffc93c;
+    --bip-dark: color-mix(in srgb, var(--primary) 62%, #05102b);
+  }
+}
+
+/* ---------- The map ---------- */
+
+.kids-scene {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  background: var(--kids-sky);
+  isolation: isolate;
+}
+.kids-scene-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.kids-hill-far { fill: var(--kids-hill-far); }
+.kids-hill-near { fill: var(--kids-hill-near); }
+.kids-road-bed {
+  fill: none;
+  stroke: var(--kids-road);
+  stroke-width: 30px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.kids-road-line {
+  fill: none;
+  stroke: var(--kids-road-dash);
+  stroke-width: 3px;
+  stroke-linecap: round;
+  stroke-dasharray: 2 13;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Sun by day, moon by night. */
+.kids-sky-light { position: absolute; top: 14px; inset-inline-end: 16px; width: 44px; height: 44px; }
+.kids-moon { display: none; }
+:root[data-theme="dark"] .kids-world .kids-sun { display: none; }
+:root[data-theme="dark"] .kids-world .kids-moon { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .kids-world .kids-sun { display: none; }
+  :root:not([data-theme="light"]) .kids-world .kids-moon { display: block; }
+}
+
+.kids-station {
+  position: absolute;
+  width: 148px;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  border-radius: 1rem;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.kids-station:focus-visible { outline: 3px solid var(--primary); outline-offset: 4px; }
+
+.kids-card {
+  background: var(--kids-card);
+  border: 2px solid var(--kids-card-edge);
+  box-shadow: 0 5px 0 var(--kids-card-edge), 0 10px 18px rgb(20 30 60 / 0.16);
+  color: var(--kids-card-ink);
+}
+.kids-station-disc {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+}
+.kids-station:active .kids-station-disc {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--kids-card-edge), 0 3px 8px rgb(20 30 60 / 0.16);
+}
+@media (hover: hover) {
+  .kids-station:hover .kids-station-disc { transform: translateY(-3px); }
+}
+.kids-station[data-next="true"] .kids-station-disc {
+  border-color: var(--primary);
+  box-shadow: 0 5px 0 var(--primary), 0 10px 18px rgb(20 30 60 / 0.2);
+}
+/* The next station breathes, so the eye lands on it without any text. */
+.kids-station[data-next="true"] .kids-station-disc::after {
+  content: "";
+  position: absolute;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  border: 3px solid var(--primary);
+  animation: kids-ring 2.2s var(--ease-out) infinite;
+  pointer-events: none;
+}
+@keyframes kids-ring {
+  from { transform: scale(1); opacity: 0.7; }
+  to { transform: scale(1.45); opacity: 0; }
+}
+
+.kids-station-label {
+  margin-top: 12px;
+  padding: 5px 12px 6px;
+  border-radius: 0.75rem;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  line-height: 1.2;
+}
+
+.kids-star { fill: var(--kids-star-off); transition: fill 200ms; }
+.kids-star[data-on="true"] { fill: var(--kids-star); }
+
+/* Bip on the map: standing beside the next station. */
+.kids-map-bip {
+  position: absolute;
+  width: 78px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* The tower at the end of the road. Its lamp lights when every station
+   has been played. */
+.kids-tower-frame { fill: none; stroke: var(--foreground); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0.75; }
+.kids-tower-lamp { fill: var(--kids-star-off); }
+.kids-tower[data-on="true"] .kids-tower-lamp { fill: var(--kids-lamp); animation: kids-lamp 1.6s ease-in-out infinite; }
+.kids-tower-wave { fill: none; stroke: var(--kids-lamp); stroke-width: 3; stroke-linecap: round; opacity: 0; }
+.kids-tower[data-on="true"] .kids-tower-wave { animation: kids-wave 1.6s var(--ease-out) infinite; }
+@keyframes kids-lamp { 50% { opacity: 0.45; } }
+@keyframes kids-wave {
+  0% { opacity: 0; transform: scale(0.7); }
+  30% { opacity: 0.9; }
+  100% { opacity: 0; transform: scale(1.15); }
+}
+.kids-tower-wave { transform-box: fill-box; transform-origin: center; }
+
+/* ---------- Play ---------- */
+
+.kids-progress { display: flex; gap: 4px; }
+.kids-progress span {
+  flex: 1;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--card-border);
+  transition: background-color 220ms;
+}
+.kids-progress span[data-state="done"] { background: var(--success); }
+.kids-progress span[data-state="now"] { background: var(--primary); }
+/* A wider gap between the listening round and the reading round. */
+.kids-progress span[data-break="true"] { margin-inline-start: 8px; }
+
+.kids-choice {
+  position: relative;
+  border-radius: 1.1rem;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 140ms var(--ease-out), box-shadow 140ms var(--ease-out), opacity 200ms, border-color 160ms;
+}
+.kids-choice:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+.kids-choice:not(:disabled):active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--kids-card-edge), 0 3px 8px rgb(20 30 60 / 0.16);
+}
+@media (hover: hover) {
+  .kids-choice:not(:disabled):hover { border-color: var(--primary); }
+}
+.kids-choice[data-state="wrong"] {
+  opacity: 0.4;
+  animation: game-shake 320ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+.kids-choice[data-state="right"] {
+  border-color: var(--success);
+  box-shadow: 0 5px 0 var(--success), 0 10px 18px rgb(20 30 60 / 0.16);
+  animation: kids-pop 460ms var(--ease-out);
+}
+.kids-choice[data-state="idle-locked"] { opacity: 0.4; }
+@keyframes kids-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.08) rotate(-2deg); }
+  100% { transform: scale(1); }
+}
+
+.kids-listen {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--primary);
+  color: var(--primary-ink);
+  box-shadow: 0 6px 0 var(--bip-dark), 0 12px 20px rgb(20 30 60 / 0.22);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
+}
+.kids-listen:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--bip-dark), 0 3px 8px rgb(20 30 60 / 0.2); }
+.kids-listen:focus-visible { outline: 3px solid var(--foreground); outline-offset: 4px; }
+.kids-listen[data-size="sm"] { width: 56px; height: 56px; box-shadow: 0 4px 0 var(--bip-dark), 0 8px 14px rgb(20 30 60 / 0.2); }
+.kids-listen svg { animation: kids-speaker 1.8s ease-in-out infinite; }
+@keyframes kids-speaker { 50% { transform: scale(1.12); } }
+
+.kids-button {
+  min-height: 56px;
+  padding: 0 1.5rem;
+  border-radius: 1rem;
+  font-weight: 700;
+  font-size: 1.1rem;
+  background: var(--primary);
+  color: var(--primary-ink);
+  box-shadow: 0 5px 0 var(--bip-dark);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.kids-button:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--bip-dark); }
+.kids-button:focus-visible { outline: 3px solid var(--foreground); outline-offset: 3px; }
+.kids-button[data-tone="quiet"] {
+  background: var(--card);
+  color: var(--foreground);
+  border: 2px solid var(--card-border);
+  box-shadow: 0 5px 0 var(--card-border);
+}
+.kids-button[data-tone="quiet"]:active { box-shadow: 0 1px 0 var(--card-border); }
+
+/* One card sliding in per question / per new word. */
+.kids-enter { animation: kids-enter 320ms var(--ease-out) both; }
+@keyframes kids-enter {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+/* The finish: stars land one after another. */
+.kids-star-land { animation: kids-star-land 520ms var(--ease-out) both; }
+@keyframes kids-star-land {
+  0% { opacity: 0; transform: translateY(-26px) scale(0.3) rotate(-40deg); }
+  70% { opacity: 1; transform: translateY(0) scale(1.18) rotate(6deg); }
+  100% { opacity: 1; transform: none; }
+}
+.kids-onair {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.9rem 0.2rem;
+  border-radius: 0.5rem;
+  background: var(--kids-lamp);
+  color: #fff;
+  letter-spacing: 0.08em;
+}
+.kids-onair i { width: 9px; height: 9px; border-radius: 50%; background: #fff; animation: kids-lamp 1.2s ease-in-out infinite; }
+
+/* ---------- Bip ---------- */
+
+.bip { overflow: visible; }
+.bip-fill { fill: var(--bip); }
+.bip-fill-dark { fill: var(--bip-dark); }
+.bip-stroke { stroke: var(--bip-dark); }
+.bip-bulb { fill: var(--kids-star); }
+.bip-ink { fill: var(--bip-ink); }
+.bip-shine { stroke: #fff; opacity: 0.4; }
+.bip-cheek { fill: #f29bb2; opacity: 0.75; }
+.bip-shadow { fill: rgb(10 20 50 / 0.18); transform-box: fill-box; transform-origin: center; }
+.bip-signal { stroke: var(--accent); opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; }
+.bip-mouth { stroke: var(--bip-ink); fill: none; display: none; }
+.bip-mouth-open { fill: var(--bip-ink); stroke: none; }
+.bip-body, .bip-eyes, .bip-antenna, .bip-pupils { transform-box: fill-box; }
+.bip-body { transform-origin: 50% 100%; }
+.bip-eyes { transform-origin: center; }
+.bip-antenna { transform-origin: 50% 100%; }
+
+/* idle: a slow bob, a blink, the antenna swaying */
+.bip[data-mood="idle"] .bip-mouth-smile { display: block; }
+.bip[data-mood="idle"] .bip-body { animation: bip-bob 3.2s ease-in-out infinite; }
+.bip[data-mood="idle"] .bip-eyes { animation: bip-blink 4.4s infinite; }
+.bip[data-mood="idle"] .bip-antenna { animation: bip-sway 3.2s ease-in-out infinite; }
+@keyframes bip-bob { 50% { transform: translateY(-3px); } }
+@keyframes bip-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.08); } }
+@keyframes bip-sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+
+/* happy: one jump with a squash on landing, signal arcs out of the antenna */
+.bip[data-mood="happy"] .bip-mouth-open { display: block; }
+.bip[data-mood="happy"] .bip-body { animation: bip-jump 720ms var(--ease-out); }
+.bip[data-mood="happy"] .bip-shadow { animation: bip-shadow 720ms var(--ease-out); }
+.bip[data-mood="happy"] .bip-signal { animation: bip-signal 720ms var(--ease-out); }
+@keyframes bip-jump {
+  0% { transform: scale(1.08, 0.9); }
+  35% { transform: translateY(-24px) scale(0.95, 1.07); }
+  70% { transform: translateY(0) scale(1.07, 0.92); }
+  100% { transform: none; }
+}
+@keyframes bip-shadow { 35% { transform: scale(0.62); opacity: 0.6; } }
+@keyframes bip-signal {
+  0% { opacity: 0; transform: translateY(6px) scale(0.6); }
+  40% { opacity: 1; transform: translateY(-24px) scale(1); }
+  100% { opacity: 0; transform: translateY(-30px) scale(1.15); }
+}
+
+/* oops: a head tilt and a look down — sympathy, not a telling-off */
+.bip[data-mood="oops"] .bip-mouth-oops { display: block; }
+.bip[data-mood="oops"] .bip-body { animation: bip-tilt 620ms var(--ease-out) forwards; }
+.bip[data-mood="oops"] .bip-pupils { transform: translateY(3.500px); transition: transform 200ms; }
+@keyframes bip-tilt {
+  0% { transform: none; }
+  40% { transform: rotate(-9deg); }
+  100% { transform: rotate(-5deg); }
+}
+
+/* cheer: keeps dancing on the finish screen */
+.bip[data-mood="cheer"] .bip-mouth-open { display: block; }
+.bip[data-mood="cheer"] .bip-body { animation: bip-jump 760ms var(--ease-out) infinite; }
+.bip[data-mood="cheer"] .bip-shadow { animation: bip-shadow 760ms var(--ease-out) infinite; }
+.bip[data-mood="cheer"] .bip-signal { animation: bip-signal 760ms var(--ease-out) infinite; }
+
+/* ---------- Reduced motion: everything holds still, states still show ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .kids-world *, .kids-world *::after { animation: none !important; }
+  .kids-world .bip[data-mood="happy"] .bip-signal,
+  .kids-world .bip[data-mood="cheer"] .bip-signal { opacity: 1; }
+  .kids-world .bip[data-mood="oops"] .bip-body { transform: rotate(-5deg); }
+  .kids-world .kids-station[data-next="true"] .kids-station-disc::after { display: none; }
+}
+:root[data-a11y-motion="reduced"] .kids-world *,
+:root[data-a11y-motion="reduced"] .kids-world *::after { animation: none !important; }
+:root[data-a11y-motion="reduced"] .kids-world .bip[data-mood="happy"] .bip-signal,
+:root[data-a11y-motion="reduced"] .kids-world .bip[data-mood="cheer"] .bip-signal { opacity: 1; }
+:root[data-a11y-motion="reduced"] .kids-world .bip[data-mood="oops"] .bip-body { transform: rotate(-5deg); }
+:root[data-a11y-motion="reduced"] .kids-world .kids-station[data-next="true"] .kids-station-disc::after { display: none; }
+
+/* ---------- The spelling round ---------- */
+
+.kids-slots { display: flex; justify-content: center; gap: 6px; }
+.kids-slots span {
+  flex: 1 1 0;
+  max-width: 2.6rem;
+  height: 3.2rem;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-content);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  border-bottom: 4px solid var(--card-border);
+  transition: border-color 160ms;
+}
+.kids-slots span[data-filled="true"] { border-color: var(--primary); animation: kids-letter 260ms var(--ease-out); }
+.kids-slots[data-solved="true"] span { border-color: var(--success); color: var(--success); }
+@keyframes kids-letter {
+  from { transform: translateY(10px) scale(0.6); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.kids-tile {
+  width: 3.5rem;
+  height: 3.75rem;
+  border-radius: 0.9rem;
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1;
+}
+/* A placed tile leaves its seat empty rather than closing the row up, so
+   the remaining letters don't move under the child's finger. */
+.kids-choice[data-state="used"] { visibility: hidden; }
+.kids-choice[data-state="nope"] { animation: game-shake 320ms cubic-bezier(0.36, 0.07, 0.19, 0.97); border-color: var(--danger); }
+
+/* The picture on a "meet" card answers a tap with a wiggle. */
+.kids-wiggle { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.kids-wiggle:active svg { animation: kids-wiggle 420ms var(--ease-out); }
+@keyframes kids-wiggle {
+  30% { transform: rotate(-7deg) scale(1.05); }
+  65% { transform: rotate(5deg) scale(1.03); }
+}
+
+/* Bip walking from the station just finished to the next one. */
+.kids-map-bip { transition: left 1100ms var(--ease-in-out), top 1100ms var(--ease-in-out); }
+.kids-map-bip[data-walking="true"] .bip-body { animation: bip-walk 280ms ease-in-out infinite; }
+@keyframes bip-walk {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: translateY(-5px) rotate(4deg); }
+}
+
+/* The tower once it is open for the big show. */
+.kids-tower-link { border-radius: 1rem; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.kids-tower-link:focus-visible { outline: 3px solid var(--primary); outline-offset: 4px; }
+.kids-tower-link:active svg { transform: translateY(3px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .kids-world .kids-map-bip { transition: none; }
+}
+:root[data-a11y-motion="reduced"] .kids-world .kids-map-bip { transition: none; }

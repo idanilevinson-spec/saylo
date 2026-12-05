@@ -206,7 +206,8 @@ export type VocabularyGameType =
   | "learn"
   | "test"
   | "idioms"
-  | "listening";
+  | "listening"
+  | "kids_world";
 
 export interface VocabularyGameSession {
   id: string;
