@@ -4,12 +4,11 @@ import Link from "next/link";
 import { ClipboardCheck, Map, Play, Trophy } from "lucide-react";
 import EnglishText from "@/components/EnglishText";
 import StepTrack from "@/components/course/StepTrack";
-import { KIND_META, SkillLevelGrid } from "@/components/dashboard/TodayAtLevel";
+import { KIND_META } from "@/components/dashboard/TodayAtLevel";
 import { CEFR_NAME_HE } from "@/lib/content/levelOrder";
 import { nextInUnit, type CourseProgress } from "@/lib/content/courseProgress";
 import { setActiveUnit, stepPath } from "@/lib/content/courseSession";
 import { stepGoal } from "@/lib/content/courseStepText";
-import type { LevelPlan } from "@/lib/content/levelPlan";
 import type { CefrLevel } from "@/types/database";
 
 // Where the lead's main button goes: the unit's next step, its check, or
@@ -23,19 +22,14 @@ export function courseNextHref(course: CourseProgress): string {
 
 // The home page's lead: where the learner is in the course and the one
 // next thing to do there, on the blue level plate.
-export default function CourseLead({
-  course,
-  level,
-  bySkill,
-}: {
-  course: CourseProgress;
-  level: CefrLevel;
-  bySkill: LevelPlan["bySkill"];
-}) {
+export default function CourseLead({ course, level }: { course: CourseProgress; level: CefrLevel }) {
   const current = course.current;
   const next = current ? nextInUnit(current) : null;
+  // The unit's place inside its own level, matching the big level letter
+  // beside it. The course-wide number ("יחידה 10") next to a count of the
+  // level's units read as a contradiction (2026-12-08 walkthrough).
   const levelUnits = current ? course.units.filter((u) => u.unit.level === current.unit.level) : [];
-  const levelDone = levelUnits.filter((u) => u.status === "done").length;
+  const placeInLevel = current ? levelUnits.findIndex((u) => u.unit.id === current.unit.id) + 1 : 0;
 
   const nextHref = courseNextHref(course);
   const remember = () => {
@@ -62,7 +56,9 @@ export default function CourseLead({
           maskImage: "linear-gradient(to left, black, transparent 75%)",
         }}
       />
-      <div className="relative grid gap-6 p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center">
+      {/* No per-skill grid here: beside the unit's level letter it read as
+          the learner's level clashing with it. Skill levels live on /progress. */}
+      <div className="relative p-6 sm:p-8">
         <div className="flex items-start gap-5">
           <div className="shrink-0 text-center">
             <span className="chyron block text-7xl sm:text-8xl leading-[0.85]" dir="ltr">
@@ -74,7 +70,7 @@ export default function CourseLead({
           {current ? (
             <div className="min-w-0">
               <p className="text-sm font-bold text-primary-ink/90 tabular-nums">
-                יחידה {current.number} · {levelDone} מתוך {levelUnits.length} יחידות ברמה הושלמו
+                יחידה {placeInLevel} מתוך {levelUnits.length} ברמה הזו
               </p>
               <h2 id="course-lead-title" className="mt-1 text-2xl sm:text-3xl font-black tracking-tight leading-tight">
                 {current.unit.titleHe}
@@ -144,8 +140,6 @@ export default function CourseLead({
             </div>
           )}
         </div>
-
-        <SkillLevelGrid bySkill={bySkill} />
       </div>
     </section>
   );
