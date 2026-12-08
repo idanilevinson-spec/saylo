@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Timer, ChevronDown, ChevronUp, MessageSquareText, CheckCircle2, XCircle } from "lucide-react";
 import { useAuth } from "@/context/AuthProvider";
@@ -16,6 +16,7 @@ import HeartsGate from "@/components/HeartsGate";
 import EnglishText from "@/components/EnglishText";
 import MotionLink from "@/components/MotionLink";
 import { GameHud, type RoundResult } from "@/components/games/GameKit";
+import { getActiveUnit, pathInUnit } from "@/lib/content/courseSession";
 import type { VocabularyLookupEntry } from "@/lib/content/vocabulary";
 import type { Exercise, ReadingText, ReadingOpenQuestion, CefrLevel } from "@/types/database";
 import type { McqResponse } from "@/types/exercises";
@@ -25,6 +26,8 @@ import { EASE_OUT } from "@/lib/motion/easing";
 // 7-MCQ + 3-open-question exam on a genuinely multi-paragraph passage,
 // not the old quick 2-question check.
 const EXAM_MINUTES: Record<CefrLevel, number> = { A1: 18, A2: 20, B1: 25, B2: 30, C1: 35, C2: 40 };
+
+const subscribeNever = () => () => {};
 
 interface ReadingExamProps {
   text: ReadingText;
@@ -61,6 +64,19 @@ function formatTime(totalSeconds: number): string {
 export default function ReadingExam({ text, exercises, openQuestions, vocabByWord }: ReadingExamProps) {
   const { profile } = useAuth();
   const aiConsented = useAiConsent();
+  // Opened as a step of a course unit (courseSession.ts): a calm step, not
+  // an exam. Before (2026-12-08) an A1 learner whose unit card said "6
+  // דק׳" met "מבחן הבנה: 18 דקות · 7 שאלות + 3 שאלות פתוחות" with a timer
+  // as the main button, and the end of it led to the list of all texts
+  // instead of back to the unit. In a step: the comprehension questions
+  // only, untimed and one tap each; the open questions stay an optional
+  // extra; the end leads to the unit's next step.
+  // sessionStorage only exists in the browser: nothing on the server pass.
+  const mounted = useSyncExternalStore(subscribeNever, () => true, () => false);
+  const active = mounted ? getActiveUnit() : null;
+  const unit = active && pathInUnit(`/reading/${text.id}`, active.paths) ? active : null;
+  const unitHref = unit ? `/course/${unit.id}` : null;
+  const [includeOpen, setIncludeOpen] = useState(false);
   const [phase, setPhase] = useState<Phase>("intro");
   const [stepIndex, setStepIndex] = useState(0);
   const [answeredThisStep, setAnsweredThisStep] = useState(false);
@@ -84,8 +100,8 @@ export default function ReadingExam({ text, exercises, openQuestions, vocabByWor
 
   const mcqCount = exercises.length;
   const openCount = openQuestions.length;
-  const totalSteps = mcqCount + openCount;
-  const hasExam = totalSteps > 0;
+  const totalSteps = unit && !includeOpen ? mcqCount : mcqCount + openCount;
+  const hasExam = mcqCount + openCount > 0;
 
   const currentExercise = stepIndex < mcqCount ? exercises[stepIndex] : null;
   const currentOpenQuestion = stepIndex >= mcqCount && stepIndex < totalSteps ? openQuestions[stepIndex - mcqCount] : null;
@@ -137,6 +153,15 @@ export default function ReadingExam({ text, exercises, openQuestions, vocabByWor
     setTimedMode(timed);
     setTimeLeft(totalSeconds);
     setStepIndex(0);
+    setPhase("exam");
+  }
+
+  // A course step's optional extra, after its comprehension questions.
+  function startOpenQuestions() {
+    setIncludeOpen(true);
+    setAnsweredThisStep(false);
+    setLastCorrect(null);
+    setStepIndex(mcqCount);
     setPhase("exam");
   }
 
@@ -203,6 +228,30 @@ export default function ReadingExam({ text, exercises, openQuestions, vocabByWor
           <TextRights className="mt-3" />
         </div>
 
+        {unit && mcqCount > 0 ? (
+          <>
+            <h2 className="mt-8 text-lg font-bold text-muted">שאלות הבנה</h2>
+            <div className="mt-3 bg-card border border-card-border rounded-lg p-6 text-center">
+              <p className="text-muted">{mcqCount} שאלות קצרות על הטקסט, בלי שעון. הטקסט נשאר פתוח בלחיצה.</p>
+              <motion.button
+                whileTap={{ scale: 0.97 }}
+                onClick={() => startExam(false)}
+                className="mt-5 w-full sm:w-auto min-h-12 px-8 rounded-lg bg-primary text-primary-ink font-bold hover:bg-primary-hover transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+              >
+                לענות על השאלות
+              </motion.button>
+            </div>
+          </>
+        ) : (
+          renderExamIntro()
+        )}
+      </>
+    );
+  }
+
+  function renderExamIntro() {
+    return (
+      <>
         <h2 className="mt-8 text-lg font-bold text-muted">מבחן הבנה</h2>
         <div className="mt-3 bg-card border border-card-border rounded-lg p-6 text-center">
           <div className="inline-flex items-center gap-1.5 text-sm text-muted">
@@ -246,7 +295,7 @@ export default function ReadingExam({ text, exercises, openQuestions, vocabByWor
         : null;
     return (
       <div className="mt-8 text-center">
-        <h2 className="text-2xl font-bold">המבחן הושלם</h2>
+        <h2 className="text-2xl font-bold">{unit ? "סיימתם את השלב" : "המבחן הושלם"}</h2>
         {mcqCount > 0 && (
           <p role="img" className="mt-2 chyron text-7xl text-primary tabular-nums" aria-label={`${correctCount} מתוך ${mcqCount} נכונות ברב-ברירה`}>
             {correctCount}/{mcqCount}
@@ -281,7 +330,7 @@ export default function ReadingExam({ text, exercises, openQuestions, vocabByWor
             ))}
           </div>
         )}
-        {openCount > openOutcomes.length && (
+        {openCount > openOutcomes.length && (!unit || includeOpen) && (
           <p className="mt-4 text-sm text-muted">הזמן נגמר לפני שהספקתם לענות על כל השאלות הפתוחות. זה קורה, ובפעם הבאה כבר תדעו כמה זמן לתת לכל שאלה.</p>
         )}
 
@@ -296,16 +345,38 @@ export default function ReadingExam({ text, exercises, openQuestions, vocabByWor
           )}
         </div>
 
-        <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-          <MotionLink
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.97 }}
-            href="/reading"
-            className="px-6 py-3 rounded-lg bg-primary text-primary-ink font-medium hover:bg-primary-hover transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
-          >
-            עוד טקסט
-          </MotionLink>
-        </div>
+        {unitHref ? (
+          <div className="mt-8 flex flex-col items-center gap-3">
+            <MotionLink
+              whileTap={{ scale: 0.97 }}
+              // ?start=1 opens the unit's next unfinished step.
+              href={`${unitHref}?start=1`}
+              className="w-full sm:w-auto inline-flex items-center justify-center min-h-12 px-8 rounded-lg bg-primary text-primary-ink font-bold hover:bg-primary-hover transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+            >
+              לשלב הבא ביחידה
+            </MotionLink>
+            {!includeOpen && openCount > 0 && (
+              <button
+                type="button"
+                onClick={startOpenQuestions}
+                className="min-h-11 px-4 rounded-lg text-sm text-primary font-medium hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+              >
+                רוצים עוד אתגר? {openCount} שאלות פתוחות בכתיבה (לא חובה)
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
+            <MotionLink
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.97 }}
+              href="/reading"
+              className="px-6 py-3 rounded-lg bg-primary text-primary-ink font-medium hover:bg-primary-hover transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+            >
+              עוד טקסט
+            </MotionLink>
+          </div>
+        )}
       </div>
     );
   }
@@ -318,12 +389,12 @@ export default function ReadingExam({ text, exercises, openQuestions, vocabByWor
     <HeartsGate>
       <div className="mt-8">
         <GameHud
-          title="מבחן הבנה"
-          subtitle={`שאלה ${stepNumber} מתוך ${totalSteps}${timedMode ? "" : " · בלי הגבלת זמן"}`}
+          title={unit ? "שאלות הבנה" : "מבחן הבנה"}
+          subtitle={`שאלה ${stepNumber} מתוך ${totalSteps}${timedMode || unit ? "" : " · בלי הגבלת זמן"}`}
           results={Array.from({ length: totalSteps }, (_, i) => stepResults[i] ?? null)}
           current={stepIndex}
-          exitHref="/reading"
-          exitLabel="יציאה מהמבחן, חזרה לכל הטקסטים"
+          exitHref={unitHref ?? "/reading"}
+          exitLabel={unit ? "יציאה, חזרה ליחידה" : "יציאה מהמבחן, חזרה לכל הטקסטים"}
           aside={
             timedMode ? (
               <div role="timer" className="shrink-0 flex items-center gap-1.5" aria-label={`נותר ${formatTime(timeLeft)}`}>
@@ -374,6 +445,7 @@ export default function ReadingExam({ text, exercises, openQuestions, vocabByWor
                 content={currentExercise.content}
                 disabled={answeredThisStep}
                 onSubmit={(response) => handleMcqSubmit(currentExercise, response)}
+                instant={!!unit}
               />
               {answeredThisStep && lastCorrect !== null && (
                 <>
@@ -400,7 +472,7 @@ export default function ReadingExam({ text, exercises, openQuestions, vocabByWor
                     onClick={nextStep}
                     className="mt-4 w-full px-4 py-2.5 rounded-lg bg-primary text-primary-ink font-medium hover:bg-primary-hover transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                   >
-                    {stepIndex + 1 < totalSteps ? "השאלה הבאה →" : "סיום המבחן"}
+                    {stepIndex + 1 < totalSteps ? "השאלה הבאה →" : unit ? "סיום" : "סיום המבחן"}
                   </motion.button>
                 </>
               )}
@@ -429,7 +501,7 @@ export default function ReadingExam({ text, exercises, openQuestions, vocabByWor
                   onClick={nextStep}
                   className="mt-4 w-full px-4 py-2.5 rounded-lg bg-primary text-primary-ink font-medium hover:bg-primary-hover transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                 >
-                  {stepIndex + 1 < totalSteps ? "השאלה הבאה →" : "סיום המבחן"}
+                  {stepIndex + 1 < totalSteps ? "השאלה הבאה →" : unit ? "סיום" : "סיום המבחן"}
                 </motion.button>
               )}
             </>
