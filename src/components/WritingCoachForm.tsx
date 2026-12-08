@@ -7,6 +7,7 @@ import { Crown } from "lucide-react";
 import EnglishText from "@/components/EnglishText";
 import IconBadge from "@/components/IconBadge";
 import AiConsentGate from "@/components/AiConsentGate";
+import CourseNextStep from "@/components/course/CourseNextStep";
 
 interface WritingFeedbackResult {
   overall_score: number;
@@ -107,6 +108,8 @@ function WritingCoachFormInner({ writingPromptId }: WritingCoachFormProps) {
             {feedback.improved_version}
           </EnglishText>
         </div>
+
+        <CourseNextStep className="flex w-full items-center justify-center min-h-12 px-4 rounded-lg bg-primary text-primary-ink font-bold hover:bg-primary-hover transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2" />
 
         <button
           onClick={() => {

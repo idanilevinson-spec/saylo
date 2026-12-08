@@ -8,6 +8,7 @@ import { ChevronDown, ChevronUp, Phone } from "lucide-react";
 import EnglishText from "@/components/EnglishText";
 import MixedText from "@/components/MixedText";
 import MotionLink from "@/components/MotionLink";
+import CourseNextStep from "@/components/course/CourseNextStep";
 import PremiumGate from "@/components/PremiumGate";
 import ParentalConsentGuard from "@/components/ParentalConsentGuard";
 import AiConsentGate from "@/components/AiConsentGate";
@@ -390,14 +391,19 @@ function SpeakingChatInner() {
           </div>
         )}
 
-        <MotionLink
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.97 }}
-          href="/speaking"
-          className="mt-6 block text-center px-5 py-3 rounded-lg bg-primary text-primary-ink font-medium hover:bg-primary-hover transition-colors"
-        >
-          לשיחה נוספת
-        </MotionLink>
+        <CourseNextStep
+          className="mt-6 block text-center px-5 py-3 rounded-lg bg-primary text-primary-ink font-bold hover:bg-primary-hover transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+          fallback={
+            <MotionLink
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.97 }}
+              href="/speaking"
+              className="mt-6 block text-center px-5 py-3 rounded-lg bg-primary text-primary-ink font-medium hover:bg-primary-hover transition-colors"
+            >
+              לשיחה נוספת
+            </MotionLink>
+          }
+        />
       </div>
     );
   }
@@ -514,13 +520,18 @@ function SpeakingChatInner() {
       {closed ? (
         <div className="border-t border-card-border pt-4 text-center">
           <p className="text-sm text-muted">השיחה הזו כבר הסתיימה.</p>
-          <MotionLink
-            whileTap={{ scale: 0.97 }}
-            href={startInVoiceMode ? "/speaking/voice" : "/speaking"}
-            className="mt-3 inline-block px-5 py-2.5 rounded-lg bg-primary text-primary-ink font-medium hover:bg-primary-hover transition-colors"
-          >
-            לשיחה חדשה
-          </MotionLink>
+          <CourseNextStep
+            className="mt-3 inline-block px-5 py-2.5 rounded-lg bg-primary text-primary-ink font-bold hover:bg-primary-hover transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+            fallback={
+              <MotionLink
+                whileTap={{ scale: 0.97 }}
+                href={startInVoiceMode ? "/speaking/voice" : "/speaking"}
+                className="mt-3 inline-block px-5 py-2.5 rounded-lg bg-primary text-primary-ink font-medium hover:bg-primary-hover transition-colors"
+              >
+                לשיחה חדשה
+              </MotionLink>
+            }
+          />
         </div>
       ) : trialOut ? (
         <div className="border-t border-card-border pt-2">
