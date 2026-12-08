@@ -183,7 +183,8 @@ async function loadContent(): Promise<Record<CourseStepKind, Map<string, Content
 export function stepHref(kind: CourseStepKind, row: { id: string; key: string }): string {
   switch (kind) {
     case "vocabulary":
-      return `/vocabulary/${row.key}`;
+      // Opens the topic's first exercise (see the topic page).
+      return `/vocabulary/${row.key}?start=1`;
     case "grammar":
       return `/grammar/${row.key}`;
     case "reading":
