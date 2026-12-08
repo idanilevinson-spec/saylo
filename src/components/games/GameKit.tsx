@@ -192,7 +192,7 @@ export function ChoiceGrid({ options, correctIndex, selected, locked, onChoose, 
             aria-pressed={!locked && isSelected ? true : undefined}
             className={`game-press game-choice group relative flex items-center gap-3 min-h-14 px-3.5 py-3 rounded-lg border text-start transition-[background-color,border-color,opacity,transform] duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:cursor-default ${
               showCorrect
-                ? "border-success bg-success/10"
+                ? `border-success bg-success/10 ${isSelected ? "game-win" : ""}`
                 : showWrong
                   ? "game-shake border-danger bg-danger/10"
                   : faded
@@ -297,9 +297,11 @@ interface WordRevealProps {
   // their own pace instead of racing an auto-advance.
   onNext?: () => void;
   nextLabel?: string;
+  // A line under the word, e.g. what the wrongly chosen word means.
+  note?: ReactNode;
 }
 
-export function WordReveal({ word, verdict, compact = false, onNext, nextLabel = "הבא" }: WordRevealProps) {
+export function WordReveal({ word, verdict, compact = false, onNext, nextLabel = "הבא", note }: WordRevealProps) {
   const nextRef = useRef<HTMLButtonElement>(null);
   const onNextRef = useRef(onNext);
   useEffect(() => {
@@ -349,6 +351,8 @@ export function WordReveal({ word, verdict, compact = false, onNext, nextLabel =
           <p className="text-muted leading-snug">{word.translationHe}</p>
         </div>
       </div>
+
+      {note && <p className="mt-2.5 text-sm leading-relaxed">{note}</p>}
 
       {!compact && word.exampleEn && (
         <EnglishText as="p" className="mt-3 text-[0.95rem] text-muted leading-relaxed border-t border-card-border pt-3">

@@ -68,7 +68,15 @@ export default async function PracticePage({ params, searchParams }: PageProps) 
 
   // The word the exercise is about, when it's tied to one — shown on the
   // word card after answering (audio, IPA, example sentence).
-  const [{ siblings, backHref, backLabel }, { data: word }] = await Promise.all([
+  // A word question's other options are words from the same topic. Their
+  // meanings come along with the page, so a wrong pick can say right away
+  // what the chosen word means ("skirt = חצאית") — no waiting, no AI.
+  const mcqOptions =
+    exercise.type === "mcq" && exercise.vocabulary_item_id && exercise.topic_id
+      ? ((exercise.content as { options?: unknown }).options as string[] | undefined)?.filter((o) => typeof o === "string")
+      : undefined;
+
+  const [{ siblings, backHref, backLabel }, { data: word }, { data: optionWords }] = await Promise.all([
     resolveParent(supabase, exercise),
     exercise.vocabulary_item_id
       ? supabase
@@ -77,7 +85,15 @@ export default async function PracticePage({ params, searchParams }: PageProps) 
           .eq("id", exercise.vocabulary_item_id)
           .maybeSingle()
       : Promise.resolve({ data: null }),
+    mcqOptions?.length
+      ? supabase
+          .from("vocabulary_items")
+          .select("headword, translation_he")
+          .eq("topic_id", exercise.topic_id as string)
+          .in("headword", mcqOptions)
+      : Promise.resolve({ data: [] as { headword: string; translation_he: string }[] }),
   ]);
+  const optionMeanings = Object.fromEntries((optionWords ?? []).map((w) => [w.headword, w.translation_he]));
 
   const currentIndex = siblings.findIndex((s) => s.id === exercise.id);
   const nextHref =
@@ -92,6 +108,7 @@ export default async function PracticePage({ params, searchParams }: PageProps) 
       backLabel={backLabel}
       progress={progress}
       retry={retry}
+      optionMeanings={optionMeanings}
       word={
         word
           ? {
