@@ -5,6 +5,13 @@ import type { SkillArea } from "@/types/database";
 // Questions come in sort_order; consecutive questions of the same part
 // form one part. Vocabulary and grammar alternate in the bank, so they
 // are one part, "מילים ודקדוק". The test's length does not change.
+//
+// A part is at most MAX_PART_SIZE questions (2026-12-08): the 24 words and
+// grammar questions were one part, "שאלה 1 מתוך 24", and the one learner
+// who left mid-test left at question 19. Split into eights, each part ends
+// within a couple of minutes, and in the live bank the three word parts
+// line up with the levels (A1-A2, B1-B2, C1-C2).
+export const MAX_PART_SIZE = 8;
 export interface PlacementPart {
   label: string;
   start: number; // index of its first question
@@ -23,7 +30,7 @@ export function placementParts(skills: SkillArea[]): PlacementPart[] {
   skills.forEach((skill, i) => {
     const label = PART_LABEL[skill] ?? skill;
     const last = parts[parts.length - 1];
-    if (last && last.label === label) last.size += 1;
+    if (last && last.label === label && last.size < MAX_PART_SIZE) last.size += 1;
     else parts.push({ label, start: i, size: 1 });
   });
   return parts;
