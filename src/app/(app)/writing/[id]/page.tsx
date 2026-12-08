@@ -44,10 +44,13 @@ export default async function WritingPromptPage({ params }: PageProps) {
         <EnglishText as="p" className="text-lg leading-relaxed text-left">
           {prompt.prompt_en}
         </EnglishText>
+        {prompt.guide_he && (
+          <p className="mt-3 pt-3 border-t border-card-border text-muted leading-relaxed">{prompt.guide_he}</p>
+        )}
       </div>
 
       <div className="mt-6">
-        <WritingCoachForm writingPromptId={prompt.id} />
+        <WritingCoachForm writingPromptId={prompt.id} starters={prompt.starters ?? []} />
       </div>
     </div>
   );

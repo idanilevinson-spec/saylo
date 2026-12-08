@@ -1,7 +1,8 @@
 "use client";
 
 import { ENGLISH_TEXT_INPUT } from "@/lib/utils/inputProps";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { appendStarter } from "@/lib/utils/appendStarter";
 import Link from "next/link";
 import { Crown } from "lucide-react";
 import EnglishText from "@/components/EnglishText";
@@ -17,10 +18,23 @@ interface WritingFeedbackResult {
 
 interface WritingCoachFormProps {
   writingPromptId: string;
+  /** Sentence openings to tap into the box (A1/A2 prompts). */
+  starters?: string[];
 }
 
-function WritingCoachFormInner({ writingPromptId }: WritingCoachFormProps) {
+function WritingCoachFormInner({ writingPromptId, starters = [] }: WritingCoachFormProps) {
   const [text, setText] = useState("");
+  const boxRef = useRef<HTMLTextAreaElement>(null);
+
+  function insertStarter(starter: string) {
+    const next = appendStarter(text, starter);
+    setText(next);
+    const box = boxRef.current;
+    if (box) {
+      box.focus();
+      requestAnimationFrame(() => box.setSelectionRange(next.length, next.length));
+    }
+  }
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<WritingFeedbackResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -126,7 +140,26 @@ function WritingCoachFormInner({ writingPromptId }: WritingCoachFormProps) {
 
   return (
     <div>
+      {starters.length > 0 && (
+        <div className="mb-3">
+          <p className="text-sm text-muted">לא יודעים איך להתחיל? הקישו על פתיחה והמשיכו משם:</p>
+          <div className="mt-2 flex flex-wrap gap-2" dir="ltr">
+            {starters.map((starter) => (
+              <button
+                key={starter}
+                type="button"
+                onClick={() => insertStarter(starter)}
+                disabled={submitting}
+                className="min-h-11 px-3 rounded-lg border border-card-border bg-card font-content text-sm hover:border-primary/60 hover:bg-background-2 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:opacity-50"
+              >
+                {starter}…
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <textarea
+        ref={boxRef}
         {...ENGLISH_TEXT_INPUT}
         aria-label="התשובה שלכם באנגלית"
         value={text}
