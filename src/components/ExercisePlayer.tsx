@@ -23,6 +23,7 @@ import ReportContentError from "@/components/ReportContentError";
 import EnglishText from "@/components/EnglishText";
 import { GameHud, GameStage, WordReveal, type RoundResult, type WordInfo } from "@/components/games/GameKit";
 import PracticeSummary from "@/components/PracticeSummary";
+import ListeningPlayer from "@/components/ListeningPlayer";
 import {
   beginRun,
   historyOf,
@@ -49,6 +50,8 @@ interface ExercisePlayerProps {
   // Word questions: the Hebrew meaning of each English option, so a wrong
   // pick can be explained ("בחרתם skirt = חצאית").
   optionMeanings?: Record<string, string>;
+  // A listening clip's question: the clip, to hear again while answering.
+  listening?: { transcriptEn: string; slow: boolean } | null;
 }
 
 export default function ExercisePlayer({
@@ -60,6 +63,7 @@ export default function ExercisePlayer({
   word,
   retry = false,
   optionMeanings,
+  listening = null,
 }: ExercisePlayerProps) {
   // The option a multiple-choice answer picked (null for a skip).
   const [chosen, setChosen] = useState<string | null>(null);
@@ -185,6 +189,12 @@ export default function ExercisePlayer({
           exitHref={backHref}
           exitLabel={`חזרה ל${backLabel}`}
         />
+
+        {listening && (
+          <div className="mb-3">
+            <ListeningPlayer transcriptEn={listening.transcriptEn} defaultRate={listening.slow ? 0.75 : 1} compact />
+          </div>
+        )}
 
         <GameStage stageKey={exercise.id}>
           {exercise.type === "mcq" && <McqQuestion content={exercise.content} disabled={!!result} onSubmit={handleSubmit} instant />}

@@ -12,9 +12,12 @@ interface ListeningPlayerProps {
   // slower than regular clips — connected/reduced forms are the whole point
   // of that content, and full speed makes them too hard to notice at all.
   defaultRate?: (typeof NEURAL_SPEECH_RATES)[number];
+  // Over a listening clip's questions: play and speed only, no transcript
+  // (it would hand over the answers), so the learner can hear it again.
+  compact?: boolean;
 }
 
-export default function ListeningPlayer({ transcriptEn, defaultRate = 1 }: ListeningPlayerProps) {
+export default function ListeningPlayer({ transcriptEn, defaultRate = 1, compact = false }: ListeningPlayerProps) {
   const [showTranscript, setShowTranscript] = useState(false);
   const turns = useMemo(() => parseDialogue(transcriptEn), [transcriptEn]);
   const isDialogue = turns[0].speaker !== null;
@@ -28,7 +31,7 @@ export default function ListeningPlayer({ transcriptEn, defaultRate = 1 }: Liste
   );
 
   return (
-    <div className="bg-card border border-card-border rounded-lg p-6 sm:p-8">
+    <div className={`bg-card border border-card-border rounded-lg ${compact ? "p-3" : "p-6 sm:p-8"}`}>
       <div className="flex flex-wrap items-center gap-3">
         <button
           onClick={togglePlayPause}
@@ -45,7 +48,9 @@ export default function ListeningPlayer({ transcriptEn, defaultRate = 1 }: Liste
               ? "השהו"
               : playback === "paused"
                 ? "המשיכו"
-                : "השמעה"}
+                : compact
+                  ? "להאזין שוב לקטע"
+                  : "השמעה"}
         </button>
 
         <div className="flex items-center gap-1 text-xs">
@@ -62,16 +67,18 @@ export default function ListeningPlayer({ transcriptEn, defaultRate = 1 }: Liste
           ))}
         </div>
 
-        <button
-          onClick={() => setShowTranscript((s) => !s)}
-          aria-expanded={showTranscript}
-          className="px-5 py-2.5 rounded-lg border border-card-border font-medium hover:bg-background-2 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
-        >
-          {showTranscript ? "הסתירו תמלול" : "הציגו תמלול"}
-        </button>
+        {!compact && (
+          <button
+            onClick={() => setShowTranscript((s) => !s)}
+            aria-expanded={showTranscript}
+            className="px-5 py-2.5 rounded-lg border border-card-border font-medium hover:bg-background-2 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+          >
+            {showTranscript ? "הסתירו תמלול" : "הציגו תמלול"}
+          </button>
+        )}
       </div>
 
-      {showTranscript &&
+      {showTranscript && !compact &&
         (isDialogue ? (
           <div dir="ltr" lang="en" className="mt-6 space-y-2 text-lg leading-relaxed text-left font-content">
             {turns.map((t, i) => (

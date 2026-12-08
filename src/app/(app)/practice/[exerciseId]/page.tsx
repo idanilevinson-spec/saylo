@@ -76,7 +76,7 @@ export default async function PracticePage({ params, searchParams }: PageProps) 
       ? ((exercise.content as { options?: unknown }).options as string[] | undefined)?.filter((o) => typeof o === "string")
       : undefined;
 
-  const [{ siblings, backHref, backLabel }, { data: word }, { data: optionWords }] = await Promise.all([
+  const [{ siblings, backHref, backLabel }, { data: word }, { data: optionWords }, { data: clip }] = await Promise.all([
     resolveParent(supabase, exercise),
     exercise.vocabulary_item_id
       ? supabase
@@ -92,6 +92,11 @@ export default async function PracticePage({ params, searchParams }: PageProps) 
           .eq("topic_id", exercise.topic_id as string)
           .in("headword", mcqOptions)
       : Promise.resolve({ data: [] as { headword: string; translation_he: string }[] }),
+    // A listening clip's questions keep the clip one tap away (2026-12-08:
+    // before, hearing it again meant leaving the questions).
+    exercise.listening_clip_id
+      ? supabase.from("listening_clips").select("transcript_en, style").eq("id", exercise.listening_clip_id).maybeSingle()
+      : Promise.resolve({ data: null }),
   ]);
   const optionMeanings = Object.fromEntries((optionWords ?? []).map((w) => [w.headword, w.translation_he]));
 
@@ -109,6 +114,7 @@ export default async function PracticePage({ params, searchParams }: PageProps) 
       progress={progress}
       retry={retry}
       optionMeanings={optionMeanings}
+      listening={clip ? { transcriptEn: clip.transcript_en, slow: clip.style === "natural_speech" } : null}
       word={
         word
           ? {
