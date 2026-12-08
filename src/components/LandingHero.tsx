@@ -19,7 +19,6 @@ export default function LandingHero() {
   // the right target either way, since the proxy-level placement gate sends
   // anyone who hasn't finished the level test there automatically.
   const { session } = useAuth();
-  const ctaHref = session ? "/dashboard" : "/signup";
 
   return (
     <section className="relative isolate overflow-hidden bg-background-2 [--horizon-top:58%] [--horizon-width:120rem] lg:[--horizon-top:70%]">
@@ -55,8 +54,8 @@ export default function LandingHero() {
                 מתחילים מהרמה שלכם.
               </h2>
               <p className="mt-5 max-w-xl text-muted leading-relaxed">
-                קודם מבחן רמה קצר. אחר כך תרגול יומי ברמה שלכם, ומורה שמדבר איתכם באנגלית ומתקן אתכם תוך
-                כדי.
+                כתבו משפט אחד באנגלית והמורה יתקן אותו, עוד לפני ההרשמה. אחר כך מבחן רמה קצר ותרגול יומי
+                ברמה שלכם.
               </p>
 
               <div className="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
@@ -65,12 +64,14 @@ export default function LandingHero() {
                   whileTap={{ scale: 0.98 }}
                   transition={{ duration: 0.16, ease: EASE_OUT }}
                 >
+                  {/* A visitor starts with the one-sentence opening on /try,
+                      before any account; signing up is the second button. */}
                   <Link
-                    href={ctaHref}
+                    href={session ? "/dashboard" : "/try"}
                     className="flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-lg bg-primary text-primary-ink font-bold text-lg hover:bg-primary-hover transition-colors"
                   >
                     <Play size={18} fill="currentColor" strokeWidth={0} />
-                    התחילו ללמוד בחינם
+                    {session ? "המשיכו ללמוד" : "נסו משפט אחד עכשיו"}
                   </Link>
                 </motion.div>
                 <motion.div
@@ -78,13 +79,12 @@ export default function LandingHero() {
                   whileTap={{ scale: 0.98 }}
                   transition={{ duration: 0.16, ease: EASE_OUT }}
                 >
-                  {/* A visitor can try a few minutes first (/try); someone
-                      already signed in gets the plans instead. */}
+                  {/* Someone already signed in gets the plans instead. */}
                   <Link
-                    href={session ? "/pricing" : "/try"}
+                    href={session ? "/pricing" : "/signup"}
                     className="block text-center px-7 py-3.5 rounded-lg border border-card-border text-foreground font-medium text-lg hover:bg-background-2 transition-colors"
                   >
-                    {session ? "לכל המסלולים" : "שיעור ניסיון, בלי הרשמה"}
+                    {session ? "לכל המסלולים" : "הרשמה בחינם"}
                   </Link>
                 </motion.div>
               </div>
