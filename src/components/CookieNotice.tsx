@@ -44,6 +44,9 @@ function acknowledge() {
   listeners.forEach((l) => l());
 }
 
+// On phones it sits just above the two corner launchers, with the button
+// beside the text, so it covers as little of the page as it can.
+//
 // Informational, not a consent gate: the site only uses storage that is
 // strictly necessary (login session, theme, accessibility preferences) and
 // no analytics or advertising cookies. If a tracker is ever added, this
@@ -56,9 +59,9 @@ export default function CookieNotice() {
     <div
       role="region"
       aria-label="הודעה על עוגיות"
-      className="cookie-notice notice-rise fixed inset-x-3 z-[55] bg-card border border-card-border rounded-lg shadow-2xl p-4 bottom-[calc(9rem+env(safe-area-inset-bottom))] sm:inset-x-auto sm:start-4 sm:bottom-4 sm:max-w-md"
+      className="cookie-notice notice-rise fixed inset-x-3 z-[55] bg-card border border-card-border rounded-lg shadow-2xl flex items-end gap-3 p-3 bottom-[calc(4rem+env(safe-area-inset-bottom))] sm:block sm:p-4 sm:inset-x-auto sm:start-4 sm:bottom-4 sm:max-w-md"
     >
-      <p className="text-sm leading-relaxed">
+      <p className="min-w-0 text-sm leading-snug sm:leading-relaxed">
         האתר משתמש רק בעוגיות ובאחסון מקומי הכרחיים: כדי לשמור אתכם מחוברים ולזכור את ההעדפות שבחרתם. אין אצלנו
         עוגיות פרסום או מעקב.{" "}
         <Link href="/privacy#cookies" className="text-primary underline underline-offset-2">
@@ -68,7 +71,7 @@ export default function CookieNotice() {
       <button
         type="button"
         onClick={acknowledge}
-        className="mt-3 px-4 py-2 rounded-lg bg-primary text-primary-ink text-sm font-bold hover:bg-primary-hover transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="shrink-0 px-4 py-2 rounded-lg sm:mt-3 bg-primary text-primary-ink text-sm font-bold hover:bg-primary-hover transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         הבנתי
       </button>

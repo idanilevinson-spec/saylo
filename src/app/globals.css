@@ -1879,3 +1879,207 @@ textarea::placeholder {
     pointer-events: none;
   }
 }
+
+/* ── First minute on /try (FirstMinute.tsx) ──────────────────────────────
+   A bright, calm room in both themes, like the hero notebook's paper: the
+   first thing a visitor does is talk to the teacher, and that should not
+   happen in the dark. One blue (the logo's), green and red only inside a
+   correction. Measured on --fm-bg / --fm-card: ink 16:1, muted 6.6:1,
+   blue 5.3:1, ok 7:1 on its tint, bad 7.6:1. */
+.first-minute {
+  --fm-bg: #f2f7fd;
+  --fm-card: #ffffff;
+  --fm-line: #dce6f2;
+  --fm-line-strong: #b9cce4;
+  --fm-ink: #0f1b2d;
+  --fm-muted: #4a5a70;
+  --fm-blue: #0066d6;
+  --fm-blue-hover: #0052ad;
+  --fm-ok: #0b6630;
+  --fm-ok-bg: #ddf3e4;
+  --fm-bad: #a51616;
+  color-scheme: light;
+  background: var(--fm-bg);
+  color: var(--fm-ink);
+  border: 1px solid var(--fm-line);
+  box-shadow: 0 24px 48px -28px rgba(4, 28, 66, 0.55);
+}
+.first-minute ::selection {
+  background: var(--fm-blue);
+  color: #fff;
+}
+.first-minute :focus-visible {
+  outline: 3px solid var(--fm-ink);
+  outline-offset: 2px;
+}
+.fm-head {
+  background: var(--fm-card);
+  border-bottom: 1px solid var(--fm-line);
+}
+.fm-muted {
+  color: var(--fm-muted);
+}
+.fm-orb {
+  background: var(--fm-blue);
+}
+.fm-bar {
+  width: 4px;
+  height: 24px;
+  border-radius: 2px;
+  background: #fff;
+  transform: scaleY(0.2);
+  transition: transform 300ms var(--ease-out);
+}
+.fm-orb[data-talking="true"] .fm-bar {
+  animation: fm-bar 900ms ease-in-out infinite;
+}
+.fm-orb[data-talking="true"] .fm-bar:nth-child(2) { animation-delay: 120ms; }
+.fm-orb[data-talking="true"] .fm-bar:nth-child(3) { animation-delay: 300ms; }
+.fm-orb[data-talking="true"] .fm-bar:nth-child(4) { animation-delay: 50ms; }
+.fm-orb[data-talking="true"] .fm-bar:nth-child(5) { animation-delay: 220ms; }
+.fm-seg {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--fm-line);
+  transition: background-color 300ms var(--ease-out);
+}
+.fm-seg[data-on="true"] {
+  background: var(--fm-blue);
+}
+.fm-bubble {
+  background: var(--fm-card);
+  border: 1px solid var(--fm-line);
+  border-radius: 18px 4px 18px 18px;
+  box-shadow: 0 6px 16px -10px rgba(15, 27, 45, 0.35);
+}
+.fm-me {
+  background: var(--fm-blue);
+  color: #fff;
+  border-radius: 4px 18px 18px 18px;
+}
+.fm-wrong {
+  color: var(--fm-bad);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+.fm-right {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 6px;
+  color: var(--fm-ok);
+  background: var(--fm-ok-bg);
+  font-weight: 700;
+}
+.fm-win {
+  background: var(--fm-ok-bg);
+  color: #0b4a24;
+}
+.fm-dock {
+  background: var(--fm-card);
+  border-top: 1px solid var(--fm-line);
+}
+.fm-input {
+  background: var(--fm-bg);
+  color: var(--fm-ink);
+  border: 1.5px solid var(--fm-line-strong);
+  caret-color: var(--fm-blue);
+}
+.fm-input::placeholder {
+  color: var(--fm-muted);
+}
+.fm-input:focus-visible {
+  outline: none;
+  border-color: var(--fm-blue);
+  box-shadow: 0 0 0 3px rgba(0, 102, 214, 0.25);
+}
+.fm-btn {
+  background: var(--fm-blue);
+  color: #fff;
+  transition: background-color 160ms var(--ease-out), transform 120ms var(--ease-out);
+}
+.fm-btn:hover:not(:disabled) {
+  background: var(--fm-blue-hover);
+}
+.fm-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.fm-chip {
+  background: var(--fm-bg);
+  color: var(--fm-ink);
+  border: 1.5px solid var(--fm-line-strong);
+  transition: border-color 160ms var(--ease-out), transform 120ms var(--ease-out);
+}
+.fm-chip:hover {
+  border-color: var(--fm-blue);
+}
+.fm-btn:active:not(:disabled),
+.fm-chip:active {
+  transform: scale(0.97);
+}
+.fm-slot {
+  display: inline-block;
+  min-width: 56px;
+  text-align: center;
+  border-bottom: 3px solid var(--fm-blue);
+  color: var(--fm-ok);
+}
+.fm-link {
+  color: var(--fm-blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.fm-error {
+  color: var(--fm-bad);
+}
+.fm-in {
+  animation: fm-in 320ms var(--ease-out) both;
+}
+.fm-pop {
+  animation: fm-pop 450ms var(--ease-out) both;
+}
+.fm-shake {
+  animation: fm-shake 350ms;
+}
+.fm-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--fm-muted);
+  animation: fm-dot 1s infinite;
+}
+.fm-dot:nth-child(2) { animation-delay: 150ms; }
+.fm-dot:nth-child(3) { animation-delay: 300ms; }
+@keyframes fm-bar {
+  0%, 100% { transform: scaleY(0.25); }
+  50% { transform: scaleY(1); }
+}
+@keyframes fm-in {
+  from { opacity: 0; transform: translateY(10px); }
+}
+@keyframes fm-pop {
+  0% { opacity: 0; transform: scale(0.85); }
+  60% { transform: scale(1.04); }
+}
+@keyframes fm-shake {
+  25% { transform: translateX(6px); }
+  75% { transform: translateX(-6px); }
+}
+@keyframes fm-dot {
+  0%, 60%, 100% { opacity: 0.3; transform: none; }
+  30% { opacity: 1; transform: translateY(-4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fm-in, .fm-pop, .fm-shake, .fm-dot, .fm-orb[data-talking="true"] .fm-bar { animation: none; }
+  .fm-orb[data-talking="true"] .fm-bar { transform: scaleY(0.6); }
+}
+:root[data-a11y-motion="reduced"] .fm-in,
+:root[data-a11y-motion="reduced"] .fm-pop,
+:root[data-a11y-motion="reduced"] .fm-shake,
+:root[data-a11y-motion="reduced"] .fm-dot,
+:root[data-a11y-motion="reduced"] .fm-orb[data-talking="true"] .fm-bar {
+  animation: none;
+}
+:root[data-a11y-motion="reduced"] .fm-orb[data-talking="true"] .fm-bar {
+  transform: scaleY(0.6);
+}
