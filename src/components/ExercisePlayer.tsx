@@ -46,6 +46,9 @@ interface ExercisePlayerProps {
   // A second pass over this run's mistakes (?retry=1): "next" walks the
   // mistakes instead of the set.
   retry?: boolean;
+  // Word questions: the Hebrew meaning of each English option, so a wrong
+  // pick can be explained ("בחרתם skirt = חצאית").
+  optionMeanings?: Record<string, string>;
 }
 
 export default function ExercisePlayer({
@@ -56,7 +59,10 @@ export default function ExercisePlayer({
   progress,
   word,
   retry = false,
+  optionMeanings,
 }: ExercisePlayerProps) {
+  // The option a multiple-choice answer picked (null for a skip).
+  const [chosen, setChosen] = useState<string | null>(null);
   const { profile } = useAuth();
   const router = useRouter();
   // The verdict is graded locally, so it shows the instant the learner
@@ -84,6 +90,10 @@ export default function ExercisePlayer({
   function handleSubmit(response: Record<string, unknown>) {
     if (!profile || answeredRef.current) return;
     answeredRef.current = true;
+    if (exercise.type === "mcq") {
+      const options = (exercise.content as { options?: string[] }).options ?? [];
+      setChosen(options[(response as { selectedIndex?: number }).selectedIndex ?? -1] ?? null);
+    }
     const attempt = startAttempt(profile.id, exercise, response);
     setResult({ isCorrect: attempt.isCorrect, xpAwarded: attempt.xpAwarded });
     if (retry) recordRetry(backHref, exercise.id, attempt.isCorrect);
@@ -142,6 +152,22 @@ export default function ExercisePlayer({
           )
         : [verdict];
 
+  // Right answers in a row up to this one, for the small win line.
+  const currentIndex = retry && retryIndex >= 0 ? retryIndex : progress ? progress.current - 1 : 0;
+  let inRow = 0;
+  for (let i = currentIndex; i >= 0 && results[i] === "correct"; i--) inRow++;
+
+  // After a wrong word pick: what the chosen word actually means.
+  const chosenMeaning = result && !result.isCorrect && chosen ? optionMeanings?.[chosen] : undefined;
+  const wrongNote = chosenMeaning ? (
+    <>
+      <span className="text-muted">בחרתם </span>
+      <EnglishText className="font-bold">{chosen}</EnglishText>
+      <span className="text-muted">, שפירושה </span>
+      <span className="font-bold">{chosenMeaning}</span>
+    </>
+  ) : undefined;
+
   return (
     <HeartsGate>
       <div className="max-w-2xl mx-auto px-4 pt-6 pb-12">
@@ -155,13 +181,13 @@ export default function ExercisePlayer({
                 : "תרגול"
           }
           results={results}
-          current={retry && retryIndex >= 0 ? retryIndex : progress ? progress.current - 1 : 0}
+          current={currentIndex}
           exitHref={backHref}
           exitLabel={`חזרה ל${backLabel}`}
         />
 
         <GameStage stageKey={exercise.id}>
-          {exercise.type === "mcq" && <McqQuestion content={exercise.content} disabled={!!result} onSubmit={handleSubmit} />}
+          {exercise.type === "mcq" && <McqQuestion content={exercise.content} disabled={!!result} onSubmit={handleSubmit} instant />}
           {exercise.type === "fill_blank" && (
             <FillBlankQuestion content={exercise.content} disabled={!!result} onSubmit={handleSubmit} />
           )}
@@ -175,7 +201,7 @@ export default function ExercisePlayer({
 
           {result &&
             (word ? (
-              <WordReveal word={word} verdict={result.isCorrect ? "correct" : "wrong"} compact={result.isCorrect} />
+              <WordReveal word={word} verdict={result.isCorrect ? "correct" : "wrong"} compact={result.isCorrect} note={wrongNote} />
             ) : (
               <motion.div
                 role="status"
@@ -192,10 +218,13 @@ export default function ExercisePlayer({
                   <FillBlankExplanation content={exercise.content as unknown as FillBlankContent} />
                 ) : (
                   !result.isCorrect && (
-                    <p className="mt-1.5 text-sm">
-                      <span className="text-muted">התשובה הנכונה: </span>
-                      <EnglishText className="font-bold">{correctAnswerLabel(exercise.type, exercise.content)}</EnglishText>
-                    </p>
+                    <>
+                      <p className="mt-1.5 text-sm">
+                        <span className="text-muted">התשובה הנכונה: </span>
+                        <EnglishText className="font-bold">{correctAnswerLabel(exercise.type, exercise.content)}</EnglishText>
+                      </p>
+                      {wrongNote && <p className="mt-1 text-sm">{wrongNote}</p>}
+                    </>
                   )
                 )}
               </motion.div>
@@ -204,6 +233,9 @@ export default function ExercisePlayer({
           {result && (
             <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
               <span className="font-bold text-accent-hover tabular-nums">+{result.xpAwarded} XP</span>
+              {result.isCorrect && inRow >= 3 && (
+                <span className="game-pop font-bold text-success tabular-nums">{inRow} נכונות ברצף</span>
+              )}
               {details && (
                 <span className="inline-flex items-center gap-1 tabular-nums">
                   <Flame size={14} aria-hidden="true" className="text-accent-hover" /> {streakLabel(details.currentStreak)}

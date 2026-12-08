@@ -9,12 +9,15 @@ interface McqQuestionProps {
   content: Record<string, unknown>;
   disabled: boolean;
   onSubmit: (response: McqResponse) => void;
+  // One tap: choosing an answer is answering, like the level test and the
+  // games. Off where a second look before committing matters (tests).
+  instant?: boolean;
 }
 
 // Practice and reading-test MCQs: pick an answer (tap, or keys 1–4), then
-// check it (button or Enter). Same answer buttons as the games, so the
-// whole app answers questions one way.
-export default function McqQuestion({ content, disabled, onSubmit }: McqQuestionProps) {
+// check it (button or Enter), or with `instant` the pick is the answer.
+// Same answer buttons as the games, so the whole app answers questions one way.
+export default function McqQuestion({ content, disabled, onSubmit, instant = false }: McqQuestionProps) {
   const c = content as unknown as McqContent;
   const [selectedDisplayIndex, setSelectedDisplayIndex] = useState<number | null>(null);
   // Shuffled once per question — every consumer remounts this component
@@ -61,7 +64,10 @@ export default function McqQuestion({ content, disabled, onSubmit }: McqQuestion
           correctIndex={correctDisplayIndex}
           selected={selectedDisplayIndex}
           locked={disabled}
-          onChoose={setSelectedDisplayIndex}
+          onChoose={(i) => {
+            setSelectedDisplayIndex(i);
+            if (instant && !disabled) onSubmit({ selectedIndex: displayOrder[i] });
+          }}
           english={englishOptions}
         />
       </div>
@@ -74,14 +80,16 @@ export default function McqQuestion({ content, disabled, onSubmit }: McqQuestion
           >
             לא יודעים? דלגו
           </button>
-          <button
-            type="button"
-            onClick={check}
-            disabled={selectedDisplayIndex === null}
-            className="game-press flex-1 min-h-12 px-4 rounded-lg bg-primary text-primary-ink font-medium disabled:opacity-40 hover:bg-primary-hover transition-[background-color,opacity,transform] duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
-          >
-            בדיקה
-          </button>
+          {!instant && (
+            <button
+              type="button"
+              onClick={check}
+              disabled={selectedDisplayIndex === null}
+              className="game-press flex-1 min-h-12 px-4 rounded-lg bg-primary text-primary-ink font-medium disabled:opacity-40 hover:bg-primary-hover transition-[background-color,opacity,transform] duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+            >
+              בדיקה
+            </button>
+          )}
         </div>
       )}
     </div>
