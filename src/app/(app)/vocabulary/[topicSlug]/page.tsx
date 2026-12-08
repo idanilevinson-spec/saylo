@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import EnglishText from "@/components/EnglishText";
 import { Target, GraduationCap, ClipboardCheck, ChevronRight, Keyboard } from "lucide-react";
@@ -13,6 +13,7 @@ import { getVocabularyTopicIntro } from "@/lib/ai/topicIntro";
 
 interface PageProps {
   params: Promise<{ topicSlug: string }>;
+  searchParams?: Promise<{ start?: string }>;
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -21,8 +22,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return { title: topic ? `${topic.name_he} | אוצר מילים | Saylo` : "אוצר מילים | Saylo" };
 }
 
-export default async function VocabularyTopicPage({ params }: PageProps) {
+export default async function VocabularyTopicPage({ params, searchParams }: PageProps) {
   const { topicSlug } = await params;
+  const start = (await searchParams)?.start !== undefined;
   const topic = await getVocabularyTopicBySlug(topicSlug);
   if (!topic) notFound();
 
@@ -42,6 +44,13 @@ export default async function VocabularyTopicPage({ params }: PageProps) {
   const firstExercise = exerciseIds?.length
     ? seededShuffle(exerciseIds, dailySeed(topic.id))[0]
     : null;
+
+  // "?start" (a course step, 2026-12-08): straight into the first exercise.
+  // From the course, a new learner met this page first: a paragraph, four
+  // buttons to choose between and ten word cards, before doing anything.
+  // The exercises show each word with its translation as they go, and the
+  // page stays one tap away ("כל הנושאים" / the return to the unit).
+  if (start && firstExercise) redirect(`/practice/${firstExercise.id}`);
 
   const action =
     "game-press inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-lg font-bold transition-[background-color,border-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2";
