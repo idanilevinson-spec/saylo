@@ -71,7 +71,20 @@ export default function McqQuestion({ content, disabled, onSubmit, instant = fal
           english={englishOptions}
         />
       </div>
-      {!disabled && (
+      {!disabled && instant && (
+        // Alone under the answers, a full button read as a fifth answer
+        // stranded in a corner; a quiet centred line keeps the way out.
+        <div className="mt-4 flex justify-center">
+          <button
+            type="button"
+            onClick={() => onSubmit({ selectedIndex: -1 })}
+            className="min-h-11 px-4 rounded-lg text-sm text-muted font-medium hover:text-foreground hover:bg-background-2 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+          >
+            לא יודעים? דלגו
+          </button>
+        </div>
+      )}
+      {!disabled && !instant && (
         <div className="mt-5 flex flex-col-reverse sm:flex-row gap-2">
           <button
             type="button"
@@ -80,16 +93,14 @@ export default function McqQuestion({ content, disabled, onSubmit, instant = fal
           >
             לא יודעים? דלגו
           </button>
-          {!instant && (
-            <button
-              type="button"
-              onClick={check}
-              disabled={selectedDisplayIndex === null}
-              className="game-press flex-1 min-h-12 px-4 rounded-lg bg-primary text-primary-ink font-medium disabled:opacity-40 hover:bg-primary-hover transition-[background-color,opacity,transform] duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
-            >
-              בדיקה
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={check}
+            disabled={selectedDisplayIndex === null}
+            className="game-press flex-1 min-h-12 px-4 rounded-lg bg-primary text-primary-ink font-medium disabled:opacity-40 hover:bg-primary-hover transition-[background-color,opacity,transform] duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+          >
+            בדיקה
+          </button>
         </div>
       )}
     </div>

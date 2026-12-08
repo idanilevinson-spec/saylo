@@ -196,7 +196,7 @@ function ListenGamePage({ onReplay }: { onReplay: () => void }) {
 
   return (
     <HeartsGate>
-      <div className="max-w-2xl mx-auto px-4 pt-6 pb-12">
+      <div className="game-shell">
         <GameHud title="שמעו ובחרו" results={results} current={index} score={correctCount} scoreLabel="תשובות נכונות" scoreIcon={Star} />
 
         <GameStage stageKey={index}>

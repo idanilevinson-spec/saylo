@@ -339,7 +339,7 @@ function MatchGamePage({ onReplay }: { onReplay: () => void }) {
 
   return (
     <HeartsGate>
-      <div className="max-w-3xl mx-auto px-4 pt-6 pb-10">
+      <div className="game-shell game-shell--wide">
         <p role="status" className="sr-only">
           {announcement}
         </p>
