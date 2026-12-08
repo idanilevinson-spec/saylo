@@ -170,7 +170,7 @@ export default function ExercisePlayer({
 
   return (
     <HeartsGate>
-      <div className="max-w-2xl mx-auto px-4 pt-6 pb-12">
+      <div className="max-w-2xl mx-auto px-4 pt-6 sm:pt-12 pb-12">
         <GameHud
           title={backLabel}
           subtitle={

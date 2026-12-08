@@ -130,7 +130,7 @@ export function GameStage({ children, className = "", stageKey }: { children: Re
       initial={{ opacity: 0, transform: "translateY(8px)" }}
       animate={{ opacity: 1, transform: "translateY(0px)" }}
       transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-      className={`relative overflow-hidden bg-card border border-card-border rounded-lg p-5 sm:p-7 ${className}`}
+      className={`relative overflow-hidden bg-card border border-card-border rounded-lg p-5 sm:p-9 ${className}`}
     >
       <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-primary" />
       {children}
@@ -190,7 +190,7 @@ export function ChoiceGrid({ options, correctIndex, selected, locked, onChoose, 
             disabled={locked}
             onClick={() => onChoose(i)}
             aria-pressed={!locked && isSelected ? true : undefined}
-            className={`game-press game-choice group relative flex items-center gap-3 min-h-14 px-3.5 py-3 rounded-lg border text-start transition-[background-color,border-color,opacity,transform] duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:cursor-default ${
+            className={`game-press game-choice group relative flex items-center gap-3 min-h-14 sm:min-h-16 px-3.5 py-3 rounded-lg border text-start transition-[background-color,border-color,opacity,transform] duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:cursor-default ${
               showCorrect
                 ? `border-success bg-success/10 ${isSelected ? "game-win" : ""}`
                 : showWrong
@@ -217,7 +217,7 @@ export function ChoiceGrid({ options, correctIndex, selected, locked, onChoose, 
               {showCorrect ? <CheckCircle2 size={16} /> : showWrong ? <XCircle size={16} /> : i + 1}
             </span>
             {english ? (
-              <EnglishText className="flex-1 font-medium text-[1.05rem] leading-snug">{option}</EnglishText>
+              <EnglishText className="flex-1 font-medium text-[1.05rem] sm:text-lg leading-snug">{option}</EnglishText>
             ) : (
               <span className="flex-1 font-medium leading-snug">{option}</span>
             )}
@@ -440,7 +440,40 @@ export function LetterTiles({ hint, typed, word, verdict }: { hint: string; type
 // ("מה המילה באנגלית עבור …?"), definitions are English. Rendering a Hebrew
 // prompt as left-to-right English text throws its quotes and question mark
 // to the wrong end, so the direction follows the text itself.
+// A prompt built around one quoted word ("מה המילה באנגלית עבור "סוס"?",
+// 'What does "nuance" mean?') — 700 of the 1,200 practice questions. The
+// word is what the learner looks for, so it is the headline and the
+// question is a small line above it, both centred over the answers.
+// Before (2026-12-08) the word sat in quotes inside a right-aligned
+// sentence the same size as the rest, and the stage read lopsided.
+export function focusWordOf(text: string): { lead: string; word: string } | null {
+  const m = text.match(/^([^"]+)"([^"]{1,40})"\s*\??\s*$/);
+  if (!m) return null;
+  return { lead: m[1].trim(), word: m[2].trim() };
+}
+
 export function PromptText({ text, className = "" }: { text: string; className?: string }) {
+  const focus = focusWordOf(text);
+  if (focus) {
+    const hebrewWord = /[֐-׿]/.test(focus.word);
+    const hebrewLead = /[֐-׿]/.test(focus.lead);
+    return (
+      <div className="text-center py-2 sm:py-4">
+        <p dir={hebrewLead ? "rtl" : "ltr"} lang={hebrewLead ? undefined : "en"} className={`text-sm sm:text-base text-muted ${hebrewLead ? "" : "font-content"}`}>
+          {focus.lead.replace(/([֐-׿])-([֐-׿])/g, "$1‑$2")}
+        </p>
+        {hebrewWord ? (
+          <p dir="rtl" className="mt-1.5 text-4xl sm:text-5xl font-black tracking-tight leading-tight">
+            {focus.word}
+          </p>
+        ) : (
+          <EnglishText as="p" className="mt-1.5 text-4xl sm:text-5xl font-bold tracking-tight leading-tight">
+            {focus.word}
+          </EnglishText>
+        )}
+      </div>
+    );
+  }
   if (/[֐-׿]/.test(text)) {
     // A hyphen between Hebrew letters ("דו-משמעי") becomes a non-breaking
     // one: a line break there throws the hyphen to the wrong end of the
