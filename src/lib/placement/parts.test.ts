@@ -11,9 +11,11 @@ const LIVE: SkillArea[] = [
 ];
 
 describe("placementParts", () => {
-  it("makes three parts of the live bank", () => {
+  it("makes five parts of the live bank, none longer than eight", () => {
     expect(placementParts(LIVE)).toEqual([
-      { label: "מילים ודקדוק", start: 0, size: 24 },
+      { label: "מילים ודקדוק", start: 0, size: 8 },
+      { label: "מילים ודקדוק", start: 8, size: 8 },
+      { label: "מילים ודקדוק", start: 16, size: 8 },
       { label: "קריאה", start: 24, size: 6 },
       { label: "האזנה", start: 30, size: 6 },
     ]);
@@ -22,8 +24,14 @@ describe("placementParts", () => {
   it("finds the part of a question", () => {
     const parts = placementParts(LIVE);
     expect(partAt(parts, 0)).toMatchObject({ number: 1 });
-    expect(partAt(parts, 24)).toMatchObject({ number: 2, part: { label: "קריאה" } });
-    expect(partAt(parts, 35)).toMatchObject({ number: 3 });
+    expect(partAt(parts, 8)).toMatchObject({ number: 2, part: { start: 8 } });
+    expect(partAt(parts, 24)).toMatchObject({ number: 4, part: { label: "קריאה" } });
+    expect(partAt(parts, 35)).toMatchObject({ number: 5 });
     expect(partAt(parts, 36)).toBeNull();
+  });
+
+  it("keeps every question in exactly one part", () => {
+    const parts = placementParts(LIVE);
+    expect(parts.reduce((n, p) => n + p.size, 0)).toBe(LIVE.length);
   });
 });

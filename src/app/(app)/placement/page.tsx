@@ -4,7 +4,7 @@ import { ENGLISH_TEXT_INPUT } from "@/lib/utils/inputProps";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { Target, GraduationCap, BookOpenText, BookOpen, PenLine, Headphones, NotebookPen, Mic, type LucideIcon } from "lucide-react";
+import { GraduationCap, BookOpenText, Layers, SkipForward, Pause } from "lucide-react";
 import EnglishText from "@/components/EnglishText";
 import { placementInstructionHe } from "@/lib/placement/instructionHe";
 import { optionOrder } from "@/lib/utils/shuffle";
@@ -12,25 +12,15 @@ import AiConsentGate from "@/components/AiConsentGate";
 import { useAuth } from "@/context/AuthProvider";
 import { supabase } from "@/lib/supabase/browserClient";
 import SentenceAudioButtons from "@/components/SentenceAudioButtons";
-import type { PlacementQuestion, SkillArea } from "@/types/database";
+import type { PlacementQuestion } from "@/types/database";
 import type { BagrutStudyUnits } from "@/lib/content/bagrut/moduleFormats";
 import { BAGRUT_PLACEMENT_SECTIONS } from "@/lib/content/bagrut/placementItems";
 import BagrutCredit from "@/components/BagrutCredit";
 import { placementResumePoint } from "@/lib/assessment/placementResume";
 import { partAt, placementParts } from "@/lib/placement/parts";
-import { PlacementFinishing, PlacementResultView, SKILL_LABELS_HE, SKILL_ORDER, type PlacementResult } from "@/components/placement/PlacementResult";
+import { PlacementFinishing, PlacementResultView, type PlacementResult } from "@/components/placement/PlacementResult";
 
 import { EASE_OUT } from "@/lib/motion/easing";
-const SKILL_ICONS: Record<SkillArea, LucideIcon> = {
-  vocabulary: BookOpen,
-  grammar: PenLine,
-  reading: BookOpenText,
-  listening: Headphones,
-  writing: NotebookPen,
-  speaking: Mic,
-};
-
-
 
 const WRITING_SAMPLE_PROMPT_HE =
   "כתבו 2-4 משפטים באנגלית על עצמכם: מה שמכם, מאיפה אתם, ודבר אחד שאתם אוהבים לעשות.";
@@ -91,6 +81,7 @@ export default function PlacementPage() {
   const [selected, setSelected] = useState<number | null>(null);
   const [showWritingStep, setShowWritingStep] = useState(false);
   const [writingSample, setWritingSample] = useState("");
+  const [writingOpen, setWritingOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   // The state above only reaches choose() after a re-render, so taps that
   // come before it (a fast double tap) would each pass a check on it.
@@ -100,6 +91,8 @@ export default function PlacementPage() {
   const [result, setResult] = useState<PlacementResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [goal, setGoal] = useState<Goal | null>(null);
+  const [showGoalStep, setShowGoalStep] = useState(false);
+  const [savingGoal, setSavingGoal] = useState(false);
   const [showBagrutStep, setShowBagrutStep] = useState(false);
   const [bagrutAnswers, setBagrutAnswers] = useState<(number | null)[]>([]);
   // undefined while checking, null when there's nothing to resume.
@@ -170,13 +163,13 @@ export default function PlacementPage() {
   const bagrutUnits = chosenGoal !== null && chosenGoal !== "general" ? chosenGoal : null;
   const bagrutSection = bagrutUnits ? BAGRUT_PLACEMENT_SECTIONS[bagrutUnits] : null;
 
+  // The goal question ("בגרות?") used to come first, one more decision
+  // before the first question; it now comes after the last one, where it
+  // is needed (2026-12-08). Of the tests started, most were left before the
+  // first answer.
   async function handleStart() {
-    if (!profile || starting || chosenGoal === null) return;
+    if (!profile || starting) return;
     setStarting(true);
-    if ((profile.bagrut_units ?? null) !== bagrutUnits) {
-      await supabase.from("profiles").update({ bagrut_units: bagrutUnits }).eq("id", profile.id);
-    }
-    setBagrutAnswers(bagrutSection ? bagrutSection.questions.map(() => null) : []);
     const { data: test } = await supabase.from("placement_tests").insert({ profile_id: profile.id }).select().single();
     setStarting(false);
     // Without a test to record into, answers and the skip button do nothing,
@@ -192,23 +185,34 @@ export default function PlacementPage() {
 
   function handleResume() {
     if (!resumable) return;
-    setBagrutAnswers(bagrutSection ? bagrutSection.questions.map(() => null) : []);
     setTestId(resumable.testId);
     setStarted(true);
     if (resumable.nextIndex < questions!.length) {
       setIndex(resumable.nextIndex);
-    } else if (bagrutSection) {
-      setShowBagrutStep(true);
     } else {
-      setShowWritingStep(true);
+      setShowGoalStep(true);
     }
   }
 
+  // After the last question: the goal, saved on the profile, then the
+  // Bagrut passage for those preparing for it, then the writing step.
+  async function handleGoalChosen() {
+    if (!profile || savingGoal || chosenGoal === null) return;
+    setSavingGoal(true);
+    if ((profile.bagrut_units ?? null) !== bagrutUnits) {
+      // Not saved is not a dead end: the units still travel with the
+      // result request below, and the profile can be set again on /bagrut.
+      await supabase.from("profiles").update({ bagrut_units: bagrutUnits }).eq("id", profile.id);
+    }
+    setSavingGoal(false);
+    setBagrutAnswers(bagrutSection ? bagrutSection.questions.map(() => null) : []);
+    setShowGoalStep(false);
+    if (bagrutSection) setShowBagrutStep(true);
+    else setShowWritingStep(true);
+  }
+
   if (!started) {
-    // The test as it actually is: how many questions in each skill.
-    const perSkill = SKILL_ORDER.filter((s) => s !== "speaking" && s !== "writing")
-      .map((skill) => ({ skill, count: questions.filter((q) => q.skill_area === skill).length }))
-      .filter((s) => s.count > 0);
+    const partCount = placementParts(questions.map((q) => q.skill_area)).length;
     return (
       <div className="max-w-3xl mx-auto px-4 pt-10 pb-16">
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }}>
@@ -219,7 +223,7 @@ export default function PlacementPage() {
               <p className="mt-1 text-muted leading-relaxed">
                 {resumable.nextIndex < questions.length
                   ? `עניתם על ${resumable.answered} מתוך ${questions.length} שאלות. אפשר להמשיך בדיוק מהמקום שבו עצרתם.`
-                  : "עניתם על כל השאלות. נשאר רק השלב האחרון, ואז מקבלים את הרמה."}
+                  : "עניתם על כל השאלות. נשארו רק כמה צעדים קצרים, ואז מקבלים את הרמה."}
               </p>
               <button
                 type="button"
@@ -232,75 +236,32 @@ export default function PlacementPage() {
           )}
           <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-[1.05]">מבחן רמה</h1>
           <p className="mt-3 max-w-xl text-lg text-muted leading-relaxed">
-            כ-10 דקות, {questions.length} שאלות קצרות. בסוף תקבלו רמה לכל מיומנות בנפרד, ותוכנית יומית שבנויה עליה.
+            בודקים איפה האנגלית שלכם עומדת, כדי שהתרגול יתחיל בדיוק ברמה שלכם. לא מבחן עם ציון: אין כאן הצלחה או כישלון.
           </p>
 
-          <ul className="mt-8 grid grid-cols-2 sm:grid-cols-5 gap-px overflow-hidden rounded-lg border border-card-border bg-card-border">
-            {perSkill.map(({ skill, count }) => {
-              const Icon = SKILL_ICONS[skill];
-              return (
-                <li key={skill} className="flex flex-col gap-1 bg-card px-4 py-4">
-                  <Icon size={17} aria-hidden="true" className="text-primary" />
-                  <span className="chyron text-3xl leading-none tabular-nums">{count}</span>
-                  <span className="text-sm text-muted">{SKILL_LABELS_HE[skill]}</span>
-                </li>
-              );
-            })}
-            {/* Spans the row on phones, where the grid has two columns and the
-                fifth cell would otherwise leave a bare gap beside it. */}
-            <li className="col-span-2 sm:col-span-1 flex flex-col gap-1 bg-card px-4 py-4">
-              <NotebookPen size={17} aria-hidden="true" className="text-muted" />
-              <span className="chyron text-3xl leading-none text-muted" dir="ltr">+1</span>
-              <span className="text-sm text-muted">כתיבה, לא חובה</span>
-            </li>
+          {/* What the next ten minutes are, in three plain facts. */}
+          <ul className="mt-8 grid gap-px overflow-hidden rounded-lg border border-card-border bg-card-border sm:grid-cols-3">
+            {[
+              { Icon: Layers, title: `${partCount} חלקים קצרים`, body: "מילים ודקדוק, קריאה והאזנה. כ-10 דקות בסך הכול." },
+              { Icon: SkipForward, title: "לא יודעים? מדלגים", body: "השאלות נהיות קשות בכוונה, כדי למצוא את הגבול שלכם." },
+              { Icon: Pause, title: "אפשר לעצור באמצע", body: "התשובות נשמרות, וממשיכים מאותו מקום עד שבוע." },
+            ].map(({ Icon, title, body }) => (
+              <li key={title} className="flex flex-col gap-1 bg-card px-4 py-4">
+                <Icon size={17} aria-hidden="true" className="text-primary" />
+                <span className="font-bold">{title}</span>
+                <span className="text-sm text-muted leading-relaxed">{body}</span>
+              </li>
+            ))}
           </ul>
-
-          <fieldset className="mt-10">
-            <legend className="text-xl font-black tracking-tight">מה המטרה שלכם?</legend>
-            <p className="mt-1 text-sm text-muted leading-relaxed">
-              מי שמתכוננים לבגרות יקבלו בסוף המבחן גם קטע קריאה קצר בפורמט הבגרות, לפי מספר היחידות.
-            </p>
-            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {GOAL_OPTIONS.map((option) => {
-                const active = chosenGoal === option.value;
-                return (
-                  <button
-                    key={String(option.value)}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setGoal(option.value)}
-                    className={`game-press flex items-center gap-3 rounded-lg border px-4 py-3.5 text-start transition-[background-color,border-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
-                      active ? "border-primary bg-primary/[0.07]" : "border-card-border bg-card hover:border-primary/40"
-                    }`}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${active ? "border-primary" : "border-card-border"}`}
-                    >
-                      {active && <span className="h-2.5 w-2.5 rounded-full bg-primary" />}
-                    </span>
-                    <span className="min-w-0">
-                      <span className="flex items-center gap-1.5 font-bold">
-                        {option.value !== "general" && <GraduationCap size={15} aria-hidden="true" className="text-primary" />}
-                        {option.label}
-                      </span>
-                      <span className="block text-xs text-muted">{option.hint}</span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </fieldset>
 
           <div className="mt-8 flex flex-col sm:flex-row sm:items-center gap-3">
             <button
               type="button"
               onClick={handleStart}
-              disabled={starting || chosenGoal === null}
+              disabled={starting}
               className="game-press inline-flex items-center justify-center gap-2 min-h-13 px-8 rounded-lg bg-primary text-primary-ink text-lg font-bold hover:bg-primary-hover transition-[background-color,opacity,transform] duration-150 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
-              <Target size={19} aria-hidden="true" />
-              {starting ? "מתחילים..." : chosenGoal === null ? "בחרו מטרה כדי להתחיל" : resumable ? "להתחיל מבחן חדש" : "להתחיל את המבחן"}
+              {starting ? "מתחילים..." : resumable ? "להתחיל מבחן חדש" : "להתחיל"}
             </button>
             <p className="text-xs text-muted">הערכה פנימית של Saylo לפי סולם CEFR, לא מבחן רשמי.</p>
           </div>
@@ -398,8 +359,7 @@ export default function PlacementPage() {
   }
 
   function goToEndSteps() {
-    if (bagrutSection) setShowBagrutStep(true);
-    else setShowWritingStep(true);
+    setShowGoalStep(true);
   }
 
   // No response is recorded for a skipped question. It is not counted
@@ -421,6 +381,65 @@ export default function PlacementPage() {
 
   if (finishing) {
     return <PlacementFinishing withWriting={finishingWithWriting} />;
+  }
+
+  if (showGoalStep) {
+    return (
+      <div className="max-w-xl mx-auto px-4 py-12">
+        <p className="text-sm text-muted mb-4">סיימתם את כל השאלות. עוד שאלה אחת עליכם:</p>
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25, ease: EASE_OUT }}
+          className="bg-card border border-card-border rounded-lg p-6 sm:p-8"
+        >
+          <fieldset>
+            <legend className="text-xl font-black tracking-tight">בשביל מה אתם לומדים?</legend>
+            <p className="mt-1 text-sm text-muted leading-relaxed">
+              מי שמתכוננים לבגרות יקבלו עכשיו גם קטע קריאה קצר בפורמט הבגרות, לפי מספר היחידות.
+            </p>
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {GOAL_OPTIONS.map((option) => {
+                const active = chosenGoal === option.value;
+                return (
+                  <button
+                    key={String(option.value)}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setGoal(option.value)}
+                    className={`game-press flex items-center gap-3 rounded-lg border px-4 py-3.5 text-start transition-[background-color,border-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
+                      active ? "border-primary bg-primary/[0.07]" : "border-card-border bg-card hover:border-primary/40"
+                    }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${active ? "border-primary" : "border-card-border"}`}
+                    >
+                      {active && <span className="h-2.5 w-2.5 rounded-full bg-primary" />}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="flex items-center gap-1.5 font-bold">
+                        {option.value !== "general" && <GraduationCap size={15} aria-hidden="true" className="text-primary" />}
+                        {option.label}
+                      </span>
+                      <span className="block text-xs text-muted">{option.hint}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+          <button
+            type="button"
+            onClick={handleGoalChosen}
+            disabled={savingGoal || chosenGoal === null}
+            className="game-press mt-6 w-full min-h-12 px-4 rounded-lg bg-primary text-primary-ink font-bold hover:bg-primary-hover transition-[background-color,opacity,transform] duration-150 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+          >
+            {chosenGoal === null ? "בחרו אחת כדי להמשיך" : "המשך"}
+          </button>
+        </motion.div>
+      </div>
+    );
   }
 
   if (showBagrutStep && bagrutSection) {
@@ -503,53 +522,69 @@ export default function PlacementPage() {
   if (showWritingStep) {
     return (
       <div className="max-w-xl mx-auto px-4 py-12">
-        <p className="text-sm text-muted mb-4">שלב אחרון (רשות)</p>
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25, ease: EASE_OUT }}
           className="bg-card border border-card-border rounded-lg p-6 sm:p-8"
         >
-          <p className="font-medium text-lg">{WRITING_SAMPLE_PROMPT_HE}</p>
-          <p className="mt-1 text-sm text-muted">
-            זה עוזר לנו להעריך גם את רמת הכתיבה שלכם. אפשר לדלג אם אתם מעדיפים.
-          </p>
-          {/* The writing sample and the summary are read by the AI, so the
-              text box only appears once the learner has agreed to that.
-              Skipping needs no agreement — the result is then computed
-              from the answers alone, with no AI involved. */}
-          <AiConsentGate compact declineHref={null}>
-            <textarea
-              {...ENGLISH_TEXT_INPUT}
-              aria-label="דגימת כתיבה למבחן ההתחלה"
-              value={writingSample}
-              onChange={(e) => setWritingSample(e.target.value)}
-              rows={5}
-              placeholder="Write your answer here..."
-              className="mt-4 w-full px-4 py-3 rounded-lg border border-card-border bg-card font-content focus:outline-none focus:ring-2 focus:ring-primary/40"
-            />
-          </AiConsentGate>
+          <h1 className="text-2xl font-black tracking-tight">זהו, סיימתם.</h1>
+          <p className="mt-1 text-muted leading-relaxed">הרמה שלכם מוכנה, לכל מיומנות בנפרד.</p>
 
-          {error && <p role="alert" className="mt-4 text-sm text-danger">{error}</p>}
-
-          <div className="mt-6 flex gap-3">
+          {/* The way to the level comes first and is always open: with
+              nothing written the result comes from the answers alone, with
+              no AI. The writing sample sat on top with the AI notice before
+              it, and the way out below both; a learner who answered every
+              question stopped here (27.9) and never got a level. */}
+          {!writingOpen && (
             <motion.button
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.97 }}
               onClick={() => submitFinal("")}
-              className="px-4 py-2.5 rounded-lg border border-card-border font-medium hover:border-primary/40 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+              className="mt-6 w-full min-h-12 px-4 rounded-lg bg-primary text-primary-ink font-bold hover:bg-primary-hover transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
-              דילוג
+              לראות את הרמה שלי
             </motion.button>
-            <motion.button
-              whileHover={writingSample.trim() ? { scale: 1.02 } : undefined}
-              whileTap={writingSample.trim() ? { scale: 0.97 } : undefined}
-              onClick={() => submitFinal(writingSample)}
-              disabled={!writingSample.trim()}
-              className="flex-1 px-4 py-2.5 rounded-lg bg-primary text-primary-ink font-medium disabled:opacity-40 hover:bg-primary-hover transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
-            >
-              סיום המבחן
-            </motion.button>
+          )}
+
+          {error && <p role="alert" className="mt-4 text-sm text-danger">{error}</p>}
+
+          <div className="mt-6 border-t border-card-border pt-5">
+            {!writingOpen ? (
+              <button
+                type="button"
+                onClick={() => setWritingOpen(true)}
+                className="w-full text-start rounded-lg px-1 py-1 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+              >
+                <span className="font-bold text-primary">רוצים שנעריך גם את הכתיבה?</span>
+                <span className="block text-sm text-muted">2-4 משפטים באנגלית על עצמכם. לא חובה.</span>
+              </button>
+            ) : (
+              <>
+                <p className="font-medium text-lg">{WRITING_SAMPLE_PROMPT_HE}</p>
+                {/* The writing sample is read by the AI, so the text box only
+                    appears once the learner has agreed to that. */}
+                <AiConsentGate compact declineHref={null}>
+                  <textarea
+                    {...ENGLISH_TEXT_INPUT}
+                    aria-label="דגימת כתיבה למבחן ההתחלה"
+                    value={writingSample}
+                    onChange={(e) => setWritingSample(e.target.value)}
+                    rows={5}
+                    placeholder="Write your answer here..."
+                    className="mt-4 w-full px-4 py-3 rounded-lg border border-card-border bg-card font-content focus:outline-none focus:ring-2 focus:ring-primary/40"
+                  />
+                </AiConsentGate>
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.97 }}
+                  onClick={() => submitFinal(writingSample)}
+                  className="mt-6 w-full min-h-12 px-4 rounded-lg bg-primary text-primary-ink font-bold hover:bg-primary-hover transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                >
+                  {writingSample.trim() ? "לשלוח ולראות את הרמה שלי" : "בלי כתיבה, לראות את הרמה שלי"}
+                </motion.button>
+              </>
+            )}
           </div>
         </motion.div>
       </div>
@@ -561,6 +596,11 @@ export default function PlacementPage() {
 
   return (
     <div className="max-w-xl mx-auto px-4 py-12">
+      {/* At the first question of a new part, the part just finished is
+          named, so the step forward is felt without an extra tap. */}
+      {current && index > 0 && index === current.part.start && (
+        <p className="mb-3 text-sm font-bold text-primary">חלק {current.number - 1} מאחוריכם.</p>
+      )}
       {current ? (
         <p className="mb-4 flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
           <span className="font-bold">
@@ -634,6 +674,14 @@ export default function PlacementPage() {
           ))}
         </div>
         {index === 0 && <p className="mt-3 text-xs text-muted">לוחצים על התשובה, והשאלה הבאה עולה לבד.</p>}
+        {/* The top two levels: in the data most learners get these wrong
+            (0-36% right), eight in a row for the words part. Said plainly,
+            so a hard question reads as the test working, not as failing. */}
+        {(question.cefr_level === "C1" || question.cefr_level === "C2") && (
+          <p className="mt-3 text-sm text-muted leading-relaxed">
+            זו שאלה מהרמות הכי גבוהות, ורוב הלומדים לא יודעים אותה. לא בטוחים? דלגו בלי חשש.
+          </p>
+        )}
 
         {error && <p role="alert" className="mt-4 text-sm text-danger">{error}</p>}
 

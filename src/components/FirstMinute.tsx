@@ -111,6 +111,8 @@ export default function FirstMinute() {
     if (option === result.practice.answer) {
       setStep("win");
       playCompleteSound();
+      // Reached the end screen (detail: misses on the way, as "fix0" etc.).
+      trackStep("try_finish", `${result.kind}${misses}`);
     } else {
       setMisses((m) => m + 1);
       playIncorrectSound();
