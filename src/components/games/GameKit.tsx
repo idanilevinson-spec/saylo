@@ -130,7 +130,7 @@ export function GameStage({ children, className = "", stageKey }: { children: Re
       initial={{ opacity: 0, transform: "translateY(8px)" }}
       animate={{ opacity: 1, transform: "translateY(0px)" }}
       transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-      className={`relative overflow-hidden bg-card border border-card-border rounded-lg p-5 sm:p-9 ${className}`}
+      className={`relative overflow-hidden game-stage bg-card border border-card-border rounded-lg ${className}`}
     >
       <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-primary" />
       {children}
@@ -190,7 +190,7 @@ export function ChoiceGrid({ options, correctIndex, selected, locked, onChoose, 
             disabled={locked}
             onClick={() => onChoose(i)}
             aria-pressed={!locked && isSelected ? true : undefined}
-            className={`game-press game-choice group relative flex items-center gap-3 min-h-14 sm:min-h-16 px-3.5 py-3 rounded-lg border text-start transition-[background-color,border-color,opacity,transform] duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:cursor-default ${
+            className={`game-press game-choice group relative flex items-center gap-3 px-3.5 py-3 rounded-lg border text-start transition-[background-color,border-color,opacity,transform] duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:cursor-default ${
               showCorrect
                 ? `border-success bg-success/10 ${isSelected ? "game-win" : ""}`
                 : showWrong
@@ -217,9 +217,9 @@ export function ChoiceGrid({ options, correctIndex, selected, locked, onChoose, 
               {showCorrect ? <CheckCircle2 size={16} /> : showWrong ? <XCircle size={16} /> : i + 1}
             </span>
             {english ? (
-              <EnglishText className="flex-1 font-medium text-[1.05rem] sm:text-lg leading-snug">{option}</EnglishText>
+              <EnglishText className="game-choice-text flex-1 font-medium leading-snug">{option}</EnglishText>
             ) : (
-              <span className="flex-1 font-medium leading-snug">{option}</span>
+              <span className="game-choice-text flex-1 font-medium leading-snug">{option}</span>
             )}
             {/* The name comes from the visible word, so voice control ("click
                 trust") matches it; the verdict is added for screen readers. */}
@@ -458,16 +458,16 @@ export function PromptText({ text, className = "" }: { text: string; className?:
     const hebrewWord = /[֐-׿]/.test(focus.word);
     const hebrewLead = /[֐-׿]/.test(focus.lead);
     return (
-      <div className="text-center py-2 sm:py-4">
-        <p dir={hebrewLead ? "rtl" : "ltr"} lang={hebrewLead ? undefined : "en"} className={`text-sm sm:text-base text-muted ${hebrewLead ? "" : "font-content"}`}>
+      <div className="text-center py-[clamp(0.5rem,2vh,1.5rem)]">
+        <p dir={hebrewLead ? "rtl" : "ltr"} lang={hebrewLead ? undefined : "en"} className={`game-focus-lead text-muted ${hebrewLead ? "" : "font-content"}`}>
           {focus.lead.replace(/([֐-׿])-([֐-׿])/g, "$1‑$2")}
         </p>
         {hebrewWord ? (
-          <p dir="rtl" className="mt-1.5 text-4xl sm:text-5xl font-black tracking-tight leading-tight">
+          <p dir="rtl" className="game-focus-word mt-1.5 font-black tracking-tight leading-tight">
             {focus.word}
           </p>
         ) : (
-          <EnglishText as="p" className="mt-1.5 text-4xl sm:text-5xl font-bold tracking-tight leading-tight">
+          <EnglishText as="p" className="game-focus-word mt-1.5 font-bold tracking-tight leading-tight">
             {focus.word}
           </EnglishText>
         )}

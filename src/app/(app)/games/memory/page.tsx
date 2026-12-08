@@ -161,7 +161,7 @@ function MemoryGamePage({ onReplay }: { onReplay: () => void }) {
   const results: RoundResult[] = pairIds.map((id) => (matchedVocabIds.has(id) ? "correct" : null));
 
   return (
-    <div className="max-w-2xl mx-auto px-4 pt-6 pb-12">
+    <div className="game-shell">
       <p role="status" className="sr-only">
         {announcement}
       </p>

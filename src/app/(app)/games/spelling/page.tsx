@@ -165,7 +165,7 @@ function SpellingChallengePage({ onReplay }: { onReplay: () => void }) {
 
   return (
     <HeartsGate>
-      <div className="max-w-2xl mx-auto px-4 pt-6 pb-12">
+      <div className="game-shell">
         <GameHud
           title={topicSlug ? `להקליד מהזיכרון${topicName ? ` · ${topicName}` : ""}` : "אתגר איות"}
           results={results}

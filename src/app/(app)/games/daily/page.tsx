@@ -191,7 +191,7 @@ function DailyChallengePage({ onReplay }: { onReplay: () => void }) {
 
   return (
     <HeartsGate>
-      <div className="max-w-2xl mx-auto px-4 pt-6 pb-12">
+      <div className="game-shell">
         <GameHud
           title="האתגר היומי"
           subtitle={alreadyDoneToday ? "כבר השלמתם היום. הסיבוב הזה לתרגול" : `השלמה מזכה ב-${COMPLETION_BONUS_XP} XP`}
