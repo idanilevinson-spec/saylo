@@ -5,11 +5,12 @@ import Link from "next/link";
 import SiteFooter from "@/components/SiteFooter";
 import HubHeader from "@/components/HubHeader";
 import TrialLesson from "@/components/TrialLesson";
+import FirstMinute from "@/components/FirstMinute";
 import { pageOpenGraph } from "@/lib/og/meta";
 import { getTrialLesson, TRIAL_TRACKS } from "@/lib/content/trialLesson";
 
 const DESCRIPTION =
-  "שיעור אנגלית קצר בחינם, בלי הרשמה: שש שאלות אוצר מילים ודקדוק מהיחידה הראשונה ברמה שתבחרו, עם בדיקה מיידית ותשובה נכונה אחרי כל שאלה.";
+  "שיעור אנגלית קצר בחינם, בלי הרשמה: אומרים משפט אחד באנגלית והמורה מתקן אותו במקום, ואחריו שש שאלות אוצר מילים ודקדוק ברמה שתבחרו.";
 
 export const metadata: Metadata = {
   title: "שיעור ניסיון באנגלית בחינם, בלי הרשמה | Saylo",
@@ -22,8 +23,10 @@ interface PageProps {
   searchParams: Promise<{ level?: string }>;
 }
 
-// A few minutes of the real thing before the signup form: pick a level,
-// answer six questions from the first unit there, see what an account adds.
+// A few minutes of the real thing before the signup form. First the part
+// no worksheet has: say one sentence and the teacher answers it
+// (FirstMinute). Then, for whoever wants more, six questions from the first
+// unit at a level of their choice.
 export default async function TryPage({ searchParams }: PageProps) {
   const requested = (await searchParams).level;
   const track = TRIAL_TRACKS.find((t) => t.key === requested) ?? TRIAL_TRACKS[1];
@@ -49,13 +52,22 @@ export default async function TryPage({ searchParams }: PageProps) {
       />
       <HubHeader title="שיעור ניסיון, בלי הרשמה">
         <p className="mt-3 max-w-2xl text-lg text-muted leading-relaxed">
-          כ-3 דקות. שש שאלות מהיחידה הראשונה במסלול, ברמה שתבחרו, עם בדיקה מיידית אחרי כל תשובה. בלי חשבון ובלי כרטיס
-          אשראי.
+          מתחילים במשפט אחד. כתבו אותו באנגלית, איך שיוצא, והמורה יגיד לכם מה לתקן ולמה. בלי חשבון ובלי כרטיס אשראי.
         </p>
       </HubHeader>
 
       <div className="max-w-2xl mx-auto px-4 pb-16">
-        <nav aria-label="בחירת רמה" className="mt-8 flex flex-wrap items-center gap-2">
+        <div className="mt-8">
+          <FirstMinute />
+        </div>
+
+        <h2 id="trial-lesson" className="mt-14 scroll-mt-6 text-2xl font-black tracking-tight">
+          רוצים עוד? שש שאלות קצרות
+        </h2>
+        <p className="mt-2 text-muted leading-relaxed">
+          מהיחידה הראשונה במסלול, ברמה שתבחרו, עם בדיקה מיידית אחרי כל תשובה.
+        </p>
+        <nav aria-label="בחירת רמה" className="mt-5 flex flex-wrap items-center gap-2">
           <span className="text-sm font-bold text-muted">הרמה:</span>
           {TRIAL_TRACKS.map((t) => {
             const active = t.key === track.key;
