@@ -17,6 +17,7 @@ import EnglishText from "@/components/EnglishText";
 import IconBadge from "@/components/IconBadge";
 import { startAttempt } from "@/lib/exercises/recordAttempt";
 import { correctAnswerLabel } from "@/lib/exercises/correctAnswerLabel";
+import { reviewLine } from "@/lib/exercises/reviewLine";
 import { awardXp } from "@/lib/gamification/xp";
 import { playCompleteSound, playCorrectSound, playIncorrectSound } from "@/lib/sound/effects";
 import { UNIT_CHECK_PASS, UNIT_CHECK_XP, UNIT_CHECK_XP_PREFIX } from "@/lib/content/course";
@@ -118,6 +119,8 @@ export default function UnitCheckPage() {
 
   if (finished) {
     const percent = Math.round((correct / total) * 100);
+    // What was missed, so "go over it" names the actual words.
+    const missed = questions.filter((_, i) => results[i] !== "correct").map((q) => ({ id: q.id, ...reviewLine(q.type, q.content) }));
     return (
       <div className="max-w-xl mx-auto px-4 py-16 text-center">
         <motion.div
@@ -135,13 +138,28 @@ export default function UnitCheckPage() {
             ? progress.checkPassed
               ? "עברתם שוב."
               : `קיבלתם ${UNIT_CHECK_XP} XP על היחידה.`
-            : `כדי לעבור צריך ${Math.round(UNIT_CHECK_PASS * 100)}%. כדאי לחזור על השלבים שהיו קשים ולנסות שוב.`}
+            : `כדי לעבור צריך ${Math.round(UNIT_CHECK_PASS * 100)}%. עברו על מה שפספסתם ונסו שוב.`}
         </p>
         <span className="mt-6 flex justify-center gap-1" aria-hidden="true">
           {results.map((r, i) => (
             <span key={i} className={`h-2 w-6 rounded-full ${r === "correct" ? "bg-success" : "bg-danger"}`} />
           ))}
         </span>
+        {missed.length > 0 && (
+          <section aria-labelledby="missed-title" className="mt-8 text-start">
+            <h2 id="missed-title" className="text-sm font-bold text-muted">
+              {missed.length === 1 ? "שאלה אחת לחזור עליה" : `${missed.length} שאלות לחזור עליהן`}
+            </h2>
+            <ul className="mt-2 divide-y divide-card-border rounded-lg border border-card-border bg-card">
+              {missed.map((m) => (
+                <li key={m.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3">
+                  {m.asked && <span className="min-w-0">{/[֐-׿]/.test(m.asked) ? m.asked : <EnglishText>{m.asked}</EnglishText>}</span>}
+                  <EnglishText className="font-bold text-success-hover">{m.answer}</EnglishText>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <div className="mt-8 flex flex-col sm:flex-row justify-center gap-3">
           {passed && nextUnit ? (
             <Link
@@ -188,7 +206,7 @@ export default function UnitCheckPage() {
 
   return (
     <HeartsGate>
-      <div className="max-w-2xl mx-auto px-4 pt-6 pb-12">
+      <div className="game-shell">
         <GameHud
           title={`בדיקת יחידה · ${progress.unit.titleHe}`}
           subtitle={`שאלה ${index + 1} מתוך ${total}`}
@@ -198,7 +216,7 @@ export default function UnitCheckPage() {
           exitLabel="חזרה ליחידה"
         />
         <GameStage stageKey={`${round}-${exercise.id}`}>
-          {exercise.type === "mcq" && <McqQuestion content={exercise.content} disabled={answered !== null} onSubmit={handleSubmit} />}
+          {exercise.type === "mcq" && <McqQuestion content={exercise.content} disabled={answered !== null} onSubmit={handleSubmit} instant />}
           {exercise.type === "fill_blank" && (
             <FillBlankQuestion content={exercise.content} disabled={answered !== null} onSubmit={handleSubmit} />
           )}
