@@ -372,6 +372,10 @@ export interface WritingPrompt {
   id: string;
   title_he: string;
   prompt_en: string;
+  /** The task in plain Hebrew (seed 063, A1/A2 only). Absent until it runs. */
+  guide_he?: string | null;
+  /** Sentence openings the learner can tap into the box (seed 063). */
+  starters?: string[] | null;
   cefr_level: CefrLevel;
   status: ContentStatus;
   sort_order: number;
