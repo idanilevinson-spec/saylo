@@ -131,8 +131,8 @@ function GoalRing({ value, goal }: { value: number; goal: number }) {
   );
 }
 
-// "/speaking?scenario=<slug>", from a course unit: starts that scenario's
-// conversation straight away. Rendered inside the gates, so it only runs
+// "/speaking?scenario=<slug>", from a course unit: opens that scenario's
+// conversation straight away (the open one if there is one). Rendered inside the gates, so it only runs
 // for a learner who may talk with the teacher. The query is dropped first,
 // so going back from the chat lands on this page, not on a new call.
 function StartFromLink({ scenarios, onStart }: { scenarios: ConversationScenario[]; onStart: (id: string) => void }) {
@@ -238,6 +238,29 @@ export default function SpeakingPage() {
     setStarting(false);
   }
 
+  // A course step reopens the learner's open conversation in that scenario,
+  // so what they already said is kept and no new conversation (and teacher
+  // opener) is spent; only when there is none does it start a new one.
+  async function continueOrStart(scenarioId: string) {
+    if (!profile || starting) return;
+    setStarting(true);
+    const { data: open } = await supabase
+      .from("conversations")
+      .select("id")
+      .eq("profile_id", profile.id)
+      .eq("scenario_id", scenarioId)
+      .eq("status", "active")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (open) {
+      router.push(`/speaking/chat/${open.id}`);
+      return;
+    }
+    setStarting(false);
+    await startConversation(scenarioId);
+  }
+
   const todayStart = new Date();
   todayStart.setHours(0, 0, 0, 0);
   const conversationsToday = recent.filter((c) => new Date(c.created_at) >= todayStart).length;
@@ -249,7 +272,7 @@ export default function SpeakingPage() {
   return (
     <PremiumGate featureName="מורה AI">
       <AiConsentGate>
-        {scenarios && <StartFromLink scenarios={scenarios} onStart={(id) => startConversation(id)} />}
+        {scenarios && <StartFromLink scenarios={scenarios} onStart={(id) => continueOrStart(id)} />}
         <div className="max-w-4xl mx-auto px-4 pt-8 pb-16">
           {/* Daily goal strip */}
           <div className="flex items-center gap-4">
