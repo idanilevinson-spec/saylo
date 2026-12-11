@@ -189,7 +189,7 @@ export default function MistakesPage() {
               </p>
               {!result.isCorrect && (
                 <p className="mt-1 text-sm text-danger">
-                  התשובה הנכונה: <span className="font-medium">{correctAnswerLabel(exercise.type, exercise.content)}</span>
+                  התשובה הנכונה: <EnglishText className="inline-block font-medium">{correctAnswerLabel(exercise.type, exercise.content)}</EnglishText>
                 </p>
               )}
               <p className="mt-1 text-sm text-muted">

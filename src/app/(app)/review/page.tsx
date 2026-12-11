@@ -10,6 +10,7 @@ import { startAttempt, type AttemptResult } from "@/lib/exercises/recordAttempt"
 import { correctAnswerLabel } from "@/lib/exercises/correctAnswerLabel";
 import { playCorrectSound, playIncorrectSound, playCompleteSound } from "@/lib/sound/effects";
 import McqQuestion from "@/components/McqQuestion";
+import EnglishText from "@/components/EnglishText";
 import HeartsGate from "@/components/HeartsGate";
 import IconBadge from "@/components/IconBadge";
 import SpeakButton from "@/components/SpeakButton";
@@ -154,7 +155,7 @@ export default function ReviewPage() {
                 {!result.isCorrect && (
                   <p className="mt-1 text-sm text-danger">
                     התשובה הנכונה:{" "}
-                    <span className="font-medium">{correctAnswerLabel(current.exercise.type, current.exercise.content)}</span>
+                    <EnglishText className="inline-block font-medium">{correctAnswerLabel(current.exercise.type, current.exercise.content)}</EnglishText>
                   </p>
                 )}
                 {current.exampleEn && (

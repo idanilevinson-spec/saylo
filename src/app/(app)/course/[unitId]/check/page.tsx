@@ -241,7 +241,7 @@ export default function UnitCheckPage() {
                   <FillBlankExplanation content={exercise.content as unknown as FillBlankContent} />
                 ) : (
                   <p className="mt-1 text-sm">
-                    התשובה הנכונה: <EnglishText className="font-bold">{correctAnswerLabel(exercise.type, exercise.content)}</EnglishText>
+                    התשובה הנכונה: <EnglishText className="inline-block font-bold">{correctAnswerLabel(exercise.type, exercise.content)}</EnglishText>
                   </p>
                 ))}
             </motion.div>

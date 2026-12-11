@@ -21,6 +21,7 @@ import HeartsGate from "@/components/HeartsGate";
 import MotionLink from "@/components/MotionLink";
 import ReportContentError from "@/components/ReportContentError";
 import EnglishText from "@/components/EnglishText";
+import { withPrefix } from "@/lib/utils/hebrewPrefix";
 import { GameHud, GameStage, WordReveal, type RoundResult, type WordInfo } from "@/components/games/GameKit";
 import PracticeSummary from "@/components/PracticeSummary";
 import ListeningPlayer from "@/components/ListeningPlayer";
@@ -187,7 +188,7 @@ export default function ExercisePlayer({
           results={results}
           current={currentIndex}
           exitHref={backHref}
-          exitLabel={`חזרה ל${backLabel}`}
+          exitLabel={`חזרה ${withPrefix("ל", backLabel)}`}
         />
 
         {listening && (
@@ -231,7 +232,7 @@ export default function ExercisePlayer({
                     <>
                       <p className="mt-1.5 text-sm">
                         <span className="text-muted">התשובה הנכונה: </span>
-                        <EnglishText className="font-bold">{correctAnswerLabel(exercise.type, exercise.content)}</EnglishText>
+                        <EnglishText className="inline-block font-bold">{correctAnswerLabel(exercise.type, exercise.content)}</EnglishText>
                       </p>
                       {wrongNote && <p className="mt-1 text-sm">{wrongNote}</p>}
                     </>
