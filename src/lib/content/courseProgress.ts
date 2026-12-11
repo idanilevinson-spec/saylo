@@ -85,6 +85,30 @@ export function firstStepMinutes(unit: CourseUnit): number | null {
   return kind && kind in FIXED_STEP_MINUTES ? FIXED_STEP_MINUTES[kind as keyof typeof FIXED_STEP_MINUTES] : null;
 }
 
+// A vocabulary or grammar step is judged on the learner's latest answers,
+// not on every answer ever: early mistakes would otherwise hold a step back
+// long after the words are known (76% on 34 answers needs about 7 right in a
+// row to reach 80%). Once the bar is met the step stays done.
+export const RECENT_ANSWERS = 10;
+
+export interface RecentAccuracy {
+  correct: number;
+  total: number;
+  reached: boolean;
+}
+
+// `results` in the order they were answered, oldest first.
+export function recentAccuracy(results: boolean[]): RecentAccuracy {
+  const window: boolean[] = [];
+  let reached = false;
+  for (const r of results) {
+    window.push(r);
+    if (window.length > RECENT_ANSWERS) window.shift();
+    if (topicStatus(window.filter(Boolean).length, window.length) === "done") reached = true;
+  }
+  return { correct: window.filter(Boolean).length, total: window.length, reached };
+}
+
 export function topicStatus(correct: number, total: number): StepStatus {
   if (total === 0) return "todo";
   return total >= MIN_ATTEMPTS_FOR_MASTERY && (correct / total) * 100 >= MASTERED_THRESHOLD ? "done" : "started";
@@ -238,7 +262,7 @@ export async function getCourseProgress(profileId: string): Promise<CourseProgre
   const level = overallLevel((placement.data?.result_cefr_overall as CefrLevel | null) ?? null, bySkill);
 
   // Topic accuracy, and distinct questions answered per text or clip.
-  const topicStats = new Map<string, { correct: number; total: number }>();
+  const topicResults = new Map<string, boolean[]>();
   const answered = new Map<string, Set<string>>();
   // Latest practice per piece of content, to find the unit worked on last.
   const lastActive = new Map<string, string>();
@@ -256,10 +280,9 @@ export async function getCourseProgress(profileId: string): Promise<CourseProgre
     for (const id of [ex.topic_id, ex.grammar_topic_id, ex.reading_text_id, ex.listening_clip_id]) touch(id, a.created_at);
     for (const topicId of [ex.topic_id, ex.grammar_topic_id]) {
       if (!topicId) continue;
-      const stat = topicStats.get(topicId) ?? { correct: 0, total: 0 };
-      stat.total += 1;
-      if (a.is_correct) stat.correct += 1;
-      topicStats.set(topicId, stat);
+      const results = topicResults.get(topicId) ?? [];
+      results.push(a.is_correct);
+      topicResults.set(topicId, results);
     }
     const textId = ex.reading_text_id ?? ex.listening_clip_id;
     if (textId) {
@@ -282,18 +305,22 @@ export async function getCourseProgress(profileId: string): Promise<CourseProgre
     if (c.status === "completed") talked.set(c.scenario_id, "done");
     else if (!talked.has(c.scenario_id)) talked.set(c.scenario_id, "started");
   }
+  // Attempts come oldest first (ordered by id), as recentAccuracy expects.
+  const topicStats = new Map([...topicResults].map(([id, results]) => [id, recentAccuracy(results)]));
+  const topicStatusOf = (id: string): StepStatus => {
+    const stat = topicStats.get(id);
+    if (!stat) return "todo";
+    return stat.reached ? "done" : topicStatus(stat.correct, stat.total);
+  };
+
   const passed = new Set((checks.data ?? []).map((e) => e.source.slice(UNIT_CHECK_XP_PREFIX.length)));
 
   function statusOf(kind: CourseStepKind, id: string): StepStatus {
     switch (kind) {
-      case "vocabulary": {
-        const stat = topicStats.get(id);
-        return withWordProgress(topicStatus(stat?.correct ?? 0, stat?.total ?? 0), wordProgress.get(id));
-      }
-      case "grammar": {
-        const stat = topicStats.get(id);
-        return topicStatus(stat?.correct ?? 0, stat?.total ?? 0);
-      }
+      case "vocabulary":
+        return withWordProgress(topicStatusOf(id), wordProgress.get(id));
+      case "grammar":
+        return topicStatusOf(id);
       case "reading":
       case "listening":
         return questionsStatus(answered.get(id)?.size ?? 0, questionCount.get(id) ?? 0);
