@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { APP_PREFIXES, arrivalSource, cleanDetail, isAppPath, isFunnelStep, loginNextPath } from "./funnel";
+import { APP_PREFIXES, arrivalSource, cleanDetail, countsVisits, isAppPath, isFunnelStep, loginNextPath } from "./funnel";
 import { summarizeSiteFunnel, type SiteFunnelRow } from "@/lib/admin/siteFunnel";
 
 describe("arrivalSource", () => {
@@ -93,5 +93,15 @@ describe("summarizeSiteFunnel", () => {
     ]);
     expect(s.signupMethods).toEqual([{ method: "google", count: 1 }]);
     expect(s.signupErrors).toEqual([{ reason: "other", count: 1 }]);
+  });
+});
+
+describe("which deploy counts visits", () => {
+  it("counts only the live site", () => {
+    expect(countsVisits("production", "production")).toBe(true);
+    expect(countsVisits("production", undefined)).toBe(true);
+    expect(countsVisits("production", "preview")).toBe(false);
+    expect(countsVisits("development", undefined)).toBe(false);
+    expect(countsVisits("test", undefined)).toBe(false);
   });
 });
