@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/supabase/browserClient", () => ({ supabase: {} }));
 
 import { COURSE_LEVELS, COURSE_UNITS, findUnit, unitNumber, unitsForLevel } from "./course";
-import { FIXED_STEP_MINUTES, firstStepMinutes, pickCheckQuestions, pickCurrent, questionsStatus, summarizeUnit, topicStatus, type ResolvedStep } from "./courseProgress";
+import { FIXED_STEP_MINUTES, firstStepMinutes, pickCheckQuestions, pickCurrent, questionsStatus, recentAccuracy, summarizeUnit, topicStatus, type ResolvedStep } from "./courseProgress";
 
 // Whether each key matches real content is checked against the database
 // by scripts/course-audit.mjs; these hold the shape of the map itself.
@@ -65,6 +65,21 @@ describe("course progress", () => {
     expect(topicStatus(2, 2)).toBe("started");
     expect(topicStatus(3, 4)).toBe("started");
     expect(topicStatus(4, 5)).toBe("done");
+  });
+
+  it("judges a practice step on the latest 10 answers, and keeps it done once met", () => {
+    const T = true;
+    const F = false;
+    // Ten early misses, then the words are learned: 76%-style history no longer holds it back.
+    const learned = recentAccuracy([F, F, F, F, F, F, F, F, F, F, T, T, T, T, T, T, T, T]);
+    expect(learned).toEqual({ correct: 8, total: 10, reached: true });
+    // All-time this would be 8 of 18 (44%).
+    expect(topicStatus(8, 18)).toBe("started");
+    // Not there yet: 7 of the last 10.
+    expect(recentAccuracy([F, F, F, T, T, T, T, T, T, T]).reached).toBe(false);
+    // Met once, then a bad run: still done.
+    expect(recentAccuracy([T, T, T, F, F, F, F, F]).reached).toBe(true);
+    expect(recentAccuracy([]).total).toBe(0);
   });
 
   it("counts a text as done once every question has an answer", () => {

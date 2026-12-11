@@ -1,16 +1,18 @@
-import { MASTERED_THRESHOLD, MIN_ATTEMPTS_FOR_MASTERY, type ResolvedStep } from "./courseProgress";
+import { MASTERED_THRESHOLD, MIN_ATTEMPTS_FOR_MASTERY, RECENT_ANSWERS, type ResolvedStep } from "./courseProgress";
 import type { CourseStepKind } from "./course";
 
 // What finishes each kind of course step, in the learner's words, and how
 // close a step in progress is. The numbers come from the rule itself
 // (courseProgress.ts), so this can't drift from what actually counts.
 
+const PRACTICE_GOAL = `${MASTERED_THRESHOLD}% נכונות ב-${RECENT_ANSWERS} התשובות האחרונות (לפחות ${MIN_ATTEMPTS_FOR_MASTERY} תשובות)`;
+
 export function stepGoal(kind: CourseStepKind): string {
   switch (kind) {
     case "vocabulary":
-      return `${MASTERED_THRESHOLD}% נכונות בתרגול, על ${MIN_ATTEMPTS_FOR_MASTERY} תשובות לפחות, או שליטה בכל המילים`;
+      return `${PRACTICE_GOAL}, או שליטה בכל המילים`;
     case "grammar":
-      return `${MASTERED_THRESHOLD}% נכונות בתרגול, על ${MIN_ATTEMPTS_FOR_MASTERY} תשובות לפחות`;
+      return PRACTICE_GOAL;
     case "reading":
     case "listening":
       return "תשובה לכל שאלות ההבנה";
@@ -35,7 +37,9 @@ export function stepProgressText(step: Pick<ResolvedStep, "kind" | "status" | "d
           parts.push(`עניתם על ${answered}. עוד ${MIN_ATTEMPTS_FOR_MASTERY - answered} לפחות, ב-${MASTERED_THRESHOLD}% נכונות`);
         } else {
           const pct = Math.round(((d.correct ?? 0) / answered) * 100);
-          parts.push(`${pct}% נכונות על ${answered} תשובות. צריך ${MASTERED_THRESHOLD}%`);
+          // `answered` counts the latest answers only (courseProgress, RECENT_ANSWERS).
+          const over = answered >= RECENT_ANSWERS ? `ב-${RECENT_ANSWERS} התשובות האחרונות` : `על ${answered} תשובות`;
+          parts.push(`${pct}% נכונות ${over}. צריך ${MASTERED_THRESHOLD}%`);
         }
       }
       if (step.kind === "vocabulary" && (d.wordsMastered ?? 0) > 0 && (d.words ?? 0) > 0) {

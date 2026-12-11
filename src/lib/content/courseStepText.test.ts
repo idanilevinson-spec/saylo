@@ -6,7 +6,7 @@ import { stepGoal, stepProgressText } from "./courseStepText";
 
 describe("what finishes a step", () => {
   it("states the real rule for each kind", () => {
-    expect(stepGoal("grammar")).toBe("80% נכונות בתרגול, על 3 תשובות לפחות");
+    expect(stepGoal("grammar")).toBe("80% נכונות ב-10 התשובות האחרונות (לפחות 3 תשובות)");
     expect(stepGoal("vocabulary")).toContain("או שליטה בכל המילים");
     expect(stepGoal("reading")).toBe("תשובה לכל שאלות ההבנה");
     expect(stepGoal("speaking")).toBe("שיחה אחת עם המורה עד הסוף");
@@ -28,6 +28,9 @@ describe("how close a step is", () => {
   it("shows accuracy against the bar once there are enough answers", () => {
     expect(stepProgressText({ kind: "grammar", status: "started", detail: { answered: 6, correct: 4 } })).toBe(
       "67% נכונות על 6 תשובות. צריך 80%",
+    );
+    expect(stepProgressText({ kind: "grammar", status: "started", detail: { answered: 10, correct: 7 } })).toBe(
+      "70% נכונות ב-10 התשובות האחרונות. צריך 80%",
     );
   });
 
