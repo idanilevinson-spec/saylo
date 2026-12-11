@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { CheckCircle2, RotateCcw, ChevronRight, Keyboard, CalendarClock } from "lucide-react";
+import { CheckCircle2, RotateCcw, ChevronLeft, ChevronRight, Keyboard, CalendarClock } from "lucide-react";
 import EnglishText from "@/components/EnglishText";
 import ReminderOptIn from "@/components/dashboard/ReminderOptIn";
 import { tomorrowLines } from "@/lib/exercises/tomorrow";
@@ -30,7 +30,9 @@ export default function PracticeSummary({
     return active && pathInUnit(backHref, active.paths) ? active : null;
   })();
   const back = unit
-    ? { href: `/course/${unit.id}`, label: `חזרה ליחידה: ${unit.titleHe}` }
+    ? // A step in a unit leads on to the unit's next unfinished step, as the
+      // ends of reading, listening, writing and the teacher chat do.
+      { href: `/course/${unit.id}?start=1`, label: "לשלב הבא ביחידה" }
     : { href: backHref, label: `חזרה ל${backLabel}` };
 
   if (retry && run?.retry) {
@@ -52,8 +54,9 @@ export default function PracticeSummary({
           href={back.href}
           className="game-press mt-5 flex items-center justify-center gap-2 min-h-12 px-4 rounded-lg bg-primary text-primary-ink font-bold hover:bg-primary-hover transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
         >
-          <ChevronRight size={16} aria-hidden="true" />
+          {unit ? null : <ChevronRight size={16} aria-hidden="true" />}
           {back.label}
+          {unit && <ChevronLeft size={16} aria-hidden="true" />}
         </Link>
       </section>
     );
@@ -61,7 +64,7 @@ export default function PracticeSummary({
 
   const s = run ? summarize(run) : null;
   const missedWords = s?.missed.filter((m) => m.word).length ?? 0;
-  const tomorrow = tomorrowLines({ missedWords, missedOther: (s?.missed.length ?? 0) - missedWords, unit });
+  const tomorrow = tomorrowLines({ missedWords, missedOther: (s?.missed.length ?? 0) - missedWords });
 
   return (
     <section aria-labelledby="practice-done" className="mt-6 border-t border-card-border pt-5">
@@ -134,8 +137,9 @@ export default function PracticeSummary({
               : "bg-primary text-primary-ink hover:bg-primary-hover"
           }`}
         >
-          <ChevronRight size={16} aria-hidden="true" />
+          {unit ? null : <ChevronRight size={16} aria-hidden="true" />}
           {back.label}
+          {unit && <ChevronLeft size={16} aria-hidden="true" />}
         </Link>
       </div>
 
