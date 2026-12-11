@@ -105,6 +105,17 @@ describe("course progress", () => {
     expect(pickCurrent(units.slice(1, 2), "A2")).toBeNull();
   });
 
+  it("goes on past a unit whose check was just passed, not back to an older half-done unit", () => {
+    const nine = { ...summarizeUnit(findUnit("a1-9")!, [step("done"), step("todo")], false), lastActive: "2026-12-11T10:00:00Z" };
+    const ten = summarizeUnit(findUnit("a1-10")!, [step("todo")], true);
+    const next = summarizeUnit(findUnit("a2-1")!, [step("todo")], false);
+    const units = [nine, ten, next];
+    expect(pickCurrent(units, "A1", { unitId: "a1-10", at: "2026-12-11T11:00:00Z" })?.unit.id).toBe("a2-1");
+    // Practised unit 9 after the check: back to unit 9.
+    expect(pickCurrent(units, "A1", { unitId: "a1-10", at: "2026-12-11T09:00:00Z" })?.unit.id).toBe("a1-9");
+    expect(pickCurrent(units, "A1")?.unit.id).toBe("a1-9");
+  });
+
   it("mixes vocabulary and grammar in the check, filling from either side", () => {
     const vocab = Array.from({ length: 20 }, (_, i) => `v${i}`);
     const grammar = Array.from({ length: 20 }, (_, i) => `g${i}`);

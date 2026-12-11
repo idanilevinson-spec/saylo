@@ -136,14 +136,28 @@ export function summarizeUnit(unit: CourseUnit, steps: ResolvedStep[], checkPass
   };
 }
 
-export function pickCurrent(units: UnitProgress[], level: CefrLevel | null): UnitProgress | null {
+export interface PassedCheck {
+  unitId: string;
+  at: string;
+}
+
+export function pickCurrent(units: UnitProgress[], level: CefrLevel | null, lastCheck: PassedCheck | null = null): UnitProgress | null {
   // "Continue" means continue: a unit the learner is in the middle of comes
   // first, the one practised most recently (owner, 2026-10-24: it used to
   // send a learner with units 6 and 8 under way back to unit 1).
   const underway = units.filter((u) => u.status === "started");
-  if (underway.length > 0) {
-    return underway.reduce((best, u) => ((u.lastActive ?? "") > (best.lastActive ?? "") ? u : best));
+  const latest = underway.length > 0
+    ? underway.reduce((best, u) => ((u.lastActive ?? "") > (best.lastActive ?? "") ? u : best))
+    : null;
+  // Passing a unit check is the newest thing done: the check's end screen
+  // already offered the next unit, so "continue" goes there, not back to an
+  // older unit left half way.
+  if (lastCheck && lastCheck.at > (latest?.lastActive ?? "")) {
+    const after = units.findIndex((u) => u.unit.id === lastCheck.unitId);
+    const next = after >= 0 ? units.slice(after + 1).find((u) => u.status !== "done") : undefined;
+    if (next) return next;
   }
+  if (latest) return latest;
   const from = level ? COURSE_LEVELS.indexOf(level) : 0;
   const ahead = units.filter((u) => COURSE_LEVELS.indexOf(u.unit.level) >= from);
   return ahead.find((u) => u.status !== "done") ?? null;
@@ -253,7 +267,7 @@ export async function getCourseProgress(profileId: string): Promise<CourseProgre
     ),
     supabase.from("writing_submissions").select("writing_prompt_id, created_at").eq("profile_id", profileId),
     supabase.from("conversations").select("scenario_id, status, created_at").eq("profile_id", profileId).not("scenario_id", "is", null),
-    supabase.from("xp_events").select("source").eq("profile_id", profileId).like("source", `${UNIT_CHECK_XP_PREFIX}%`),
+    supabase.from("xp_events").select("source, created_at").eq("profile_id", profileId).like("source", `${UNIT_CHECK_XP_PREFIX}%`),
     loadTopicWordProgress(profileId),
   ]);
 
@@ -313,7 +327,9 @@ export async function getCourseProgress(profileId: string): Promise<CourseProgre
     return stat.reached ? "done" : topicStatus(stat.correct, stat.total);
   };
 
-  const passed = new Set((checks.data ?? []).map((e) => e.source.slice(UNIT_CHECK_XP_PREFIX.length)));
+  const passedChecks = (checks.data ?? []).map((e) => ({ unitId: e.source.slice(UNIT_CHECK_XP_PREFIX.length), at: e.created_at }));
+  const passed = new Set(passedChecks.map((c) => c.unitId));
+  const lastCheck = passedChecks.reduce<PassedCheck | null>((a, c) => (c.at > (a?.at ?? "") ? c : a), null);
 
   function statusOf(kind: CourseStepKind, id: string): StepStatus {
     switch (kind) {
@@ -375,7 +391,7 @@ export async function getCourseProgress(profileId: string): Promise<CourseProgre
     return { ...summarizeUnit(unit, steps, passed.has(unit.id)), lastActive: unitActive };
   });
 
-  return { level, units, current: pickCurrent(units, level) };
+  return { level, units, current: pickCurrent(units, level, lastCheck) };
 }
 
 // Questions for the unit check: the unit's own vocabulary and grammar
