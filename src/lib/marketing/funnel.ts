@@ -108,3 +108,11 @@ export function cleanDetail(value: unknown): string | null {
   const v = value.trim().slice(0, 80);
   return /^[a-z0-9_\-/.?=]+$/i.test(v) ? v : null;
 }
+
+// Only the live site counts. A local dev server or a preview deploy talks to
+// the same database, and its test visits (harness pages, checks made while
+// signed out) were landing in the funnel next to real visitors. Built to
+// fail open: a production build counts unless Vercel says it is a preview.
+export function countsVisits(nodeEnv: string | undefined, vercelEnv: string | undefined): boolean {
+  return nodeEnv === "production" && vercelEnv !== "preview" && vercelEnv !== "development";
+}

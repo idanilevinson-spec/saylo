@@ -3,7 +3,7 @@ import { z } from "zod";
 import { supabaseAdmin } from "@/lib/supabase/adminClient";
 import { createClient } from "@/lib/supabase/serverClient";
 import { deviceFromUserAgent, isBot } from "@/lib/marketing/visit";
-import { cleanDetail, FUNNEL_STEPS } from "@/lib/marketing/funnel";
+import { cleanDetail, countsVisits, FUNNEL_STEPS } from "@/lib/marketing/funnel";
 
 // Stores one anonymous funnel step (lib/marketing/funnelClient): the step,
 // a random per-visit id that lives only in the visitor's page memory, where
@@ -36,6 +36,7 @@ async function isStaffSession(): Promise<boolean> {
 }
 
 export async function POST(request: Request) {
+  if (!countsVisits(process.env.NODE_ENV, process.env.VERCEL_ENV)) return new NextResponse(null, { status: 204 });
   const userAgent = request.headers.get("user-agent");
   if (isBot(userAgent)) return new NextResponse(null, { status: 204 });
 
