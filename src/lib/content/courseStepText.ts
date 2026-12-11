@@ -1,4 +1,4 @@
-import { MASTERED_THRESHOLD, MIN_ATTEMPTS_FOR_MASTERY, RECENT_ANSWERS, type ResolvedStep } from "./courseProgress";
+import { MASTERED_THRESHOLD, MIN_ATTEMPTS_FOR_MASTERY, QUESTIONS_PASS_PCT, RECENT_ANSWERS, questionsNeeded, type ResolvedStep } from "./courseProgress";
 import type { CourseStepKind } from "./course";
 
 // What finishes each kind of course step, in the learner's words, and how
@@ -15,7 +15,7 @@ export function stepGoal(kind: CourseStepKind): string {
       return PRACTICE_GOAL;
     case "reading":
     case "listening":
-      return "תשובה לכל שאלות ההבנה";
+      return `תשובה לכל שאלות ההבנה, ולפחות ${QUESTIONS_PASS_PCT}% מהן נכונות`;
     case "writing":
       return "חיבור אחד שנשלח למשוב";
     case "speaking":
@@ -49,7 +49,10 @@ export function stepProgressText(step: Pick<ResolvedStep, "kind" | "status" | "d
     }
     case "reading":
     case "listening":
-      return d.questions ? `עניתם על ${d.questionsAnswered ?? 0} מתוך ${d.questions} שאלות` : null;
+      if (!d.questions) return null;
+      if ((d.questionsAnswered ?? 0) < d.questions) return `עניתם על ${d.questionsAnswered ?? 0} מתוך ${d.questions} שאלות`;
+      // Every question answered, too few right: say how many are needed.
+      return `${d.questionsCorrect ?? 0} מתוך ${d.questions} נכונות. צריך לפחות ${questionsNeeded(d.questions)}, אפשר לענות שוב`;
     case "speaking":
       return "השיחה התחילה. מסיימים אותה כדי להשלים את השלב";
     default:

@@ -8,7 +8,7 @@ describe("what finishes a step", () => {
   it("states the real rule for each kind", () => {
     expect(stepGoal("grammar")).toBe("80% נכונות ב-10 התשובות האחרונות (לפחות 3 תשובות)");
     expect(stepGoal("vocabulary")).toContain("או שליטה בכל המילים");
-    expect(stepGoal("reading")).toBe("תשובה לכל שאלות ההבנה");
+    expect(stepGoal("reading")).toBe("תשובה לכל שאלות ההבנה, ולפחות 50% מהן נכונות");
     expect(stepGoal("speaking")).toBe("שיחה אחת עם המורה עד הסוף");
   });
 });
@@ -44,5 +44,8 @@ describe("how close a step is", () => {
     expect(stepProgressText({ kind: "listening", status: "started", detail: { questions: 4, questionsAnswered: 2 } })).toBe(
       "עניתם על 2 מתוך 4 שאלות",
     );
+    expect(
+      stepProgressText({ kind: "listening", status: "started", detail: { questions: 4, questionsAnswered: 4, questionsCorrect: 0 } }),
+    ).toBe("0 מתוך 4 נכונות. צריך לפחות 2, אפשר לענות שוב");
   });
 });

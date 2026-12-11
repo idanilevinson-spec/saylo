@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Lightbulb, ListChecks, AlignLeft, Search, ListX, Timer, PenLine, CheckCircle2, ChevronLeft, Clock, BookOpen, BookOpenText } from "lucide-react";
 import EnglishText from "@/components/EnglishText";
+import { questionsNeeded, questionsStatus } from "@/lib/content/questionsRule";
 import AreaHeader from "@/components/content/AreaHeader";
 import LevelShelves from "@/components/content/LevelShelves";
 import TopicTile from "@/components/content/TopicTile";
@@ -183,11 +184,12 @@ export default async function ReadingPage() {
             renderItem={(text) => {
               const { words, minutes } = readingMinutes(text);
               const p = byText.get(text.id);
-              // Done means every question answered, the same rule as the
-              // course (questionsStatus), so a text can't be done here and
-              // "in progress" there.
+              // Done means every question answered and half of them right,
+              // the same rule as the course (questionsStatus), so a text
+              // can't be done here and "in progress" there.
               const started = !!p && p.answered > 0;
-              const done = started && p.answered >= Math.max(1, p.total);
+              const done = !!p && questionsStatus(p.answered, p.correct, p.total) === "done";
+              const allAnswered = !!p && p.answered >= Math.max(1, p.total);
               return (
                 <TopicTile
                   href={`/reading/${text.id}`}
@@ -208,7 +210,9 @@ export default async function ReadingPage() {
                         </span>
                       ) : started && p ? (
                         <span className="font-medium text-primary-hover">
-                          עניתם על {p.answered} מתוך {p.total} שאלות
+                          {allAnswered
+                            ? `${p.correct} מתוך ${p.total} נכונות. צריך לפחות ${questionsNeeded(p.total)}`
+                            : `עניתם על ${p.answered} מתוך ${p.total} שאלות`}
                         </span>
                       ) : (
                         <span>עוד לא נקרא</span>
