@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { CheckCircle2, RotateCcw, ChevronLeft, ChevronRight, Keyboard, CalendarClock } from "lucide-react";
 import EnglishText from "@/components/EnglishText";
+import { withPrefix } from "@/lib/utils/hebrewPrefix";
 import ReminderOptIn from "@/components/dashboard/ReminderOptIn";
 import { tomorrowLines } from "@/lib/exercises/tomorrow";
 import { getActiveUnit, pathInUnit } from "@/lib/content/courseSession";
@@ -33,7 +34,7 @@ export default function PracticeSummary({
     ? // A step in a unit leads on to the unit's next unfinished step, as the
       // ends of reading, listening, writing and the teacher chat do.
       { href: `/course/${unit.id}?start=1`, label: "לשלב הבא ביחידה" }
-    : { href: backHref, label: `חזרה ל${backLabel}` };
+    : { href: backHref, label: `חזרה ${withPrefix("ל", backLabel)}` };
 
   if (retry && run?.retry) {
     const total = run.retry.queue.length;
@@ -70,7 +71,7 @@ export default function PracticeSummary({
     <section aria-labelledby="practice-done" className="mt-6 border-t border-card-border pt-5">
       <CheckCircle2 size={34} aria-hidden="true" className="text-success" />
       <h2 id="practice-done" className="mt-2 text-xl font-black tracking-tight">
-        סיימתם את התרגול ב{backLabel}
+        סיימתם את התרגול {withPrefix("ב", backLabel)}
       </h2>
       {s && s.answered > 0 && (
         <p className="mt-1 text-muted">
@@ -96,7 +97,7 @@ export default function PracticeSummary({
                 )}
                 <p className="mt-1 text-sm">
                   <span className="text-muted">התשובה הנכונה: </span>
-                  <EnglishText className="font-bold">{m.answer}</EnglishText>
+                  <EnglishText className="inline-block font-bold">{m.answer}</EnglishText>
                 </p>
               </li>
             ))}
