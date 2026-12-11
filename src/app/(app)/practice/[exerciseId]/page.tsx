@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/serverClient";
 import ExercisePlayer from "@/components/ExercisePlayer";
+import CourseReturnBar from "@/components/course/CourseReturnBar";
 import { seededShuffle, dailySeed } from "@/lib/utils/shuffle";
 import type { Exercise } from "@/types/database";
 
@@ -106,26 +107,30 @@ export default async function PracticePage({ params, searchParams }: PageProps) 
   const progress = currentIndex >= 0 && siblings.length > 1 ? { current: currentIndex + 1, total: siblings.length } : null;
 
   return (
-    <ExercisePlayer
-      exercise={exercise}
-      nextHref={nextHref}
-      backHref={backHref}
-      backLabel={backLabel}
-      progress={progress}
-      retry={retry}
-      optionMeanings={optionMeanings}
-      listening={clip ? { transcriptEn: clip.transcript_en, slow: clip.style === "natural_speech" } : null}
-      word={
-        word
-          ? {
-              headword: word.headword,
-              translationHe: word.translation_he,
-              exampleEn: word.example_en,
-              ipa: word.ipa,
-              partOfSpeech: word.part_of_speech,
-            }
-          : null
-      }
-    />
+    <>
+      {/* The way back to the course unit, when this set is one of its steps. */}
+      <CourseReturnBar stepPath={backHref} />
+      <ExercisePlayer
+        exercise={exercise}
+        nextHref={nextHref}
+        backHref={backHref}
+        backLabel={backLabel}
+        progress={progress}
+        retry={retry}
+        optionMeanings={optionMeanings}
+        listening={clip ? { transcriptEn: clip.transcript_en, slow: clip.style === "natural_speech" } : null}
+        word={
+          word
+            ? {
+                headword: word.headword,
+                translationHe: word.translation_he,
+                exampleEn: word.example_en,
+                ipa: word.ipa,
+                partOfSpeech: word.part_of_speech,
+              }
+            : null
+        }
+      />
+    </>
   );
 }
