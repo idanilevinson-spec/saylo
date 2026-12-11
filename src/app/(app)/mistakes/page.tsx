@@ -159,7 +159,7 @@ export default function MistakesPage() {
 
           <div className="mt-4">
             {exercise.type === "mcq" && (
-              <McqQuestion content={exercise.content} disabled={!!result} onSubmit={handleSubmit} />
+              <McqQuestion content={exercise.content} disabled={!!result} onSubmit={handleSubmit} instant />
             )}
             {exercise.type === "fill_blank" && (
               <FillBlankQuestion content={exercise.content} disabled={!!result} onSubmit={handleSubmit} />
@@ -193,7 +193,7 @@ export default function MistakesPage() {
                 </p>
               )}
               <p className="mt-1 text-sm text-muted">
-                +{result.xpAwarded} XP{details ? ` · רצף ${details.data.currentStreak} ימים` : ""}
+                <span dir="ltr">+{result.xpAwarded} XP</span>{details ? ` · רצף ${details.data.currentStreak} ימים` : ""}
               </p>
               {details && details.data.heartsRemaining !== null && (
                 <p className="mt-1 flex items-center gap-1.5 text-sm text-danger">

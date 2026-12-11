@@ -208,7 +208,7 @@ export default function TrialLesson({ lesson }: { lesson: TrialLessonData }) {
       ) : (
         <GameStage stageKey={question.id}>
           {question.type === "mcq" ? (
-            <McqQuestion content={question.content} disabled={answered !== null} onSubmit={submit} />
+            <McqQuestion content={question.content} disabled={answered !== null} onSubmit={submit} instant />
           ) : (
             <FillBlankQuestion content={question.content} disabled={answered !== null} onSubmit={submit} />
           )}
