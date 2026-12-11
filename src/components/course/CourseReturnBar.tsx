@@ -10,16 +10,20 @@ const subscribeNever = () => () => {};
 
 // A slim strip on a page the learner opened from a course unit: which unit
 // they are in, and the way back to it. Shows only on that unit's own steps.
-export default function CourseReturnBar() {
+// `stepPath` is for a page that belongs to a step without being at its path:
+// the exercises of a grammar or vocabulary step live at /practice/<id>, so
+// the practice page names its topic and the bar matches that instead.
+export default function CourseReturnBar({ stepPath }: { stepPath?: string } = {}) {
   const pathname = usePathname();
+  const path = stepPath ?? pathname;
   // sessionStorage only exists in the browser: nothing on the server pass.
   const mounted = useSyncExternalStore(subscribeNever, () => true, () => false);
   // Storage isn't React state: closing the bar clears it and re-renders.
   const [, rerender] = useReducer((n: number) => n + 1, 0);
   const active = mounted ? getActiveUnit() : null;
-  const unit = active && pathInUnit(pathname, active.paths) ? active : null;
+  const unit = active && pathInUnit(path, active.paths) ? active : null;
   // What finishes the step this page is, when the unit page stored it.
-  const goalPath = unit?.paths.find((p) => pathInUnit(pathname, [p]));
+  const goalPath = unit?.paths.find((p) => pathInUnit(path, [p]));
   const goal = goalPath ? unit?.goals?.[goalPath] : undefined;
 
   if (!unit) return null;
