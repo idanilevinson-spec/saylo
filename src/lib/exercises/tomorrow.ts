@@ -1,10 +1,8 @@
-import type { ActiveUnit } from "@/lib/content/courseSession";
-
 // "Tomorrow" at the end of a practice set: what is really waiting the next
 // day, so there is a reason to come back. Only facts the app keeps: a wrong
 // word is due again after one day in smart review (sm2: interval 1), every
-// mistake sits in the mistake notebook, and a unit stepped out of is still
-// there to finish.
+// mistake sits in the mistake notebook. (The way on in a course unit is the
+// summary's main button, so it isn't repeated here.)
 
 export interface TomorrowLine {
   text: string;
@@ -14,11 +12,9 @@ export interface TomorrowLine {
 export function tomorrowLines({
   missedWords,
   missedOther,
-  unit,
 }: {
   missedWords: number;
   missedOther: number;
-  unit: Pick<ActiveUnit, "id" | "number" | "titleHe"> | null;
 }): TomorrowLine[] {
   const lines: TomorrowLine[] = [];
   if (missedWords > 0) {
@@ -32,9 +28,6 @@ export function tomorrowLines({
       text: missedOther === 1 ? "הטעות מהיום מחכה במחברת הטעויות" : `${missedOther} הטעויות מהיום מחכות במחברת הטעויות`,
       href: "/mistakes",
     });
-  }
-  if (unit) {
-    lines.push({ text: `ממשיכים ביחידה ${unit.number}: ${unit.titleHe}`, href: `/course/${unit.id}` });
   }
   return lines;
 }
