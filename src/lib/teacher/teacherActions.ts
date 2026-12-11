@@ -2,6 +2,36 @@
 // dashboard: each one a real thing from the learner's own data, one tap
 // away. Nothing is shown to fill space; with no data there are no steps.
 
+// A grammar topic counts as weak only while the learner still gets it wrong:
+// at least 2 misses among its latest 10 answers, below 80% of them right.
+// One old miss is not "a point that keeps coming back" (a learner was told
+// that about a single mistake from two months before).
+export const WEAK_RECENT_ANSWERS = 10;
+const WEAK_MIN_MISSES = 2;
+const WEAK_BELOW_PCT = 80;
+
+export interface GrammarAnswer {
+  nameHe: string;
+  slug: string;
+  correct: boolean;
+}
+
+// `answers` newest first. Returns the weak topics, most recent misses first.
+export function weakGrammarTopics(answers: GrammarAnswer[], max = 2): { nameHe: string; slug: string }[] {
+  const latest = new Map<string, { nameHe: string; slug: string; results: boolean[] }>();
+  for (const a of answers) {
+    const entry = latest.get(a.slug) ?? { nameHe: a.nameHe, slug: a.slug, results: [] };
+    if (entry.results.length < WEAK_RECENT_ANSWERS) entry.results.push(a.correct);
+    latest.set(a.slug, entry);
+  }
+  return [...latest.values()]
+    .map((t) => ({ ...t, misses: t.results.filter((r) => !r).length }))
+    .filter((t) => t.misses >= WEAK_MIN_MISSES && ((t.results.length - t.misses) * 100) / t.results.length < WEAK_BELOW_PCT)
+    .sort((a, b) => b.misses - a.misses)
+    .slice(0, max)
+    .map(({ nameHe, slug }) => ({ nameHe, slug }));
+}
+
 export interface TeacherAction {
   kind: "grammar" | "review" | "conversation";
   label: string;
@@ -9,7 +39,7 @@ export interface TeacherAction {
 }
 
 export function buildTeacherActions(input: {
-  // Grammar topics they got wrong most recently, most mistakes first.
+  // Grammar topics they still get wrong (weakGrammarTopics), most misses first.
   weakTopics: { nameHe: string; slug: string }[];
   dueWords: number;
   // Days since their last conversation with the teacher; null if never.

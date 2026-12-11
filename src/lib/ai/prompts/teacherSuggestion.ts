@@ -8,7 +8,7 @@ export interface TeacherSuggestionContext {
 
 export function buildTeacherSuggestionPrompt(context: TeacherSuggestionContext): string {
   return `אתה מורה AI אישי לאנגלית. המידע שיש לך על התלמיד:
-- נושאי דקדוק עם הכי הרבה טעויות לאחרונה: ${context.weakGrammarTopics.join(", ") || "אין עדיין מספיק נתונים"}
+- נושאי דקדוק שהתלמיד עדיין טועה בהם (לפחות 2 טעויות ב-10 התשובות האחרונות בנושא, בחודש האחרון): ${context.weakGrammarTopics.join(", ") || "אין כרגע נושא כזה. אל תכתוב שיש נושא דקדוק שחוזר בטעויות"}
 - מספר מילים שממתינות לחזרה היום: ${context.wordsToReview}
 - רצף ימי למידה נוכחי: ${context.currentStreak}
 
