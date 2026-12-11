@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildTeacherActions, withoutLeadStep } from "./teacherActions";
+import { buildTeacherActions, weakGrammarTopics, withoutLeadStep } from "./teacherActions";
 
 describe("buildTeacherActions", () => {
   it("turns real data into one-tap steps", () => {
@@ -42,5 +42,26 @@ describe("withoutLeadStep", () => {
   it("keeps everything when the lead goes elsewhere or is unknown", () => {
     expect(withoutLeadStep(actions, "/vocabulary/food")).toHaveLength(2);
     expect(withoutLeadStep(actions, null)).toHaveLength(2);
+  });
+});
+
+describe("weakGrammarTopics", () => {
+  const ans = (slug: string, correct: boolean) => ({ nameHe: slug, slug, correct });
+
+  it("ignores a single miss", () => {
+    expect(weakGrammarTopics([ans("pp", false), ans("pp", true)])).toEqual([]);
+  });
+
+  it("names a topic still missed, most misses first", () => {
+    const answers = [ans("a", false), ans("b", false), ans("a", false), ans("b", false), ans("a", false), ans("c", true)];
+    expect(weakGrammarTopics(answers).map((t) => t.slug)).toEqual(["a", "b"]);
+  });
+
+  it("drops a topic once the latest 10 answers are mostly right", () => {
+    // Newest first: 9 right, then the old misses fall outside the latest 10.
+    const answers = [...Array.from({ length: 9 }, () => ans("a", true)), ans("a", false), ans("a", false), ans("a", false)];
+    expect(weakGrammarTopics(answers)).toEqual([]);
+    // 2 misses in the latest 10 but 80% right: not weak either.
+    expect(weakGrammarTopics([...Array.from({ length: 8 }, () => ans("a", true)), ans("a", false), ans("a", false)])).toEqual([]);
   });
 });

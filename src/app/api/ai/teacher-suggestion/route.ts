@@ -5,9 +5,10 @@ import { buildTeacherSuggestionPrompt } from "@/lib/ai/prompts/teacherSuggestion
 import { logAiUsage } from "@/lib/ai/usageLog";
 import { isPremiumServer } from "@/lib/subscriptions/requirePremium";
 import { AI_CONSENT_REQUIRED_ERROR, hasAiConsent } from "@/lib/ai/consent";
-import { buildTeacherActions } from "@/lib/teacher/teacherActions";
+import { buildTeacherActions, weakGrammarTopics } from "@/lib/teacher/teacherActions";
 
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const WEAK_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
 
 export async function GET() {
   const supabase = await createClient();
@@ -24,16 +25,19 @@ export async function GET() {
 
   // The steps under the recommendation are rebuilt on every visit (the
   // counts change during the day); only the AI sentence is cached.
-  const [{ data: cached }, { data: wrongAttempts }, { count: wordsToReview }, { data: lastConversation }] =
+  const [{ data: cached }, { data: grammarAnswers }, { count: wordsToReview }, { data: lastConversation }] =
     await Promise.all([
       supabase.from("teacher_suggestion_cache").select("suggestion, created_at").eq("profile_id", user.id).maybeSingle(),
+      // Every grammar answer of the last month, right or wrong, so a topic
+      // the learner has since got right stops counting as weak.
       supabase
         .from("exercise_attempts")
-        .select("exercises(grammar_topics(name_he, slug))")
+        .select("is_correct, exercises!inner(grammar_topic_id, grammar_topics(name_he, slug))")
         .eq("profile_id", user.id)
-        .eq("is_correct", false)
+        .not("exercises.grammar_topic_id", "is", null)
+        .gte("created_at", new Date(Date.now() - WEAK_WINDOW_MS).toISOString())
         .order("created_at", { ascending: false })
-        .limit(50),
+        .limit(500),
       supabase
         .from("srs_items")
         .select("id", { count: "exact", head: true })
@@ -48,18 +52,15 @@ export async function GET() {
         .maybeSingle(),
     ]);
 
-  const topicCounts = new Map<string, { nameHe: string; slug: string; count: number }>();
-  for (const attempt of wrongAttempts ?? []) {
-    const topic = (
-      attempt.exercises as unknown as { grammar_topics: { name_he: string; slug: string } | null } | null
-    )?.grammar_topics;
-    if (!topic) continue;
-    const entry = topicCounts.get(topic.slug) ?? { nameHe: topic.name_he, slug: topic.slug, count: 0 };
-    entry.count += 1;
-    topicCounts.set(topic.slug, entry);
-  }
-  const weakTopics = [...topicCounts.values()].sort((a, b) => b.count - a.count).slice(0, 2);
-  const weakGrammarTopics = weakTopics.map((t) => t.nameHe);
+  const weakTopics = weakGrammarTopics(
+    (grammarAnswers ?? []).flatMap((attempt) => {
+      const topic = (
+        attempt.exercises as unknown as { grammar_topics: { name_he: string; slug: string } | null } | null
+      )?.grammar_topics;
+      return topic ? [{ nameHe: topic.name_he, slug: topic.slug, correct: attempt.is_correct }] : [];
+    }),
+  );
+  const weakTopicNames = weakTopics.map((t) => t.nameHe);
 
   const actions = buildTeacherActions({
     weakTopics,
@@ -91,7 +92,7 @@ export async function GET() {
       {
         role: "user",
         content: buildTeacherSuggestionPrompt({
-          weakGrammarTopics,
+          weakGrammarTopics: weakTopicNames,
           wordsToReview: wordsToReview ?? 0,
           currentStreak: streak?.current_streak ?? 0,
         }),
