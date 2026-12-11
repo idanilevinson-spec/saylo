@@ -320,7 +320,7 @@ function WordCatchPage({ onReplay }: { onReplay: () => void }) {
         detail={
           <>
             {caught} מתוך {TOTAL_ROUNDS} נתפסו ({accuracy}%)
-            {streakBonus > 0 && <> · +{streakBonus} XP בונוס רצף</>}
+            {streakBonus > 0 && <> · <span dir="ltr">+{streakBonus} XP</span> בונוס רצף</>}
           </>
         }
         gameType="word_catch"

@@ -150,7 +150,7 @@ function SpeedRoundPage({ onReplay }: { onReplay: () => void }) {
       <GameResults
         title="סיבוב המהירות הסתיים"
         percent={Math.round((correctCount / items.length) * 100)}
-        detail=<>{correctCount} מתוך {items.length} נכונות{bonusXp > 0 && <> · +{bonusXp} XP בונוס מהירות</>}</>
+        detail=<>{correctCount} מתוך {items.length} נכונות{bonusXp > 0 && <> · <span dir="ltr">+{bonusXp} XP</span> בונוס מהירות</>}</>
         gameType="speed_round"
         startedAt={startedAt}
         missed={missed}

@@ -242,7 +242,7 @@ export default function ExercisePlayer({
 
           {result && (
             <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-              <span className="font-bold text-accent-hover tabular-nums">+{result.xpAwarded} XP</span>
+              <span dir="ltr" className="font-bold text-accent-hover tabular-nums">+{result.xpAwarded} XP</span>
               {result.isCorrect && inRow >= 3 && (
                 <span className="game-pop font-bold text-success tabular-nums">{inRow} נכונות ברצף</span>
               )}
