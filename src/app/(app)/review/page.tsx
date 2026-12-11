@@ -12,6 +12,8 @@ import { playCorrectSound, playIncorrectSound, playCompleteSound } from "@/lib/s
 import McqQuestion from "@/components/McqQuestion";
 import HeartsGate from "@/components/HeartsGate";
 import IconBadge from "@/components/IconBadge";
+import SpeakButton from "@/components/SpeakButton";
+import { reviewCountLine } from "@/lib/srs/reviewCount";
 import type { McqResponse } from "@/types/exercises";
 
 import { EASE_OUT } from "@/lib/motion/easing";
@@ -24,6 +26,10 @@ export default function ReviewPage() {
   // save for one word can never show up under the next word.
   const [result, setResult] = useState<{ isCorrect: boolean; xpAwarded: number } | null>(null);
   const [details, setDetails] = useState<{ exerciseId: string; data: AttemptResult } | null>(null);
+  // A new word is shown once (word, speaker, meaning, example; no IPA, see
+  // #261) before it is
+  // asked: testing a word never seen, at the price of a heart, is guessing.
+  const [introduced, setIntroduced] = useState<number | null>(null);
 
   useEffect(() => {
     if (profile) {
@@ -101,12 +107,36 @@ export default function ReviewPage() {
         <h1 className="sr-only">חזרה חכמה</h1>
         <p className="text-sm text-muted mb-4">
           מילה {index + 1} מתוך {items.length}
+          {reviewCountLine(items) && <span> · {reviewCountLine(items)}</span>}
         </p>
         <motion.div
           key={index}
           className="bg-card border border-card-border rounded-lg p-6 sm:p-8"
         >
-          <McqQuestion content={current.exercise.content} disabled={!!result} onSubmit={handleSubmit} />
+          {current.isNew && introduced !== index ? (
+            <div>
+              <p className="text-sm font-medium text-accent">מילה חדשה</p>
+              <p dir="ltr" className="mt-3 flex items-center justify-end gap-2 text-3xl font-bold">
+                <SpeakButton text={current.headword} />
+                <span>{current.headword}</span>
+              </p>
+              <p className="mt-4 text-xl">{current.translationHe}</p>
+              {current.exampleEn && (
+                <p dir="ltr" className="mt-3 text-end text-muted">
+                  {current.exampleEn}
+                </p>
+              )}
+              <button
+                type="button"
+                onClick={() => setIntroduced(index)}
+                className="mt-6 w-full px-4 py-2.5 rounded-lg bg-primary text-primary-ink font-medium hover:bg-primary-hover transition-colors"
+              >
+                לבדוק את עצמי
+              </button>
+            </div>
+          ) : (
+            <McqQuestion content={current.exercise.content} disabled={!!result} onSubmit={handleSubmit} instant />
+          )}
 
           {result && (
             <>
@@ -127,7 +157,14 @@ export default function ReviewPage() {
                     <span className="font-medium">{correctAnswerLabel(current.exercise.type, current.exercise.content)}</span>
                   </p>
                 )}
-                <p className="mt-1 text-sm text-muted">+{result.xpAwarded} XP</p>
+                {current.exampleEn && (
+                  <p dir="ltr" className="mt-2 text-end text-sm">
+                    {current.exampleEn}
+                  </p>
+                )}
+                <p className="mt-1 text-sm text-muted">
+                  <span dir="ltr">+{result.xpAwarded} XP</span>
+                </p>
                 {heartsRemaining !== null && (
                   <p className="mt-1 flex items-center gap-1.5 text-sm text-danger">
                     <Heart size={14} className="fill-current" /> נשארו לכם {heartsRemaining} לבבות

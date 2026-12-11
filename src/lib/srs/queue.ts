@@ -62,6 +62,8 @@ export interface DueReviewItem {
   exampleEn: string | null;
   ipa: string | null;
   partOfSpeech: string | null;
+  // Never reviewed before: the review page shows it once before asking.
+  isNew: boolean;
   exercise: Exercise;
 }
 
@@ -113,6 +115,7 @@ export async function getDailyReview(profileId: string, limit = 20): Promise<Due
   }
 
   const allIds = [...dueIds, ...newIds];
+  const newSet = new Set(newIds);
   if (allIds.length === 0) return [];
 
   const [{ data: items }, { data: exercises }] = await Promise.all([
@@ -136,6 +139,7 @@ export async function getDailyReview(profileId: string, limit = 20): Promise<Due
         exampleEn: item.example_en ?? null,
         ipa: item.ipa ?? null,
         partOfSpeech: item.part_of_speech ?? null,
+        isNew: newSet.has(item.id),
         exercise,
       };
     })
