@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { PartyPopper, CheckCircle2, XCircle, Heart } from "lucide-react";
+import { PartyPopper, CheckCircle2, XCircle, Heart, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/context/AuthProvider";
 import { getDailyReview, type DueReviewItem } from "@/lib/srs/queue";
 import { startAttempt, type AttemptResult } from "@/lib/exercises/recordAttempt";
@@ -18,6 +18,7 @@ import { reviewCountLine } from "@/lib/srs/reviewCount";
 import type { McqResponse } from "@/types/exercises";
 
 import { EASE_OUT } from "@/lib/motion/easing";
+import { useRevealNext } from "@/lib/a11y/useRevealNext";
 export default function ReviewPage() {
   const { profile, loading: authLoading } = useAuth();
   const [items, setItems] = useState<DueReviewItem[] | null>(null);
@@ -31,6 +32,8 @@ export default function ReviewPage() {
   // #261) before it is
   // asked: testing a word never seen, at the price of a heart, is guessing.
   const [introduced, setIntroduced] = useState<number | null>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
+  useRevealNext(!!result && !result.isCorrect, nextRef);
 
   useEffect(() => {
     if (profile) {
@@ -173,12 +176,19 @@ export default function ReviewPage() {
                 )}
               </motion.div>
               <motion.button
+                ref={nextRef}
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.97 }}
                 onClick={goNext}
-                className="mt-6 w-full px-4 py-2.5 rounded-lg bg-primary text-primary-ink font-medium hover:bg-primary-hover transition-colors"
+                className="mt-6 w-full min-h-12 inline-flex items-center justify-center gap-2 px-4 rounded-lg bg-primary text-primary-ink font-medium hover:bg-primary-hover transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
               >
-                {index + 1 < items.length ? "המילה הבאה →" : "סיום"}
+                {index + 1 < items.length ? (
+                  <>
+                    המילה הבאה <ArrowLeft size={18} aria-hidden="true" />
+                  </>
+                ) : (
+                  "סיום"
+                )}
               </motion.button>
             </>
           )}

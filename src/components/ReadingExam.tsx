@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Timer, ChevronDown, ChevronUp, MessageSquareText, CheckCircle2, XCircle } from "lucide-react";
+import { Timer, ChevronDown, ChevronUp, MessageSquareText, CheckCircle2, XCircle, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/context/AuthProvider";
 import { useAiConsent } from "@/components/AiConsentGate";
 import { startAttempt } from "@/lib/exercises/recordAttempt";
@@ -472,7 +472,7 @@ export default function ReadingExam({ text, exercises, openQuestions, vocabByWor
                     onClick={nextStep}
                     className="mt-4 w-full px-4 py-2.5 rounded-lg bg-primary text-primary-ink font-medium hover:bg-primary-hover transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                   >
-                    {stepIndex + 1 < totalSteps ? "השאלה הבאה →" : unit ? "סיום" : "סיום המבחן"}
+                    {stepIndex + 1 < totalSteps ? <>השאלה הבאה<ArrowLeft size={18} aria-hidden="true" className="inline-block ms-1.5 align-[-4px]" /></> : unit ? "סיום" : "סיום המבחן"}
                   </motion.button>
                 </>
               )}
@@ -501,7 +501,7 @@ export default function ReadingExam({ text, exercises, openQuestions, vocabByWor
                   onClick={nextStep}
                   className="mt-4 w-full px-4 py-2.5 rounded-lg bg-primary text-primary-ink font-medium hover:bg-primary-hover transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                 >
-                  {stepIndex + 1 < totalSteps ? "השאלה הבאה →" : unit ? "סיום" : "סיום המבחן"}
+                  {stepIndex + 1 < totalSteps ? <>השאלה הבאה<ArrowLeft size={18} aria-hidden="true" className="inline-block ms-1.5 align-[-4px]" /></> : unit ? "סיום" : "סיום המבחן"}
                 </motion.button>
               )}
             </>

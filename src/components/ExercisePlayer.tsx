@@ -25,6 +25,7 @@ import { withPrefix } from "@/lib/utils/hebrewPrefix";
 import { GameHud, GameStage, WordReveal, type RoundResult, type WordInfo } from "@/components/games/GameKit";
 import PracticeSummary from "@/components/PracticeSummary";
 import ListeningPlayer from "@/components/ListeningPlayer";
+import { useRevealNext } from "@/lib/a11y/useRevealNext";
 import {
   beginRun,
   historyOf,
@@ -76,6 +77,7 @@ export default function ExercisePlayer({
   const [result, setResult] = useState<{ isCorrect: boolean; xpAwarded: number } | null>(null);
   const [details, setDetails] = useState<AttemptResult | null>(null);
   const answeredRef = useRef(false);
+  const nextRef = useRef<HTMLAnchorElement>(null);
 
   // This run through the set (practiceSession.ts), keyed by the set's page.
   const runRaw = useSyncExternalStore(subscribeRun, runSnapshot, () => null);
@@ -130,6 +132,10 @@ export default function ExercisePlayer({
     if (!result || result.isCorrect || !nextHref) return;
     function onKey(e: KeyboardEvent) {
       const target = e.target as HTMLElement | null;
+      // The Enter that submitted a typed answer is still travelling up to
+      // window when this listener is added; taking it as "next" skipped the
+      // correction before it was ever seen.
+      if (e.repeat || target?.tagName === "INPUT" || target?.tagName === "TEXTAREA") return;
       // Focus usually still sits on the (now disabled) answer just given.
       const onAnswer = !!target?.closest('[aria-label="תשובות"]');
       if (e.key === "Enter" && ((target?.tagName !== "BUTTON" && target?.tagName !== "A") || onAnswer)) {
@@ -140,6 +146,9 @@ export default function ExercisePlayer({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [result, nextHref, router]);
+
+  // A wrong answer: bring the correction and "next" into view and focus it.
+  useRevealNext(!!result && !result.isCorrect && !!nextHref, nextRef);
 
   // Earlier exercises show how they went in this run (green/red), or just
   // "done" if they were answered before it began; the current one fills in
@@ -274,6 +283,7 @@ export default function ExercisePlayer({
           {result &&
             (nextHref ? (
               <MotionLink
+                ref={nextRef}
                 whileTap={{ scale: 0.97 }}
                 href={nextHref}
                 className="mt-5 flex items-center justify-center gap-2 min-h-12 px-4 rounded-lg bg-primary text-primary-ink font-medium hover:bg-primary-hover transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
