@@ -62,7 +62,7 @@ export function GameHud({
         <Link
           href={exitHref}
           aria-label={exitLabel}
-          className="game-press shrink-0 inline-flex w-10 h-10 items-center justify-center rounded-lg text-muted hover:text-foreground hover:bg-background-2 transition-colors focus-visible:outline-2 focus-visible:outline-primary"
+          className="game-press shrink-0 inline-flex w-11 h-11 items-center justify-center rounded-lg text-muted hover:text-foreground hover:bg-background-2 transition-colors focus-visible:outline-2 focus-visible:outline-primary"
         >
           <X size={20} aria-hidden="true" />
         </Link>
@@ -280,7 +280,7 @@ export function SpeakButton({ text, label, size = "md" }: { text: string; label?
       onClick={() => speak(text, 0.85)}
       aria-label={label ?? `השמעת ${text}`}
       className={`game-press shrink-0 inline-flex items-center justify-center rounded-lg border border-card-border text-primary hover:border-primary/50 transition-colors focus-visible:outline-2 focus-visible:outline-primary ${
-        size === "sm" ? "w-8 h-8" : "w-10 h-10"
+        size === "sm" ? "w-9 h-9" : "w-11 h-11"
       }`}
     >
       <Volume2 size={size === "sm" ? 15 : 18} aria-hidden="true" />

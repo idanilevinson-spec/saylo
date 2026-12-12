@@ -36,7 +36,7 @@ export default function ListeningPlayer({ transcriptEn, defaultRate = 1, compact
         <button
           onClick={togglePlayPause}
           disabled={playback === "loading"}
-          className="flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-primary text-primary-ink font-medium hover:bg-primary-hover transition-colors disabled:opacity-70 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+          className="flex items-center gap-1.5 min-h-11 px-5 py-2.5 rounded-lg bg-primary text-primary-ink font-medium hover:bg-primary-hover transition-colors disabled:opacity-70 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
         >
           {playback === "loading" && <Loader2 size={16} className="animate-spin" />}
           {playback === "playing" && <Pause size={16} />}
@@ -53,12 +53,15 @@ export default function ListeningPlayer({ transcriptEn, defaultRate = 1, compact
                   : "השמעה"}
         </button>
 
-        <div className="flex items-center gap-1 text-xs">
+        <div role="group" aria-label="מהירות ההשמעה" className="flex items-center gap-1 text-sm">
           {NEURAL_SPEECH_RATES.map((r) => (
             <button
               key={r}
+              type="button"
               onClick={() => setRate(r)}
-              className={`px-2.5 py-1.5 rounded-md font-medium transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
+              aria-pressed={rate === r}
+              dir="ltr"
+              className={`min-h-11 min-w-11 px-2 rounded-md font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
                 rate === r ? "bg-primary/15 text-primary-hover" : "text-muted hover:bg-background-2"
               }`}
             >
@@ -71,7 +74,7 @@ export default function ListeningPlayer({ transcriptEn, defaultRate = 1, compact
           <button
             onClick={() => setShowTranscript((s) => !s)}
             aria-expanded={showTranscript}
-            className="px-5 py-2.5 rounded-lg border border-card-border font-medium hover:bg-background-2 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+            className="min-h-11 px-5 py-2.5 rounded-lg border border-card-border font-medium hover:bg-background-2 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
           >
             {showTranscript ? "הסתירו תמלול" : "הציגו תמלול"}
           </button>

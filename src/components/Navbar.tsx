@@ -157,7 +157,7 @@ export default function Navbar() {
       <div className="hidden md:block">
         <ScrollProgress />
       </div>
-      <div className="max-w-6xl mx-auto flex items-center justify-between gap-3 px-4 py-3">
+      <div className="max-w-6xl mx-auto flex items-center justify-between gap-3 px-4 py-2">
         <Link href="/" className="flex items-center gap-2 leading-tight shrink-0" onClick={() => setMenuOpen(false)}>
           <Image src="/logo-mark.png" alt="" width={32} height={32} className="rounded-lg" />
           <span>
@@ -212,7 +212,7 @@ export default function Navbar() {
               aria-label={menuOpen ? "סגירת תפריט" : "פתיחת תפריט"}
               aria-expanded={menuOpen}
               aria-controls="mobile-nav-drawer"
-              className="md:hidden w-9 h-9 flex items-center justify-center rounded-lg text-muted hover:text-foreground hover:bg-background-2 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+              className="md:hidden w-11 h-11 flex items-center justify-center rounded-lg text-muted hover:text-foreground hover:bg-background-2 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
               <Menu size={18} />
             </button>
@@ -237,7 +237,7 @@ export default function Navbar() {
                 <button
                   onClick={() => setMenuOpen(false)}
                   aria-label="סגירת תפריט"
-                  className="w-9 h-9 flex items-center justify-center rounded-lg text-muted hover:text-foreground hover:bg-background-2 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                  className="w-11 h-11 flex items-center justify-center rounded-lg text-muted hover:text-foreground hover:bg-background-2 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                 >
                   <X size={18} />
                 </button>

@@ -1,5 +1,6 @@
 "use client";
 
+import SpeakButton from "@/components/SpeakButton";
 import { useState } from "react";
 import { Volume2, Play, Pause, Loader2, X } from "lucide-react";
 import { speak } from "@/lib/speech/browserTts";
@@ -100,7 +101,7 @@ export default function ReadingTextViewer({ bodyEn, vocabByWord, textLevel, labe
         <button
           onClick={togglePlayPause}
           disabled={playback === "loading"}
-          className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 rounded"
+          className="inline-flex items-center gap-1.5 min-h-11 text-sm text-primary hover:underline disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 rounded"
         >
           {playback === "loading" && <Loader2 size={15} className="animate-spin" />}
           {playback === "playing" && <Pause size={13} />}
@@ -115,12 +116,15 @@ export default function ReadingTextViewer({ bodyEn, vocabByWord, textLevel, labe
                 : "הקריאו לי את הטקסט"}
         </button>
 
-        <div className="flex items-center gap-1 text-xs">
+        <div role="group" aria-label="מהירות ההקראה" className="flex items-center gap-1 text-sm">
           {NEURAL_SPEECH_RATES.map((r) => (
             <button
               key={r}
+              type="button"
               onClick={() => handleRateChange(r)}
-              className={`px-2 py-1 rounded-md font-medium transition-colors ${
+              aria-pressed={rate === r}
+              dir="ltr"
+              className={`min-h-11 min-w-11 px-2 rounded-md font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
                 rate === r ? "bg-primary text-primary-ink" : "text-muted hover:bg-background-2"
               }`}
             >
@@ -207,13 +211,7 @@ export default function ReadingTextViewer({ bodyEn, vocabByWord, textLevel, labe
               <EnglishText as="span" className="font-bold text-lg">
                 {popover.word}
               </EnglishText>
-              <button
-                onClick={() => speak(popover.word)}
-                aria-label={`השמעת הגייה של ${popover.word}`}
-                className="text-primary text-sm"
-              >
-                <Volume2 size={14} />
-              </button>
+              <SpeakButton text={popover.word} />
             </div>
             <p className="mt-1">{popover.entry.translation_he}</p>
           </div>

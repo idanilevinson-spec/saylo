@@ -51,7 +51,7 @@ export default function WordCard({ item, withRecorder = true }: { item: Vocabula
         <div dir="ltr" lang="en" className="min-w-0 text-left">
           <p className="flex items-center gap-2">
             <span className="text-2xl font-bold leading-tight text-primary font-content">{item.headword}</span>
-            <SpeakButton text={item.headword} className="p-1 -m-1 rounded-md" />
+            <SpeakButton text={item.headword} className="-my-1.5" />
           </p>
         </div>
       </header>
@@ -65,7 +65,7 @@ export default function WordCard({ item, withRecorder = true }: { item: Vocabula
       <div className="mt-auto pt-4">
         <p dir="ltr" lang="en" className="flex items-start gap-2 border-s-2 border-primary/50 ps-3 text-left font-content leading-relaxed text-foreground/85">
           <span className="flex-1">{highlight(item.example_en, item.headword)}</span>
-          <SpeakButton text={item.example_en} className="mt-1 p-1 -m-1 rounded-md" />
+          <SpeakButton text={item.example_en} className="-mt-1.5" />
         </p>
         {withRecorder && (
           <div className="mt-3">

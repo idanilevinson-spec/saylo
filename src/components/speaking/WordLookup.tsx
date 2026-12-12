@@ -137,7 +137,7 @@ export function WordCard({
             <EnglishText className="text-lg font-bold">
               {state.status === "ready" ? state.result.headword : state.word}
             </EnglishText>
-            <SpeakButton text={state.status === "ready" ? state.result.headword : state.word} className="p-1" />
+            <SpeakButton text={state.status === "ready" ? state.result.headword : state.word} />
           </div>
           {state.status === "loading" && <p className="mt-0.5 text-sm text-muted">מחפשים את הפירוש...</p>}
           {state.status === "error" && <p className="mt-0.5 text-sm text-muted">לא הצלחנו למצוא פירוש למילה הזו.</p>}

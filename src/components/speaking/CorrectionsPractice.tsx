@@ -112,7 +112,7 @@ function CorrectionDrill({
           <div className="mt-3 border-t border-card-border pt-3">
             <div dir="ltr" className="flex items-center justify-end gap-2">
               <EnglishText className="font-medium">{sayable}</EnglishText>
-              <SpeakButton text={sayable} className="p-1" />
+              <SpeakButton text={sayable} />
             </div>
             <div className="mt-2">
               <PronunciationRecorder targetPhrase={sayable} hidePhrase />

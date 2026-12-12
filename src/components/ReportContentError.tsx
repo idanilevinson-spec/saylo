@@ -45,9 +45,9 @@ export default function ReportContentError({ targetType, targetId, className = "
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={`inline-flex items-center gap-1 text-xs text-muted hover:text-foreground transition-colors ${className}`}
+        className={`inline-flex items-center gap-1.5 min-h-11 px-2 -mx-2 rounded-lg text-sm text-muted hover:text-foreground transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${className}`}
       >
-        <Flag size={12} />
+        <Flag size={14} aria-hidden="true" />
         יש כאן טעות?
       </button>
     );
