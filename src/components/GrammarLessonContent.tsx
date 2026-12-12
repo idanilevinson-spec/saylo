@@ -48,7 +48,7 @@ export function lessonLineDir(text: string): { dir?: "rtl" | "ltr"; endMark: boo
 
 // An explicit direction must also switch off the CSS `plaintext`, which
 // otherwise ignores dir and goes by the first letter again.
-function directed(tag: "p" | "li" | "td" | "th") {
+function directed(tag: "p" | "td" | "th") {
   function Directed({ node, children }: { node?: unknown; children?: ReactNode }) {
     const { dir, endMark } = lessonLineDir(textOf(node as HastNode));
     if (!dir) return createElement(tag, null, children);
@@ -62,9 +62,27 @@ function directed(tag: "p" | "li" | "td" | "th") {
   return Directed;
 }
 
+// A list item keeps the list's own (Hebrew) direction, so every bullet sits
+// on the same side; the line's direction goes on its text instead. With
+// dir on the <li>, an English example's bullet jumped to the left while
+// the Hebrew-explained line under it kept it on the right, and a list read
+// as two lists.
+function ListItem({ node, children }: { node?: unknown; children?: ReactNode }) {
+  const { dir, endMark } = lessonLineDir(textOf(node as HastNode));
+  if (!dir) return <li>{children}</li>;
+  return (
+    <li style={{ unicodeBidi: "isolate" }}>
+      <span dir={dir} lang={dir === "ltr" ? "en" : undefined} style={{ unicodeBidi: "isolate" }}>
+        {children}
+        {endMark ? "\u200E" : null}
+      </span>
+    </li>
+  );
+}
+
 const COMPONENTS: Components = {
   p: directed("p"),
-  li: directed("li"),
+  li: ListItem,
   td: directed("td"),
   th: directed("th"),
 };
