@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 const STORAGE_KEY = "saylo-cookie-notice-ack";
 
@@ -44,6 +45,16 @@ function acknowledge() {
   listeners.forEach((l) => l());
 }
 
+// Screens where the learner is answering questions: the answers and the
+// "next" button run to the bottom of a phone screen, and the notice sat on
+// top of them on a first visit. It waits for the next ordinary page
+// (dashboard, unit, topic list), which everyone passes through.
+const QUESTION_SCREENS = [/^\/practice\//, /^\/review(\/|$)/, /^\/mistakes(\/|$)/, /^\/placement(\/|$)/, /^\/course\/[^/]+\/check(\/|$)/, /^\/speaking-test(\/|$)/, /^\/idioms\/practice(\/|$)/, /^\/games\/.+/];
+
+export function isQuestionScreen(pathname: string | null): boolean {
+  return !!pathname && QUESTION_SCREENS.some((re) => re.test(pathname));
+}
+
 // On phones it sits just above the two corner launchers, with the button
 // beside the text, so it covers as little of the page as it can.
 //
@@ -53,7 +64,8 @@ function acknowledge() {
 // must become a real opt-in that blocks it until accepted.
 export default function CookieNotice() {
   const acknowledged = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  if (acknowledged) return null;
+  const pathname = usePathname();
+  if (acknowledged || isQuestionScreen(pathname)) return null;
 
   return (
     <div
