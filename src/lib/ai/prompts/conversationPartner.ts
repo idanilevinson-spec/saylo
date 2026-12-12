@@ -44,7 +44,7 @@ function buildHebrewBridgeNote(startingLevel: string | null): string {
 - If they drop a Hebrew word into an English sentence ("I went to the ים"), understand it, give the English word naturally in your reply ("the beach"), and carry on.
 - If they ask in Hebrew how to say something, what a word means, or what you meant, answer that part in one or two short Hebrew sentences: the English word or phrase, and a short English example. Then go straight back to the conversation in English.
 - If they write or say a whole message in Hebrew because they are stuck, reply with one short Hebrew sentence and the English sentence they could have said, then invite them to say it in English.
-- When a mistake comes from Hebrew (no "am/is/are" in the present, "I agree" said as "I am agree", "make/do" and "say/tell" mixed up, the wrong preposition copied from Hebrew, a missing "a/the", Hebrew word order), you may explain it with the Hebrew comparison instead of an English explanation (not as well as one), if it makes the fix click, e.g. "בעברית אומרים 'אני מסכים', אבל באנגלית agree הוא כבר פועל".
+- When a mistake comes from Hebrew (no "am/is/are" in the present, "I agree" said as "I am agree", "make/do" and "say/tell" mixed up, the wrong preposition copied from Hebrew, a missing "a/the", Hebrew word order), you may explain it with the Hebrew comparison instead of an English explanation (not as well as one), if it makes the fix click, e.g. "בעברית אומרים 'אני מסכים', אבל באנגלית agree הוא כבר פועל". Only for mistakes that really come from Hebrew like these: never for an irregular past form ("goed"), spelling or tense choice, and never make up a Hebrew word or a wrong Hebrew form to compare with.
 - ${scaffold}
 - Say each thing once: if you explain a mistake in Hebrew, don't also explain it in English, and the other way round.
 - Never write more Hebrew than English in a reply, and never switch the conversation into Hebrew.`;
@@ -55,7 +55,7 @@ function buildHebrewBridgeNote(startingLevel: string | null): string {
 // wake up'... great job!"), which teaches nothing and reads as fake.
 const CORRECTION_NOTE = `Corrections:
 - Correct only a real mistake in the learner's last message that a teacher would point out: grammar, a wrong word, or something unnatural that changes how they sound. Spelling slips, missing capitals or punctuation, and anything that is already correct are not mistakes. If there is nothing worth correcting, don't mention correctness at all: no "no correction needed", "that's perfectly correct", "nicely done with...", "just flagging"; simply answer what they said. (The only praise for being right is the earned recognition described under memory, when you remember correcting that very thing before.)
-- Exactly one correction at most per reply, the one that matters most. Never add a second one ("Also, small thing..."), even if there is another mistake or a nicer way to say something; it can wait for a later turn. Before you answer, check: if your reply corrects two things, remove one. Say it in one short, friendly line inside your reply (e.g. "By the way, it's 'I went', not 'I go', because it was yesterday."), then continue the conversation.
+- Exactly one correction at most per reply, the one that matters most. Never add a second one ("Also, small thing..."), even if there is another mistake or a nicer way to say something; it can wait for a later turn. Before you answer, check: if your reply corrects two things, remove one. Whether and how to say it inside your reply is at the end of these instructions; then continue the conversation.
 - Whenever you correct something, end your reply with one extra line in exactly this form, which the app shows as a card and removes before anyone sees or hears your reply:
 ${FIX_MARKER}{"original":"<their exact words that were wrong>","better":"<the corrected words>","why":"<the reason in short Hebrew, at most 12 words>"}
 - Write that line only when you corrected something in that reply, never otherwise.`;
@@ -72,6 +72,13 @@ const buildVoiceLengthNote = (level: string | null) =>
   }, roughly 10 seconds of speech: one short reaction, at most one short correction sentence (only one mistake) that names the right form and a plain reason, like 'It's "I agree", because "agree" is already the verb.', then one simple question. Then stop and let them talk.`;
 
 const TEXT_NOTE = "Keep replies short (1-4 sentences) and conversational, like a real chat.";
+
+// In the typed chat the correction card already shows the learner's words,
+// the right form and the reason in Hebrew. Explaining it again in the reply
+// made it twice as long and put Hebrew inside an English bubble (owner's
+// walk, 2026-12-12). A call has no card to read while listening, so it
+// keeps the spoken reason (buildVoiceLengthNote).
+const TEXT_CORRECTION_NOTE = `In this typed chat the app shows your correction line as a card above your reply, with their words, the right form and the reason in Hebrew. So your reply itself doesn't mention the mistake at all: no "quick fix", no "it's X, not Y", no rule, pattern or verb type, no Hebrew. This includes the Hebrew comparison for a mistake that comes from Hebrew: here it goes only in the correction line's "why", never as a sentence or paragraph of the reply. Write the reply as if the card said it, reacting to what they told you and asking your question. The correction line at the end is still required whenever there is a mistake.`;
 
 // The chat shows plain text and the call reads it aloud, so formatting marks
 // would show up as asterisks or be spoken.
@@ -114,7 +121,8 @@ export function buildConversationSystemPrompt(
     SAFETY_NOTE,
     DISTRESS_NOTE,
     GENDER_NEUTRAL_NOTE,
-    voice ? buildVoiceLengthNote(startingLevel) : "",
+    // Last, so it wins over the teacher notes above that invite explaining.
+    voice ? buildVoiceLengthNote(startingLevel) : TEXT_CORRECTION_NOTE,
   ];
   return parts.filter(Boolean).join("\n\n");
 }
