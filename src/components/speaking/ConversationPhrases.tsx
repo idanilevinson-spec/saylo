@@ -66,14 +66,14 @@ export default function ConversationPhrases({ conversationId, phrases }: { conve
           <li key={p.lemma} className="px-4 py-3">
             <div dir="ltr" className="flex items-center justify-end gap-2">
               <EnglishText className="font-bold">{p.lemma}</EnglishText>
-              <SpeakButton text={p.lemma} className="p-1" />
+              <SpeakButton text={p.lemma} />
             </div>
             <p className="mt-0.5 font-medium">{p.he}</p>
             <div dir="ltr" className="mt-1 flex items-start justify-end gap-2">
               <EnglishText as="p" className="text-sm text-muted">
                 {p.example}
               </EnglishText>
-              <SpeakButton text={p.example} className="mt-0.5 p-1 -m-1" />
+              <SpeakButton text={p.example} className="-mt-2" />
             </div>
             {aloud === p.lemma ? (
               <div className="mt-2">
