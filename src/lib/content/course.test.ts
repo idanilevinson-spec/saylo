@@ -82,10 +82,16 @@ describe("course progress", () => {
     expect(recentAccuracy([]).total).toBe(0);
   });
 
-  it("counts a text as done once every question has an answer", () => {
-    expect(questionsStatus(0, 5)).toBe("todo");
-    expect(questionsStatus(4, 5)).toBe("started");
-    expect(questionsStatus(5, 5)).toBe("done");
+  it("counts a text as done once every question has an answer and half are right", () => {
+    expect(questionsStatus(0, 0, 5)).toBe("todo");
+    expect(questionsStatus(4, 4, 5)).toBe("started");
+    expect(questionsStatus(5, 5, 5)).toBe("done");
+    // Every question answered but under half right: not done yet.
+    expect(questionsStatus(4, 0, 4)).toBe("started");
+    expect(questionsStatus(4, 1, 4)).toBe("started");
+    expect(questionsStatus(4, 2, 4)).toBe("done");
+    expect(questionsStatus(5, 3, 5)).toBe("done");
+    expect(questionsStatus(5, 2, 5)).toBe("started");
   });
 
   it("finishes a unit only with its check passed", () => {

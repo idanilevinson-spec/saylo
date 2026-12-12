@@ -1,3 +1,4 @@
+import { questionsStatus } from "./questionsRule";
 import { supabase } from "@/lib/supabase/browserClient";
 import { fetchAll } from "@/lib/supabase/fetchAll";
 import { overallLevel } from "./levelOrder";
@@ -36,9 +37,11 @@ export interface StepDetail {
   // Exercise answers on the topic, and how many were right.
   answered?: number;
   correct?: number;
-  // A text's or clip's questions, and how many have an answer.
+  // A text's or clip's questions, how many have an answer, and how many of
+  // those latest answers are right.
   questions?: number;
   questionsAnswered?: number;
+  questionsCorrect?: number;
   // A vocabulary topic's words, and how many are mastered in the games.
   words?: number;
   wordsMastered?: number;
@@ -114,11 +117,7 @@ export function topicStatus(correct: number, total: number): StepStatus {
   return total >= MIN_ATTEMPTS_FOR_MASTERY && (correct / total) * 100 >= MASTERED_THRESHOLD ? "done" : "started";
 }
 
-// A text or clip is done once every one of its questions has an answer.
-export function questionsStatus(answered: number, questions: number): StepStatus {
-  if (answered === 0) return "todo";
-  return answered >= Math.max(1, questions) ? "done" : "started";
-}
+export { QUESTIONS_PASS_PCT, questionsNeeded, questionsStatus } from "./questionsRule";
 
 export function summarizeUnit(unit: CourseUnit, steps: ResolvedStep[], checkPassed: boolean): UnitProgress {
   const done = steps.filter((s) => s.status === "done").length + (checkPassed ? 1 : 0);
@@ -277,7 +276,8 @@ export async function getCourseProgress(profileId: string): Promise<CourseProgre
 
   // Topic accuracy, and distinct questions answered per text or clip.
   const topicResults = new Map<string, boolean[]>();
-  const answered = new Map<string, Set<string>>();
+  // Per text or clip: each question's latest answer (attempts come oldest first).
+  const answered = new Map<string, Map<string, boolean>>();
   // Latest practice per piece of content, to find the unit worked on last.
   const lastActive = new Map<string, string>();
   const touch = (id: string | null, at: string | null | undefined) => {
@@ -300,11 +300,12 @@ export async function getCourseProgress(profileId: string): Promise<CourseProgre
     }
     const textId = ex.reading_text_id ?? ex.listening_clip_id;
     if (textId) {
-      const set = answered.get(textId) ?? new Set<string>();
-      set.add(a.exercise_id);
-      answered.set(textId, set);
+      const latest = answered.get(textId) ?? new Map<string, boolean>();
+      latest.set(a.exercise_id, a.is_correct);
+      answered.set(textId, latest);
     }
   }
+  const correctOf = (id: string) => [...(answered.get(id)?.values() ?? [])].filter(Boolean).length;
   const questionCount = new Map<string, number>();
   for (const q of questions.data) {
     const textId = q.reading_text_id ?? q.listening_clip_id;
@@ -339,7 +340,7 @@ export async function getCourseProgress(profileId: string): Promise<CourseProgre
         return topicStatusOf(id);
       case "reading":
       case "listening":
-        return questionsStatus(answered.get(id)?.size ?? 0, questionCount.get(id) ?? 0);
+        return questionsStatus(answered.get(id)?.size ?? 0, correctOf(id), questionCount.get(id) ?? 0);
       case "writing":
         return submitted.has(id) ? "done" : "todo";
       case "speaking":
@@ -360,7 +361,7 @@ export async function getCourseProgress(profileId: string): Promise<CourseProgre
       }
       case "reading":
       case "listening":
-        return { questions: questionCount.get(id) ?? 0, questionsAnswered: answered.get(id)?.size ?? 0 };
+        return { questions: questionCount.get(id) ?? 0, questionsAnswered: answered.get(id)?.size ?? 0, questionsCorrect: correctOf(id) };
       default:
         return undefined;
     }
