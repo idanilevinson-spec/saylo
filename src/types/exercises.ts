@@ -17,6 +17,9 @@ export const FillBlankContentSchema = z.object({
   // correct answer stays the one shown after a mistake.
   acceptedAnswers: z.array(z.string()).optional(),
   hint: z.string().optional(),
+  // The rule, shown after a mistake ("decide + to"), when saying it before
+  // the answer would give the answer away. Without it the hint is shown.
+  rule: z.string().optional(),
 });
 
 export const MatchContentSchema = z.object({
