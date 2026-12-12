@@ -2,15 +2,10 @@
 -- scripts/content/grammarPractice2.mjs; edit the content there, not here).
 -- 48 fill-ins and 24 word-order sentences for 12 existing grammar
 -- topics that had only 4 exercises. Existing exercises are left as they are.
--- Safe to re-run: only this seed's sort_order range (200+ / 300+) is cleared first.
+-- Safe to re-run: this seed's exercises (sort_order 200+ / 300+) are updated in
+-- place and missing ones added; nothing is deleted, so learners' answers stay.
 
-delete from public.exercises
-where grammar_topic_id in (select id from public.grammar_topics where slug in ('verb-to-be', 'possessive-adjectives', 'articles', 'plurals', 'present-simple', 'past-simple', 'present-continuous', 'comparatives-superlatives', 'modals-can-must-should', 'countable-uncountable', 'prepositions-time-place', 'future-going-to'))
-  and sort_order >= 200;
-
-insert into public.exercises (type, skill_area, grammar_topic_id, cefr_level, content, sort_order)
-select 'fill_blank'::exercise_type, 'grammar'::skill_area, gt.id, gt.cefr_level, gen.content::jsonb, gen.sort_order
-from (values
+with gen(slug, content, sort_order) as (values
   ('verb-to-be', '{"sentence":"My brother ___ a nurse at Ichilov hospital.","correctAnswer":"is","hint":"be עם he/she/it"}', 200),
   ('verb-to-be', '{"sentence":"We ___ in the same class this year.","correctAnswer":"are","hint":"be עם we"}', 201),
   ('verb-to-be', '{"sentence":"I ___ not hungry, thanks.","correctAnswer":"am","hint":"be עם I"}', 202),
@@ -33,7 +28,7 @@ from (values
   ('present-simple', '{"sentence":"___ you play the guitar?","correctAnswer":"Do","hint":"שאלה עם you"}', 203),
   ('past-simple', '{"sentence":"Yesterday we ___ a great film at the cinema.","correctAnswer":"saw","hint":"see בעבר: צורה לא רגילה","acceptedAnswers":["watched"]}', 200),
   ('past-simple', '{"sentence":"She ___ her grandmother last weekend.","correctAnswer":"visited","hint":"visit בעבר: פועל רגיל"}', 201),
-  ('past-simple', '{"sentence":"I ___ breakfast this morning, so I''m hungry.","correctAnswer":"didn''t eat","hint":"שלילה: didn''t + eat","acceptedAnswers":["did not eat"]}', 202),
+  ('past-simple', '{"sentence":"I ___ breakfast this morning, so I''m hungry.","correctAnswer":"didn''t eat","hint":"שלילה בעבר של eat","acceptedAnswers":["did not eat"]}', 202),
   ('past-simple', '{"sentence":"Where ___ you go on holiday last year?","correctAnswer":"did","hint":"שאלה בעבר"}', 203),
   ('present-continuous', '{"sentence":"Be quiet, the baby ___ sleeping.","correctAnswer":"is","hint":"be + ing, עם the baby"}', 200),
   ('present-continuous', '{"sentence":"Look! It ___ raining.","correctAnswer":"is","hint":"קורה עכשיו, עם it"}', 201),
@@ -41,7 +36,7 @@ from (values
   ('present-continuous', '{"sentence":"They aren''t watching TV. They ___ playing outside.","correctAnswer":"are","hint":"be + ing, עם they"}', 203),
   ('comparatives-superlatives', '{"sentence":"A plane is ___ than a train.","correctAnswer":"faster","hint":"fast בהשוואה בין שניים"}', 200),
   ('comparatives-superlatives', '{"sentence":"This is the ___ day of the year.","correctAnswer":"hottest","hint":"hot: הכי, מכפילים את t"}', 201),
-  ('comparatives-superlatives', '{"sentence":"My new phone is ___ expensive than my old one.","correctAnswer":"more","hint":"מילה ארוכה: more + תואר"}', 202),
+  ('comparatives-superlatives', '{"sentence":"My new phone is ___ expensive than my old one.","correctAnswer":"more","hint":"השוואה עם תואר ארוך"}', 202),
   ('comparatives-superlatives', '{"sentence":"She is the ___ student in our class.","correctAnswer":"best","hint":"good: הכי, צורה לא רגילה"}', 203),
   ('modals-can-must-should', '{"sentence":"You ___ wear a seatbelt in the car. It''s the law.","correctAnswer":"must","hint":"חובה לפי החוק","acceptedAnswers":["have to"]}', 200),
   ('modals-can-must-should', '{"sentence":"My little sister ___ swim, but she can''t ride a bike.","correctAnswer":"can","hint":"יכולת"}', 201),
@@ -55,16 +50,28 @@ from (values
   ('prepositions-time-place', '{"sentence":"I was born ___ 2010.","correctAnswer":"in","hint":"שנה"}', 201),
   ('prepositions-time-place', '{"sentence":"Let''s meet ___ 8 o''clock.","correctAnswer":"at","hint":"שעה מדויקת"}', 202),
   ('prepositions-time-place', '{"sentence":"Your bag is ___ the chair, not on the floor.","correctAnswer":"on","hint":"על משטח"}', 203),
-  ('future-going-to', '{"sentence":"I''m ___ to visit my aunt next week.","correctAnswer":"going","hint":"תוכנית לעתיד: be going to"}', 200),
+  ('future-going-to', '{"sentence":"I''m ___ to visit my aunt next week.","correctAnswer":"going","hint":"המבנה של תוכנית לעתיד"}', 200),
   ('future-going-to', '{"sentence":"Look at those clouds. It ___ going to rain.","correctAnswer":"is","hint":"be עם it"}', 201),
   ('future-going-to', '{"sentence":"We ___ going to buy a new car this year.","correctAnswer":"are","hint":"be עם we"}', 202),
   ('future-going-to', '{"sentence":"___ you going to watch the game tonight?","correctAnswer":"Are","hint":"שאלה: be לפני הנושא"}', 203)
-) as gen(slug, content, sort_order)
-join public.grammar_topics gt on gt.slug = gen.slug;
-
+), src as (
+  select gt.id as topic_id, gt.cefr_level, gen.content::jsonb as content, gen.sort_order
+  from gen join public.grammar_topics gt on gt.slug = gen.slug
+), updated as (
+  update public.exercises e set content = src.content
+  from src
+  where e.grammar_topic_id = src.topic_id and e.sort_order = src.sort_order and e.type = 'fill_blank'
+  returning e.id
+)
 insert into public.exercises (type, skill_area, grammar_topic_id, cefr_level, content, sort_order)
-select 'reorder'::exercise_type, 'grammar'::skill_area, gt.id, gt.cefr_level, gen.content::jsonb, gen.sort_order
-from (values
+select 'fill_blank'::exercise_type, 'grammar'::skill_area, src.topic_id, src.cefr_level, src.content, src.sort_order
+from src
+where not exists (
+  select 1 from public.exercises e
+  where e.grammar_topic_id = src.topic_id and e.sort_order = src.sort_order and e.type = 'fill_blank'
+);
+
+with gen(slug, content, sort_order) as (values
   ('verb-to-be', '{"tokens":["The","keys","are","on","the","table"],"correctOrder":[0,1,2,3,4,5]}', 300),
   ('verb-to-be', '{"tokens":["Is","your","teacher","from","Haifa"],"correctOrder":[0,1,2,3,4]}', 301),
   ('possessive-adjectives', '{"tokens":["What","is","your","phone","number"],"correctOrder":[0,1,2,3,4]}', 300),
@@ -89,5 +96,19 @@ from (values
   ('prepositions-time-place', '{"tokens":["The","shop","opens","at","nine"],"correctOrder":[0,1,2,3,4]}', 301),
   ('future-going-to', '{"tokens":["They","are","going","to","move","to","Haifa"],"correctOrder":[0,1,2,3,4,5,6]}', 300),
   ('future-going-to', '{"tokens":["What","are","you","going","to","cook"],"correctOrder":[0,1,2,3,4,5]}', 301)
-) as gen(slug, content, sort_order)
-join public.grammar_topics gt on gt.slug = gen.slug;
+), src as (
+  select gt.id as topic_id, gt.cefr_level, gen.content::jsonb as content, gen.sort_order
+  from gen join public.grammar_topics gt on gt.slug = gen.slug
+), updated as (
+  update public.exercises e set content = src.content
+  from src
+  where e.grammar_topic_id = src.topic_id and e.sort_order = src.sort_order and e.type = 'reorder'
+  returning e.id
+)
+insert into public.exercises (type, skill_area, grammar_topic_id, cefr_level, content, sort_order)
+select 'reorder'::exercise_type, 'grammar'::skill_area, src.topic_id, src.cefr_level, src.content, src.sort_order
+from src
+where not exists (
+  select 1 from public.exercises e
+  where e.grammar_topic_id = src.topic_id and e.sort_order = src.sort_order and e.type = 'reorder'
+);
