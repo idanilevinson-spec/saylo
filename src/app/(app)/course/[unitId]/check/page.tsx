@@ -9,6 +9,7 @@ import { useAuth } from "@/context/AuthProvider";
 import { useCourseProgress } from "@/components/course/useCourseProgress";
 import { GameHud, GameStage, type RoundResult } from "@/components/games/GameKit";
 import HeartsGate from "@/components/HeartsGate";
+import QuestionHeading from "@/components/a11y/QuestionHeading";
 import McqQuestion from "@/components/McqQuestion";
 import FillBlankQuestion from "@/components/FillBlankQuestion";
 import ReorderQuestion from "@/components/ReorderQuestion";
@@ -216,6 +217,7 @@ export default function UnitCheckPage() {
           exitLabel="חזרה ליחידה"
         />
         <GameStage stageKey={`${round}-${exercise.id}`}>
+          <QuestionHeading key={`${round}-${exercise.id}`} label={`שאלה ${index + 1} מתוך ${total}`} />
           {exercise.type === "mcq" && <McqQuestion content={exercise.content} disabled={answered !== null} onSubmit={handleSubmit} instant />}
           {exercise.type === "fill_blank" && (
             <FillBlankQuestion content={exercise.content} disabled={answered !== null} onSubmit={handleSubmit} />
