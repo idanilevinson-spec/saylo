@@ -1,7 +1,7 @@
 "use client";
 
 import SpeakButton from "@/components/SpeakButton";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Volume2, Play, Pause, Loader2, X } from "lucide-react";
 import { speak } from "@/lib/speech/browserTts";
 import { useNeuralSpeech, NEURAL_SPEECH_RATES } from "@/lib/speech/useNeuralSpeech";
@@ -10,6 +10,7 @@ import PrintedPage, { DropCap, splitDropCap } from "@/components/PrintedPage";
 import type { VocabularyLookupEntry } from "@/lib/content/vocabulary";
 import { CEFR_ORDER } from "@/lib/assessment/cefrScoring";
 import type { CefrLevel } from "@/types/database";
+import { findWordInBank } from "@/lib/content/wordForms";
 
 interface ReadingTextViewerProps {
   bodyEn: string;
@@ -27,27 +28,35 @@ function normalizeWord(word: string): string {
   return word.toLowerCase().replace(/[^a-z']/g, "");
 }
 
-// Only words at the text's level or one below are marked, the same rule as
-// the glossary: underlining "employee" and "savings" in a C2 text is noise.
-// Punctuation stays outside the button, so "welfare," marks just "welfare".
+interface TappedWord {
+  // As it appears in the text ("baked"), and its bank headword ("bake").
+  word: string;
+  headword: string;
+  entry: VocabularyLookupEntry;
+}
+
+// Only words at the text's level or one below are marked: underlining
+// "employee" and "savings" in a C2 text is noise. Other forms of a bank
+// word count too ("baked" is "bake"). Punctuation stays outside the
+// button, so "welfare," marks just "welfare".
 function tokenizeWords(
   text: string,
   vocabByWord: Record<string, VocabularyLookupEntry>,
   minLevel: number,
-  onWordClick: (word: string, entry: VocabularyLookupEntry) => void,
+  onWordClick: (tapped: TappedWord) => void,
 ) {
   return text.split(/(\s+)/).map((token, i) => {
     if (/^\s*$/.test(token)) return <span key={i}>{token}</span>;
     const clean = normalizeWord(token);
-    const entry = vocabByWord[clean];
-    if (!entry || CEFR_ORDER.indexOf(entry.cefr_level) < minLevel) return <span key={i}>{token}</span>;
+    const found = findWordInBank(clean, vocabByWord);
+    if (!found || CEFR_ORDER.indexOf(found.entry.cefr_level) < minLevel) return <span key={i}>{token}</span>;
     const [, lead, core, trail] = token.match(/^([^A-Za-z']*)(.*?)([^A-Za-z']*)$/) ?? ["", "", token, ""];
     return (
       <span key={i}>
         {lead}
         <button
           onClick={() => {
-            onWordClick(clean, entry);
+            onWordClick({ word: clean, ...found });
             speak(clean);
           }}
           className="underline decoration-dotted decoration-primary/50 hover:bg-primary/10 rounded px-0.5 transition-colors"
@@ -76,20 +85,26 @@ export default function ReadingTextViewer({ bodyEn, vocabByWord, textLevel, labe
   // both.
   const paragraphs = bodyEn.split(/(?:\r\n|\n){2,}/).filter((p) => p.trim().length > 0);
 
-  const [popover, setPopover] = useState<{ word: string; entry: VocabularyLookupEntry } | null>(null);
-  // The words from the vocabulary bank that appear in this text, in the
-  // order they first appear — a glossary to skim before or after reading.
-  // Words two or more levels below the text ("one", "today" in a C1 text)
-  // stay tappable in the text but don't crowd the list.
-  const minLevel = textLevel ? Math.max(0, CEFR_ORDER.indexOf(textLevel) - 1) : 0;
+  const [popover, setPopover] = useState<TappedWord | null>(null);
+  useEffect(() => {
+    if (!popover) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setPopover(null);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [popover]);
+  // Words in the text are tappable down to one level below the text.
+  const textIdx = textLevel ? CEFR_ORDER.indexOf(textLevel) : 0;
+  const minLevel = Math.max(0, textIdx - 1);
+  // The glossary to skim before or after reading lists only the words at
+  // the text's level and up, by headword, in the order they first appear:
+  // "mother" and "saturday" in an A2 text are words the reader knows.
   const glossary: { word: string; entry: VocabularyLookupEntry }[] = [];
   const seen = new Set<string>();
   for (const token of bodyEn.split(/\s+/)) {
-    const clean = normalizeWord(token);
-    const entry = vocabByWord[clean];
-    if (entry && !seen.has(clean) && CEFR_ORDER.indexOf(entry.cefr_level) >= minLevel) {
-      seen.add(clean);
-      glossary.push({ word: clean, entry });
+    const found = findWordInBank(normalizeWord(token), vocabByWord);
+    if (found && !seen.has(found.headword) && CEFR_ORDER.indexOf(found.entry.cefr_level) >= textIdx) {
+      seen.add(found.headword);
+      glossary.push({ word: found.headword, entry: found.entry });
     }
   }
   const { state: playback, activeIndex: activeParagraph, rate, play, togglePlayPause, setRate: handleRateChange } =
@@ -139,7 +154,7 @@ export default function ReadingTextViewer({ bodyEn, vocabByWord, textLevel, labe
         <div className="text-lg leading-loose text-left space-y-4">
           {paragraphs.map((paragraph, pIdx) => {
             const opening = storyTitle && pIdx === 0 ? splitDropCap(paragraph) : null;
-            const onWord = (word: string, entry: VocabularyLookupEntry) => setPopover({ word, entry });
+            const onWord = (tapped: TappedWord) => setPopover(tapped);
             return (
               <p
                 key={pIdx}
@@ -187,7 +202,7 @@ export default function ReadingTextViewer({ bodyEn, vocabByWord, textLevel, labe
                 <button
                   type="button"
                   onClick={() => {
-                    setPopover({ word, entry });
+                    setPopover({ word, headword: word, entry });
                     speak(word);
                   }}
                   className="game-press flex w-full items-center justify-between gap-3 rounded-lg border border-card-border bg-card px-3 py-2 text-start transition-[border-color,transform] duration-150 hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
@@ -204,8 +219,12 @@ export default function ReadingTextViewer({ bodyEn, vocabByWord, textLevel, labe
         </section>
       )}
 
+      {/* Pinned to the bottom of the screen, not the end of the page: on a
+          phone the end of the page is screens away from the tapped word.
+          Above the floating help and accessibility buttons on phones. */}
+      <div aria-live="polite">
       {popover && (
-        <div className="mt-6 p-4 rounded-lg bg-primary/5 border border-primary/20 flex items-start justify-between gap-4">
+        <div className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+4.25rem)] sm:bottom-6 z-50 mx-auto max-w-md p-4 rounded-lg bg-card border border-primary/30 shadow-[0_8px_28px_rgb(0_0_0/0.22)] flex items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
               <EnglishText as="span" className="font-bold text-lg">
@@ -214,16 +233,22 @@ export default function ReadingTextViewer({ bodyEn, vocabByWord, textLevel, labe
               <SpeakButton text={popover.word} />
             </div>
             <p className="mt-1">{popover.entry.translation_he}</p>
+            {popover.headword !== popover.word && (
+              <p className="mt-1 text-sm text-muted">
+                צורת הבסיס: <EnglishText as="span" className="font-semibold">{popover.headword}</EnglishText>
+              </p>
+            )}
           </div>
           <button
             onClick={() => setPopover(null)}
             aria-label="סגירה"
-            className="p-1.5 -m-1.5 rounded-lg shrink-0 text-muted hover:text-foreground hover:bg-background-2 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+            className="-m-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg shrink-0 text-muted hover:text-foreground hover:bg-background-2 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
           >
             <X size={16} />
           </button>
         </div>
       )}
+      </div>
     </div>
   );
 }
