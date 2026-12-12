@@ -4,7 +4,7 @@ import { ENGLISH_TEXT_INPUT } from "@/lib/utils/inputProps";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { GraduationCap, BookOpenText, Layers, SkipForward, Pause } from "lucide-react";
+import { GraduationCap, BookOpenText, Layers, SkipForward, Pause, ArrowLeft } from "lucide-react";
 import EnglishText from "@/components/EnglishText";
 import { placementInstructionHe } from "@/lib/placement/instructionHe";
 import { optionOrder } from "@/lib/utils/shuffle";
@@ -512,8 +512,9 @@ export default function PlacementPage() {
           className="mt-6 w-full px-4 py-2.5 rounded-lg bg-primary text-primary-ink font-medium hover:bg-primary-hover transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
         >
           {answered === bagrutSection.questions.length
-            ? "לשלב האחרון →"
-            : `לשלב האחרון (נענו ${answered} מתוך ${bagrutSection.questions.length}) →`}
+            ? "לשלב האחרון"
+            : `לשלב האחרון (נענו ${answered} מתוך ${bagrutSection.questions.length})`}
+          <ArrowLeft size={18} aria-hidden="true" className="inline-block ms-1.5 align-[-4px]" />
         </button>
       </div>
     );

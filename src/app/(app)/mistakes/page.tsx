@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { PartyPopper, CheckCircle2, ChevronRight, XCircle, Heart } from "lucide-react";
+import { PartyPopper, CheckCircle2, ChevronRight, XCircle, Heart, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/context/AuthProvider";
 import { getDailyReview, type DueReviewItem } from "@/lib/srs/queue";
 import { getDueMistakeItems, type DueMistakeItem } from "@/lib/mistakes/mistakeQueue";
@@ -19,6 +19,7 @@ import HeartsGate from "@/components/HeartsGate";
 import IconBadge from "@/components/IconBadge";
 import EnglishText from "@/components/EnglishText";
 import type { Exercise } from "@/types/database";
+import { useRevealNext } from "@/lib/a11y/useRevealNext";
 
 // "Mistake notebook" (docs/specs/mistake-notebook.md): one queue mixing
 // vocabulary SRS (unchanged, still lives only in srs_items — see the
@@ -65,6 +66,8 @@ export default function MistakesPage() {
   const [index, setIndex] = useState(0);
   const [result, setResult] = useState<{ isCorrect: boolean; xpAwarded: number } | null>(null);
   const [details, setDetails] = useState<{ exerciseId: string; data: AttemptResult } | null>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
+  useRevealNext(!!result && !result.isCorrect, nextRef);
 
   useEffect(() => {
     if (!profile) return;
@@ -206,10 +209,17 @@ export default function MistakesPage() {
           {result && !result.isCorrect && (
             <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="mt-6">
               <button
+                ref={nextRef}
                 onClick={goNext}
-                className="w-full px-4 py-2.5 rounded-lg bg-primary text-primary-ink font-medium hover:bg-primary-hover transition-colors"
+                className="w-full min-h-12 inline-flex items-center justify-center gap-2 px-4 rounded-lg bg-primary text-primary-ink font-medium hover:bg-primary-hover transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
               >
-                {index + 1 >= items.length ? "סיום" : "הפריט הבא →"}
+                {index + 1 >= items.length ? (
+                  "סיום"
+                ) : (
+                  <>
+                    הפריט הבא <ArrowLeft size={18} aria-hidden="true" />
+                  </>
+                )}
               </button>
             </motion.div>
           )}
