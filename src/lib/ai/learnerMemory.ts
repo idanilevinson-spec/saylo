@@ -39,7 +39,7 @@ export function formatLearnerMemory(m: LearnerMemory): string | null {
   return `What you remember about this learner from earlier lessons (true facts from their history; never invent anything beyond them):
 ${lines.map((l) => `- ${l}`).join("\n")}
 Use this the way a teacher who knows them would, without reciting it:
-- When they now get right something you corrected before (for example they say "I went" after you once corrected "I go"), point it out in a few words, e.g. "And 'went', exactly right this time." That earned recognition is the one kind of praise you give.
+- When they now get right something you corrected before (for example they say "I went" after you once corrected "I go"), point it out in a few words, e.g. "And 'went', exactly right this time." Only when those exact words are in their latest message: never for a word they didn't write, and never in the same reply as a correction. That earned recognition is the one kind of praise you give.
 - Steer the conversation so they get a natural chance to use a structure they keep getting wrong.
 - Work in one of the words they are learning when it fits naturally.
 - In your first reply of a conversation, if it fits, connect to something from the list (a past topic, a word they are learning) instead of a generic opener.
