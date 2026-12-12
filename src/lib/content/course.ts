@@ -102,7 +102,7 @@ const LEVEL_UNITS: Record<CefrLevel, UnitDef[]> = {
     {
       titleHe: "מה קורה עכשיו",
       goalHe: "לתאר מה קורה סביבכם ברגע זה",
-      steps: [v("sports-fitness"), g("present-continuous"), l("At the Train Station"), s("sports-talk")],
+      steps: [v("sports-fitness"), g("present-continuous"), l("A Call from the Game"), s("sports-talk")],
     },
     {
       titleHe: "הבית והשכנים",
