@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Clock } from "lucide-react";
+import { ChevronRight, Clock } from "lucide-react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import CefrBadge from "@/components/CefrBadge";
@@ -47,8 +47,8 @@ export default async function ReadingTextPage({ params }: PageProps) {
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-12">
-      <Link href="/reading" className="text-sm text-primary">
-        ← כל הטקסטים
+      <Link href="/reading" className="-my-2.5 inline-flex items-center gap-1 py-2.5 text-sm font-bold text-primary hover:underline">
+        <ChevronRight size={15} aria-hidden="true" /> כל הטקסטים
       </Link>
 
       <header className="mt-4">

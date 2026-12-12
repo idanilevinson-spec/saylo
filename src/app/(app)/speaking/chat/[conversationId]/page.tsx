@@ -4,7 +4,7 @@ import { ENGLISH_TEXT_INPUT } from "@/lib/utils/inputProps";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown, ChevronUp, Phone } from "lucide-react";
+import { ChevronDown, ChevronRight, ChevronUp, Phone } from "lucide-react";
 import EnglishText from "@/components/EnglishText";
 import MixedText from "@/components/MixedText";
 import MotionLink from "@/components/MotionLink";
@@ -425,9 +425,9 @@ function SpeakingChatInner() {
         <MotionLink
           whileTap={{ scale: 0.97 }}
           href={startInVoiceMode ? "/speaking/voice" : "/speaking"}
-          className="text-sm text-primary"
+          className="inline-flex items-center gap-1 text-sm text-primary"
         >
-          ← לתרחישים
+          <ChevronRight size={15} aria-hidden="true" /> לתרחישים
         </MotionLink>
         <div className="flex items-center gap-2">
           {!voiceMode && !closed && (

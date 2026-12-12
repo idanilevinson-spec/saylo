@@ -7,7 +7,7 @@ import ListeningPlayer from "@/components/ListeningPlayer";
 import MotionLink from "@/components/MotionLink";
 import ReportContentError from "@/components/ReportContentError";
 import TextRights from "@/components/TextRights";
-import { Target } from "lucide-react";
+import { ChevronRight, Target } from "lucide-react";
 import { getListeningClip } from "@/lib/content/listening";
 import { createClient } from "@/lib/supabase/serverClient";
 import { seededShuffle, dailySeed } from "@/lib/utils/shuffle";
@@ -44,8 +44,8 @@ export default async function ListeningClipPage({ params }: PageProps) {
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-12">
-      <Link href="/listening" className="text-sm text-primary">
-        ← כל הקטעים
+      <Link href="/listening" className="-my-2.5 inline-flex items-center gap-1 py-2.5 text-sm font-bold text-primary hover:underline">
+        <ChevronRight size={15} aria-hidden="true" /> כל הקטעים
       </Link>
 
       <div className="animate-fade-up">

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { PartyPopper, CheckCircle2, XCircle, Heart } from "lucide-react";
+import { PartyPopper, CheckCircle2, ChevronRight, XCircle, Heart } from "lucide-react";
 import { useAuth } from "@/context/AuthProvider";
 import { getDailyReview, type DueReviewItem } from "@/lib/srs/queue";
 import { getDueMistakeItems, type DueMistakeItem } from "@/lib/mistakes/mistakeQueue";
@@ -143,8 +143,8 @@ export default function MistakesPage() {
       <div className="max-w-xl mx-auto px-4 py-12">
         <h1 className="sr-only">חזרה: פריט {index + 1} מתוך {items.length}</h1>
         <div className="flex items-center justify-between gap-3">
-          <Link href="/dashboard" className="py-3 text-sm text-primary">
-            ← ללוח הבקרה
+          <Link href="/dashboard" className="inline-flex items-center gap-1 py-3 text-sm text-primary">
+            <ChevronRight size={15} aria-hidden="true" /> ללוח הבקרה
           </Link>
           <p className="text-sm text-muted">
             {index + 1} מתוך {items.length}
