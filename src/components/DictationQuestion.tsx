@@ -25,6 +25,13 @@ export default function DictationQuestion({ content, disabled, onSubmit }: Dicta
         aria-label="מה ששמעתם"
         value={text}
         onChange={(e) => setText(e.target.value)}
+        // Enter (or the phone keyboard's Done) checks, as in a fill-in.
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.nativeEvent.isComposing && !disabled && text.trim()) {
+            e.preventDefault();
+            onSubmit({ text });
+          }
+        }}
         disabled={disabled}
         placeholder="הקלידו כאן..."
         className="mt-4 w-full px-4 py-2.5 rounded-lg border border-card-border bg-card font-content focus:outline-none focus:ring-2 focus:ring-primary/40 disabled:opacity-70"
