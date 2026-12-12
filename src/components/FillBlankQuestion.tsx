@@ -65,7 +65,7 @@ export default function FillBlankQuestion({ content, disabled, onSubmit }: FillB
               }
             }}
             disabled={disabled}
-            className="mx-1 w-32 px-2 py-1 border-b-2 border-primary bg-transparent text-center font-content focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:opacity-70"
+            className="mx-1 w-32 min-h-11 px-2 py-1 border-b-2 border-primary bg-transparent text-center font-content focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:opacity-70"
           />
         ) : (
           <span
@@ -79,13 +79,13 @@ export default function FillBlankQuestion({ content, disabled, onSubmit }: FillB
       </p>
       {c.hint && (
         <p className="mt-2 text-sm text-muted flex items-center gap-1.5">
-          <Lightbulb size={14} /> {c.hint}
+          <Lightbulb size={14} aria-hidden="true" className="shrink-0" /> {c.hint}
         </p>
       )}
 
       {!typedMode && (
         <div className="mt-4">
-          <p className="text-xs text-muted mb-2">הקישו על המילים לפי הסדר הנכון</p>
+          <p className="text-sm text-muted mb-2">הקישו על המילים לפי הסדר הנכון</p>
           <div dir="ltr" className="flex flex-wrap gap-2">
             {bankOrder.map((i) => (
               <button
@@ -94,7 +94,7 @@ export default function FillBlankQuestion({ content, disabled, onSubmit }: FillB
                 onClick={() => toggleWord(i)}
                 disabled={disabled}
                 aria-pressed={picked.includes(i)}
-                className={`px-3.5 py-2 rounded-lg border font-content text-sm transition-[color,background-color,border-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:cursor-default active:scale-[0.98] ${
+                className={`min-h-11 px-3.5 rounded-lg border font-content transition-[color,background-color,border-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:cursor-default active:scale-[0.98] ${
                   picked.includes(i)
                     ? "border-card-border bg-background-2 text-muted opacity-50"
                     : "border-primary/40 bg-primary/5 hover:bg-primary/10"
@@ -108,9 +108,9 @@ export default function FillBlankQuestion({ content, disabled, onSubmit }: FillB
             <button
               type="button"
               onClick={() => setPicked([])}
-              className="mt-3 flex items-center gap-1 text-xs text-muted hover:text-foreground"
+              className="mt-2 -ms-2 flex items-center gap-1.5 min-h-11 px-2 rounded-lg text-sm text-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
-              <RotateCcw size={12} /> איפוס
+              <RotateCcw size={14} aria-hidden="true" /> איפוס
             </button>
           )}
         </div>
@@ -124,14 +124,15 @@ export default function FillBlankQuestion({ content, disabled, onSubmit }: FillB
             setPicked([]);
             setText("");
           }}
-          className="mt-4 flex items-center gap-1.5 text-xs text-primary hover:underline"
+          className="mt-2 -ms-2 flex items-center gap-1.5 min-h-11 px-2 rounded-lg text-sm text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
         >
-          <Keyboard size={13} /> {typedMode ? "עברו לבחירה מבנק מילים" : "מעדיפים להקליד בעצמכם?"}
+          <Keyboard size={15} aria-hidden="true" /> {typedMode ? "עברו לבחירה מבנק מילים" : "מעדיפים להקליד בעצמכם?"}
         </button>
       )}
 
       {!disabled && (
         <button
+          type="button"
           onClick={() => {
             if (typedMode) {
               if (text.trim()) onSubmit({ text });
@@ -140,7 +141,7 @@ export default function FillBlankQuestion({ content, disabled, onSubmit }: FillB
             }
           }}
           disabled={typedMode ? !text.trim() : !canSubmitBank}
-          className="mt-6 w-full px-4 py-2.5 rounded-lg bg-primary text-primary-ink font-medium disabled:opacity-40 hover:bg-primary-hover transition-[color,background-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 active:scale-[0.98]"
+          className="mt-6 w-full min-h-12 px-4 py-2.5 rounded-lg bg-primary text-primary-ink font-medium disabled:opacity-40 hover:bg-primary-hover transition-[color,background-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 active:scale-[0.98]"
         >
           בדיקה
         </button>
