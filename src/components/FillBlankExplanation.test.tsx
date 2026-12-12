@@ -13,6 +13,16 @@ describe("FillBlankExplanation", () => {
     expect(html).toContain("ניסיון בחיים");
   });
 
+  it("prefers the rule to the hint, when the item has one", () => {
+    const html = renderToStaticMarkup(
+      <FillBlankExplanation
+        content={{ sentence: "We decided ___ a car.", correctAnswer: "to buy", hint: "אחרי decide", rule: "decide + to" }}
+      />,
+    );
+    expect(html).toContain("decide + to");
+    expect(html).not.toContain("אחרי decide");
+  });
+
   it("leaves out the rule when the item has no hint", () => {
     const html = renderToStaticMarkup(<FillBlankExplanation content={{ sentence: "I ___ tired.", correctAnswer: "am" }} />);
     expect(html).toContain("I <strong");

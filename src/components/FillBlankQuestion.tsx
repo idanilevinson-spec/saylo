@@ -4,6 +4,7 @@ import { ENGLISH_WORD_INPUT } from "@/lib/utils/inputProps";
 import { useState } from "react";
 import { Lightbulb, Keyboard, RotateCcw } from "lucide-react";
 import type { FillBlankContent, FillBlankResponse } from "@/types/exercises";
+import { wordBankDistractors } from "@/lib/content/wordBankDistractors";
 
 interface FillBlankQuestionProps {
   content: Record<string, unknown>;
@@ -31,17 +32,23 @@ export default function FillBlankQuestion({ content, disabled, onSubmit }: FillB
   // A single-word answer gets nothing out of a one-tile "bank", so it just
   // keeps the plain input.
   const useWordBank = words.length > 1;
-  const [bankOrder] = useState(() => shuffledIndices(words.length));
+  // Plus a tile or two that are the mistake being tested, so the bank isn't
+  // just the answer to put in order.
+  const [tiles] = useState(() => (useWordBank ? [...words, ...wordBankDistractors(words)] : words));
+  const hasExtra = tiles.length > words.length;
+  const [bankOrder] = useState(() => shuffledIndices(tiles.length));
   const [picked, setPicked] = useState<number[]>([]);
   const [typedMode, setTypedMode] = useState(!useWordBank);
   const [text, setText] = useState("");
 
   function toggleWord(i: number) {
     if (disabled) return;
-    setPicked((prev) => (prev.includes(i) ? prev.filter((p) => p !== i) : [...prev, i]));
+    setPicked((prev) =>
+      prev.includes(i) ? prev.filter((p) => p !== i) : prev.length < words.length ? [...prev, i] : prev,
+    );
   }
 
-  const builtAnswer = picked.map((i) => words[i]).join(" ");
+  const builtAnswer = picked.map((i) => tiles[i]).join(" ");
   const canSubmitBank = picked.length === words.length;
 
   return (
@@ -85,22 +92,25 @@ export default function FillBlankQuestion({ content, disabled, onSubmit }: FillB
 
       {!typedMode && (
         <div className="mt-4">
-          <p className="text-sm text-muted mb-2">הקישו על המילים לפי הסדר הנכון</p>
+          <p className="text-sm text-muted mb-2">
+            {hasExtra ? "הקישו על המילים לפי הסדר הנכון. לא כל המילים נחוצות." : "הקישו על המילים לפי הסדר הנכון"}
+          </p>
           <div dir="ltr" className="flex flex-wrap gap-2">
             {bankOrder.map((i) => (
               <button
                 key={i}
                 type="button"
                 onClick={() => toggleWord(i)}
-                disabled={disabled}
+                // Full: the tiles left over are the extra ones (or a slip).
+                disabled={disabled || (canSubmitBank && !picked.includes(i))}
                 aria-pressed={picked.includes(i)}
                 className={`min-h-11 px-3.5 rounded-lg border font-content transition-[color,background-color,border-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:cursor-default active:scale-[0.98] ${
                   picked.includes(i)
                     ? "border-card-border bg-background-2 text-muted opacity-50"
-                    : "border-primary/40 bg-primary/5 hover:bg-primary/10"
+                    : "border-primary/40 bg-primary/5 hover:bg-primary/10 disabled:opacity-40 disabled:hover:bg-primary/5"
                 }`}
               >
-                {words[i]}
+                {tiles[i]}
               </button>
             ))}
           </div>
