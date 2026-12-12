@@ -26,6 +26,7 @@ import { GameHud, GameStage, WordReveal, type RoundResult, type WordInfo } from 
 import PracticeSummary from "@/components/PracticeSummary";
 import ListeningPlayer from "@/components/ListeningPlayer";
 import { useRevealNext } from "@/lib/a11y/useRevealNext";
+import QuestionHeading from "@/components/a11y/QuestionHeading";
 import {
   beginRun,
   historyOf,
@@ -207,6 +208,16 @@ export default function ExercisePlayer({
         )}
 
         <GameStage stageKey={exercise.id}>
+          <QuestionHeading
+            key={exercise.id}
+            label={
+              retry && retryIndex >= 0
+                ? `חזרה על טעות ${retryIndex + 1} מתוך ${retryQueue.length}`
+                : progress
+                  ? `שאלה ${progress.current} מתוך ${progress.total}`
+                  : "שאלה"
+            }
+          />
           {exercise.type === "mcq" && <McqQuestion content={exercise.content} disabled={!!result} onSubmit={handleSubmit} instant />}
           {exercise.type === "fill_blank" && (
             <FillBlankQuestion content={exercise.content} disabled={!!result} onSubmit={handleSubmit} />
