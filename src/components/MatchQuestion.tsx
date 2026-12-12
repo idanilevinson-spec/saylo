@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check } from "lucide-react";
 import EnglishText from "@/components/EnglishText";
 import type { MatchContent, MatchResponse } from "@/types/exercises";
 
@@ -20,51 +19,93 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
+type Side = "left" | "right";
+
+// Tap a word on either side, then its partner on the other. A matched pair
+// shows the same number on both sides, and tapping either one undoes it, so
+// a slip can be fixed before "בדיקה" (pairs used to lock on the first tap,
+// and the Hebrew side stayed faded until an English word was picked).
 export default function MatchQuestion({ content, disabled, onSubmit }: MatchQuestionProps) {
   const c = content as unknown as MatchContent;
   const rightShuffled = useMemo(() => shuffle(c.pairs.map((p) => p.right)), [c]);
 
-  const [selectedLeft, setSelectedLeft] = useState<string | null>(null);
+  const [selected, setSelected] = useState<{ side: Side; value: string } | null>(null);
   const [matched, setMatched] = useState<{ left: string; right: string }[]>([]);
 
-  function pickRight(right: string) {
-    if (!selectedLeft || disabled) return;
-    setMatched((prev) => [...prev, { left: selectedLeft, right }]);
-    setSelectedLeft(null);
+  const pairIndex = (side: Side, value: string) => matched.findIndex((m) => m[side] === value);
+
+  function tap(side: Side, value: string) {
+    if (disabled) return;
+    const existing = pairIndex(side, value);
+    if (existing >= 0) {
+      setMatched((prev) => prev.filter((_, n) => n !== existing));
+      setSelected(null);
+      return;
+    }
+    if (!selected || selected.side === side) {
+      setSelected(selected?.side === side && selected.value === value ? null : { side, value });
+      return;
+    }
+    const pair = side === "left" ? { left: value, right: selected.value } : { left: selected.value, right: value };
+    setMatched((prev) => [...prev, pair]);
+    setSelected(null);
   }
 
-  const matchedLeftSet = new Set(matched.map((m) => m.left));
-  const matchedRightSet = new Set(matched.map((m) => m.right));
   const allMatched = matched.length === c.pairs.length;
+
+  const itemClass = (side: Side, value: string) => {
+    const isSelected = selected?.side === side && selected.value === value;
+    const isMatched = pairIndex(side, value) >= 0;
+    return `w-full flex items-center justify-between gap-2 min-h-11 px-3 py-2.5 rounded-lg border text-sm transition-[color,background-color,border-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 active:scale-[0.98] ${
+      isSelected
+        ? "border-primary bg-primary/10"
+        : isMatched
+          ? "border-primary/40 bg-background-2"
+          : "border-card-border bg-card hover:border-primary/40"
+    }`;
+  };
+
+  const badge = (side: Side, value: string) => {
+    const n = pairIndex(side, value);
+    return n >= 0 ? (
+      <span className="grid size-5 shrink-0 place-items-center rounded-full bg-primary text-xs font-bold text-primary-ink tabular-nums" aria-hidden="true">
+        {n + 1}
+      </span>
+    ) : null;
+  };
+
+  const label = (side: Side, value: string) => {
+    const n = pairIndex(side, value);
+    if (n < 0) return undefined;
+    const other = side === "left" ? matched[n].right : matched[n].left;
+    return `${value}, מותאם ל-${other}. הקישו כדי לבטל`;
+  };
 
   return (
     <div>
-      <p className="font-medium text-lg mb-4">התאימו בין המילה לתרגום</p>
+      <p className="font-medium text-lg">התאימו בין המילה לתרגום</p>
+      <p className="mt-1 mb-4 text-sm text-muted">אפשר להתחיל מכל צד. הקשה על זוג מבטלת אותו.</p>
       <p role="status" className="sr-only">
-        {selectedLeft
-          ? `נבחר: ${selectedLeft}. עכשיו בוחרים את התרגום שלה`
+        {selected
+          ? `נבחר: ${selected.value}. עכשיו בוחרים את הזוג שלו בצד השני`
           : allMatched
             ? "כל הזוגות הותאמו"
-            : "בחרו מילה כדי להתחיל להתאים"}
+            : `הותאמו ${matched.length} מתוך ${c.pairs.length}`}
       </p>
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-2">
           {c.pairs.map((p) => (
             <button
               key={p.left}
-              disabled={disabled || matchedLeftSet.has(p.left)}
-              onClick={() => setSelectedLeft(p.left)}
-              aria-pressed={selectedLeft === p.left}
-              className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg border text-sm transition-[color,background-color,border-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 active:scale-[0.98] ${
-                matchedLeftSet.has(p.left)
-                  ? "border-card-border bg-background-2 opacity-60"
-                  : selectedLeft === p.left
-                    ? "border-primary bg-primary/5"
-                    : "border-card-border hover:border-primary/40"
-              }`}
+              type="button"
+              disabled={disabled}
+              onClick={() => tap("left", p.left)}
+              aria-pressed={selected?.side === "left" && selected.value === p.left}
+              aria-label={label("left", p.left)}
+              className={itemClass("left", p.left)}
             >
               <EnglishText>{p.left}</EnglishText>
-              {matchedLeftSet.has(p.left) && <Check size={14} className="text-muted shrink-0" />}
+              {badge("left", p.left)}
             </button>
           ))}
         </div>
@@ -72,22 +113,22 @@ export default function MatchQuestion({ content, disabled, onSubmit }: MatchQues
           {rightShuffled.map((right) => (
             <button
               key={right}
-              disabled={disabled || matchedRightSet.has(right) || !selectedLeft}
-              onClick={() => pickRight(right)}
-              className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg border text-sm transition-[color,background-color,border-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 active:scale-[0.98] ${
-                matchedRightSet.has(right)
-                  ? "border-card-border bg-background-2 opacity-60"
-                  : "border-card-border hover:border-primary/40 disabled:opacity-40"
-              }`}
+              type="button"
+              disabled={disabled}
+              onClick={() => tap("right", right)}
+              aria-pressed={selected?.side === "right" && selected.value === right}
+              aria-label={label("right", right)}
+              className={itemClass("right", right)}
             >
-              {right}
-              {matchedRightSet.has(right) && <Check size={14} className="text-muted shrink-0" />}
+              <span>{right}</span>
+              {badge("right", right)}
             </button>
           ))}
         </div>
       </div>
       {!disabled && (
         <button
+          type="button"
           onClick={() => allMatched && onSubmit({ pairs: matched })}
           disabled={!allMatched}
           className="mt-6 w-full px-4 py-2.5 rounded-lg bg-primary text-primary-ink font-medium disabled:opacity-40 hover:bg-primary-hover transition-[color,background-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 active:scale-[0.98]"
