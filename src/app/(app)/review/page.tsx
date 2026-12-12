@@ -19,6 +19,7 @@ import type { McqResponse } from "@/types/exercises";
 
 import { EASE_OUT } from "@/lib/motion/easing";
 import { useRevealNext } from "@/lib/a11y/useRevealNext";
+import QuestionHeading from "@/components/a11y/QuestionHeading";
 export default function ReviewPage() {
   const { profile, loading: authLoading } = useAuth();
   const [items, setItems] = useState<DueReviewItem[] | null>(null);
@@ -117,6 +118,10 @@ export default function ReviewPage() {
           key={index}
           className="bg-card border border-card-border rounded-lg p-6 sm:p-8"
         >
+          <QuestionHeading
+            key={`${index}-${introduced === index}`}
+            label={current.isNew && introduced !== index ? `מילה חדשה, ${index + 1} מתוך ${items.length}` : `שאלה ${index + 1} מתוך ${items.length}`}
+          />
           {current.isNew && introduced !== index ? (
             <div>
               <p className="text-sm font-medium text-accent">מילה חדשה</p>

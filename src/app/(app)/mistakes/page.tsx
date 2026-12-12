@@ -20,6 +20,7 @@ import IconBadge from "@/components/IconBadge";
 import EnglishText from "@/components/EnglishText";
 import type { Exercise } from "@/types/database";
 import { useRevealNext } from "@/lib/a11y/useRevealNext";
+import QuestionHeading from "@/components/a11y/QuestionHeading";
 
 // "Mistake notebook" (docs/specs/mistake-notebook.md): one queue mixing
 // vocabulary SRS (unchanged, still lives only in srs_items — see the
@@ -155,6 +156,7 @@ export default function MistakesPage() {
         </div>
 
         <motion.div key={exercise.id} className="mt-6 bg-card border border-card-border rounded-lg p-6 sm:p-8">
+          <QuestionHeading label={`שאלה ${index + 1} מתוך ${items.length}`} />
           <p className="text-xs font-medium text-accent-hover">{label.title}</p>
           <EnglishText as="p" className="mt-0.5 text-sm text-muted">
             {label.subtitle}
