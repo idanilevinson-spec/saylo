@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import type Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@/lib/supabase/serverClient";
 import { DAILY_LIMIT_ERROR, underDailyAiLimit } from "@/lib/ai/dailyLimit";
-import { anthropic, CLAUDE_MODEL, extractText } from "@/lib/ai/claudeClient";
+import { anthropic, CLAUDE_MODEL } from "@/lib/ai/claudeClient";
+import { extractReplyText } from "@/lib/ai/replyText";
 import { buildConversationSystemPrompt } from "@/lib/ai/prompts/conversationPartner";
 import { logAiUsage } from "@/lib/ai/usageLog";
 import { isPaidServer } from "@/lib/subscriptions/requirePremium";
@@ -140,6 +141,7 @@ export async function POST(request: Request) {
       memory,
       personaNote,
       objectives.length ? buildGoalsNote(objectives, doneBefore) : null,
+      new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jerusalem" }),
     ),
     ...(voiceMode ? {} : { tools: [{ type: "web_search_20260318" as const, name: "web_search" as const, max_uses: 2 }] }),
     messages: historyForModel(history).map((m) => ({
@@ -154,7 +156,7 @@ export async function POST(request: Request) {
   // sense that it was already started, so created_at ordering is unchanged.
   const finish = async (claudeMessage: Anthropic.Message) => {
     // The missions line comes off first; a mission once done stays done.
-    const { text, goals } = splitGoalsLine(extractText(claudeMessage), objectives.length);
+    const { text, goals } = splitGoalsLine(extractReplyText(claudeMessage), objectives.length);
     const goalsDone = mergeDone(doneBefore, goals);
     const { reply, fix } = splitConversationReply(text);
     await userMessageStored;
