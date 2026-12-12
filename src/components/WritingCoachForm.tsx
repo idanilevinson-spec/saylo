@@ -9,6 +9,7 @@ import EnglishText from "@/components/EnglishText";
 import IconBadge from "@/components/IconBadge";
 import AiConsentGate from "@/components/AiConsentGate";
 import CourseNextStep from "@/components/course/CourseNextStep";
+import { wordDiff, type DiffWord } from "@/lib/writing/wordDiff";
 
 interface WritingFeedbackResult {
   overall_score: number;
@@ -97,12 +98,14 @@ function WritingCoachFormInner({ writingPromptId, starters = [] }: WritingCoachF
   }
 
   if (feedback) {
+    const diff = wordDiff(text, feedback.improved_version);
+    const hasChanges = diff.after.some((w) => w.changed);
     return (
       <div className="space-y-6">
         <div className="bg-card border border-card-border rounded-lg p-6">
           <p className="text-sm text-muted">מה שכתבתם</p>
           <EnglishText as="p" className="mt-2 leading-relaxed text-left">
-            {text}
+            <MarkedWords words={diff.before} markClass="bg-transparent text-danger underline decoration-wavy decoration-danger/70 underline-offset-4" />
           </EnglishText>
         </div>
 
@@ -118,8 +121,9 @@ function WritingCoachFormInner({ writingPromptId, starters = [] }: WritingCoachF
 
         <div className="bg-success/5 border border-success/20 rounded-lg p-6">
           <p className="font-bold text-success">גרסה משופרת</p>
+          {hasChanges && <p className="mt-1 text-sm text-muted">המילים שתוקנו מודגשות, וגם מסומנות בטקסט שכתבתם.</p>}
           <EnglishText as="p" className="mt-2 leading-relaxed text-left">
-            {feedback.improved_version}
+            <MarkedWords words={diff.after} markClass="rounded-sm bg-success/15 px-0.5 font-bold text-success" />
           </EnglishText>
         </div>
 
@@ -187,4 +191,21 @@ export default function WritingCoachForm(props: WritingCoachFormProps) {
       <WritingCoachFormInner {...props} />
     </AiConsentGate>
   );
+}
+
+// Words joined by spaces, the changed ones in <mark>. Each mark has an
+// underline or bold weight too, so it isn't carried by colour alone.
+function MarkedWords({ words, markClass }: { words: DiffWord[]; markClass: string }) {
+  return words.map((w, i) => (
+    <span key={i}>
+      {i > 0 && " "}
+      {w.changed ? (
+        <mark className={markClass}>
+          {w.text}
+        </mark>
+      ) : (
+        w.text
+      )}
+    </span>
+  ));
 }
