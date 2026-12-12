@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import EnglishText from "@/components/EnglishText";
 import type { ReorderContent, ReorderResponse } from "@/types/exercises";
 
@@ -24,49 +24,83 @@ export default function ReorderQuestion({ content, disabled, onSubmit }: Reorder
   const shuffledIndices = useMemo(() => shuffleIndices(c.tokens.length), [c]);
   const [picked, setPicked] = useState<number[]>([]);
 
-  function pick(tokenIndex: number) {
+  // A tapped word leaves its row, and the button that had keyboard focus
+  // goes with it: focus fell to the top of the page after every word. Keep
+  // it in place instead: on the word that slid into the same spot, or the
+  // nearest one left, or "check" once the bank is empty.
+  const bankRef = useRef<HTMLDivElement>(null);
+  const sentenceRef = useRef<HTMLDivElement>(null);
+  const checkRef = useRef<HTMLButtonElement>(null);
+  // Set by a keyboard press, used once by the render that press causes.
+  const refocusRef = useRef<{ row: "bank" | "sentence"; at: number } | null>(null);
+  const setRefocus = (r: { row: "bank" | "sentence"; at: number }) => {
+    refocusRef.current = r;
+  };
+  useEffect(() => {
+    const refocus = refocusRef.current;
+    if (!refocus) return;
+    refocusRef.current = null;
+    const own = (refocus.row === "bank" ? bankRef : sentenceRef).current?.querySelectorAll("button") ?? [];
+    const fallback = (refocus.row === "bank" ? checkRef.current : bankRef.current?.querySelector("button")) ?? null;
+    const el = own.length ? own[Math.min(refocus.at, own.length - 1)] : fallback;
+    el?.focus();
+  });
+
+  function pick(tokenIndex: number, at: number, viaKeyboard: boolean) {
     if (disabled || picked.includes(tokenIndex)) return;
     setPicked((prev) => [...prev, tokenIndex]);
+    if (viaKeyboard) setRefocus({ row: "bank", at });
   }
 
-  function unpick(position: number) {
+  function unpick(position: number, viaKeyboard: boolean) {
     if (disabled) return;
     setPicked((prev) => prev.filter((_, i) => i !== position));
+    if (viaKeyboard) setRefocus({ row: "sentence", at: position });
   }
+
+  const sentenceSoFar = picked.map((i) => c.tokens[i]).join(" ");
 
   return (
     <div>
       <p className="font-medium text-lg mb-4">סדרו את המילים למשפט</p>
 
       <div
+        ref={sentenceRef}
         dir="ltr"
-        className="min-h-14 flex flex-wrap gap-2 p-3 rounded-lg border border-card-border bg-background-2"
+        className="min-h-16 flex flex-wrap gap-2 p-2.5 rounded-lg border border-card-border bg-background-2"
       >
-        {picked.length === 0 && <span className="text-sm text-muted self-center">לחצו על מילים מהבנק למטה</span>}
+        {picked.length === 0 && <span dir="rtl" className="px-1 text-sm text-muted self-center">לחצו על מילים מהבנק למטה</span>}
         {picked.map((tokenIndex, i) => (
           <button
             key={i}
+            type="button"
             disabled={disabled}
-            onClick={() => unpick(i)}
+            onClick={(e) => unpick(i, e.detail === 0)}
             aria-label={`הסירו את המילה ${c.tokens[tokenIndex]} מהמשפט`}
-            className="px-3 py-1.5 rounded-lg bg-primary text-primary-ink text-sm hover:bg-primary-hover transition-[background-color,transform] duration-150 disabled:hover:bg-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 active:scale-[0.98]"
+            className="min-h-11 px-3.5 rounded-lg bg-primary text-primary-ink hover:bg-primary-hover transition-[background-color,transform] duration-150 disabled:hover:bg-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 active:scale-[0.98]"
           >
             <EnglishText>{c.tokens[tokenIndex]}</EnglishText>
           </button>
         ))}
       </div>
 
-      <p className="mt-3 text-xs text-muted">בנק מילים:</p>
-      <div dir="ltr" className="mt-1 flex flex-wrap gap-2">
+      {/* Screen readers hear the sentence grow as words are added. */}
+      <p className="sr-only" aria-live="polite">
+        {picked.length > 0 && <>המשפט עד עכשיו: <span lang="en">{sentenceSoFar}</span></>}
+      </p>
+
+      <p className="mt-3 text-sm text-muted">בנק מילים:</p>
+      <div ref={bankRef} dir="ltr" className="mt-1.5 flex flex-wrap gap-2" role="group" aria-label="בנק מילים">
         {shuffledIndices
           .filter((i) => !picked.includes(i))
-          .map((tokenIndex) => (
+          .map((tokenIndex, at) => (
             <button
               key={tokenIndex}
+              type="button"
               disabled={disabled}
-              onClick={() => pick(tokenIndex)}
+              onClick={(e) => pick(tokenIndex, at, e.detail === 0)}
               aria-label={`הוסיפו את המילה ${c.tokens[tokenIndex]} למשפט`}
-              className="px-3 py-1.5 rounded-lg border border-card-border hover:border-primary/40 text-sm transition-[border-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 active:scale-[0.98]"
+              className="min-h-11 px-3.5 rounded-lg border border-card-border bg-card hover:border-primary/40 transition-[border-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 active:scale-[0.98]"
             >
               <EnglishText>{c.tokens[tokenIndex]}</EnglishText>
             </button>
@@ -76,16 +110,22 @@ export default function ReorderQuestion({ content, disabled, onSubmit }: Reorder
       {!disabled && (
         <div className="mt-6 flex gap-3">
           <button
-            onClick={() => setPicked([])}
+            type="button"
+            onClick={(e) => {
+              setPicked([]);
+              if (e.detail === 0) setRefocus({ row: "bank", at: 0 });
+            }}
             disabled={picked.length === 0}
-            className="px-4 py-2.5 rounded-lg border border-card-border font-medium disabled:opacity-40 hover:bg-background-2 transition-[background-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 active:scale-[0.98]"
+            className="min-h-12 px-4 py-2.5 rounded-lg border border-card-border font-medium disabled:opacity-40 hover:bg-background-2 transition-[background-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 active:scale-[0.98]"
           >
             איפוס
           </button>
           <button
+            ref={checkRef}
+            type="button"
             onClick={() => picked.length === c.tokens.length && onSubmit({ order: picked })}
             disabled={picked.length !== c.tokens.length}
-            className="flex-1 px-4 py-2.5 rounded-lg bg-primary text-primary-ink font-medium disabled:opacity-40 hover:bg-primary-hover transition-[color,background-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 active:scale-[0.98]"
+            className="flex-1 min-h-12 px-4 py-2.5 rounded-lg bg-primary text-primary-ink font-medium disabled:opacity-40 hover:bg-primary-hover transition-[color,background-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 active:scale-[0.98]"
           >
             בדיקה
           </button>
