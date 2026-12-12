@@ -67,7 +67,7 @@ export const GRAMMAR_PRACTICE = [
     fill: [
       ["Yesterday we ___ a great film at the cinema.", "saw", "see בעבר: צורה לא רגילה", ["watched"]],
       ["She ___ her grandmother last weekend.", "visited", "visit בעבר: פועל רגיל"],
-      ["I ___ breakfast this morning, so I'm hungry.", "didn't eat", "שלילה: didn't + eat", ["did not eat"]],
+      ["I ___ breakfast this morning, so I'm hungry.", "didn't eat", "שלילה בעבר של eat", ["did not eat"]],
       ["Where ___ you go on holiday last year?", "did", "שאלה בעבר"],
     ],
     reorder: ["We stayed at home last night", "Did you call your mother yesterday"],
@@ -87,7 +87,7 @@ export const GRAMMAR_PRACTICE = [
     fill: [
       ["A plane is ___ than a train.", "faster", "fast בהשוואה בין שניים"],
       ["This is the ___ day of the year.", "hottest", "hot: הכי, מכפילים את t"],
-      ["My new phone is ___ expensive than my old one.", "more", "מילה ארוכה: more + תואר"],
+      ["My new phone is ___ expensive than my old one.", "more", "השוואה עם תואר ארוך"],
       ["She is the ___ student in our class.", "best", "good: הכי, צורה לא רגילה"],
     ],
     reorder: ["My bag is heavier than yours", "It was the worst day of my life"],
@@ -125,7 +125,7 @@ export const GRAMMAR_PRACTICE = [
   {
     slug: "future-going-to",
     fill: [
-      ["I'm ___ to visit my aunt next week.", "going", "תוכנית לעתיד: be going to"],
+      ["I'm ___ to visit my aunt next week.", "going", "המבנה של תוכנית לעתיד"],
       ["Look at those clouds. It ___ going to rain.", "is", "be עם it"],
       ["We ___ going to buy a new car this year.", "are", "be עם we"],
       ["___ you going to watch the game tonight?", "Are", "שאלה: be לפני הנושא"],
