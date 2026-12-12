@@ -38,6 +38,8 @@ export interface VocabularyLookupEntry {
   translation_he: string;
   ipa: string | null;
   cefr_level: CefrLevel;
+  // "noun", "verb"... : a text's "baked" is matched to "bake" only if it's a verb.
+  part_of_speech: string | null;
 }
 
 // headword -> translation/IPA, for the reading page's click-a-word lookup.
@@ -48,7 +50,7 @@ export async function getVocabularyLookupMap(): Promise<Record<string, Vocabular
   const { data } = await fetchAll((from, to) =>
     supabase
       .from("vocabulary_items")
-      .select("headword, translation_he, ipa, cefr_level")
+      .select("headword, translation_he, ipa, cefr_level, part_of_speech")
       .eq("status", "published")
       .order("id")
       .range(from, to),
@@ -56,7 +58,12 @@ export async function getVocabularyLookupMap(): Promise<Record<string, Vocabular
 
   const map: Record<string, VocabularyLookupEntry> = {};
   for (const item of data ?? []) {
-    map[item.headword.toLowerCase()] = { translation_he: item.translation_he, ipa: item.ipa, cefr_level: item.cefr_level };
+    map[item.headword.toLowerCase()] = {
+      translation_he: item.translation_he,
+      ipa: item.ipa,
+      cefr_level: item.cefr_level,
+      part_of_speech: item.part_of_speech ?? null,
+    };
   }
   return map;
 }
