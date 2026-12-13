@@ -1,4 +1,5 @@
 import { questionsStatus } from "./questionsRule";
+import { nextOpenStep } from "./nextStep";
 import { supabase } from "@/lib/supabase/browserClient";
 import { fetchAll } from "@/lib/supabase/fetchAll";
 import { overallLevel } from "./levelOrder";
@@ -164,9 +165,10 @@ export function pickCurrent(units: UnitProgress[], level: CefrLevel | null, last
 
 // The next thing to do inside a unit: its first unfinished step, else the
 // unit check.
-export function nextInUnit(progress: UnitProgress): ResolvedStep | "check" | null {
+// `from`: the path of the step the learner just left (nextStep.ts).
+export function nextInUnit(progress: UnitProgress, from?: string | null): ResolvedStep | "check" | null {
   if (progress.checkPassed) return null;
-  return progress.steps.find((s) => s.status !== "done") ?? "check";
+  return nextOpenStep(progress.steps, from) ?? "check";
 }
 
 interface ContentRow {

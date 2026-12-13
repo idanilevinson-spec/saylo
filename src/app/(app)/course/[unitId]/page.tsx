@@ -19,10 +19,16 @@ export default function CourseUnitPage() {
   const course = useCourseProgress();
   // "?start=1" (from the placement result): open the unit's next step at
   // once, so a new learner lands in a practice, not in one more list.
-  const autoStart = useSearchParams().has("start");
+  // "&from=" (from the end of a step): the next unfinished step after that
+  // one; when the step just left is the only one open, the unit page itself,
+  // which shows what is left, rather than the same step again.
+  const params = useSearchParams();
+  const autoStart = params.has("start");
+  const from = params.get("from");
   const startProgress = autoStart && course ? course.units.find((u) => u.unit.id === unitId) : undefined;
-  const startStep = startProgress ? nextInUnit(startProgress) : null;
-  const startTarget = startProgress && startStep && startStep !== "check" ? startStep : null;
+  const startStep = startProgress ? nextInUnit(startProgress, from) : null;
+  const startTarget =
+    startProgress && startStep && startStep !== "check" && stepPath(startStep.href) !== from ? startStep : null;
   useEffect(() => {
     if (!startProgress || !startTarget) return;
     setActiveUnit(unitSession(startProgress));
