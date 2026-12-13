@@ -9,6 +9,8 @@
 --   צורה שלישית", "will + ___ + ing", "___ + דבר + צורה שלישית", "אחרי
 --   didn't: בלי d בסוף"); they now name the meaning instead.
 -- - None of the 27 fill-ins had a rule. Every fill-in gets one ("למה: ...").
+-- - The last A2 fill-ins without a rule (past-simple, present-continuous)
+--   get one too, and "look בצורת ing" (which named the answer) changes.
 -- Updates in place by id (learners' answers stay); safe to re-run.
 
 with fix(id, patch) as (values
@@ -44,7 +46,20 @@ with fix(id, patch) as (values
   ('d6381808-9152-4785-936d-4c36cc9a362f', '{"hint":"משהו שכבר יסתיים עד זמן מסוים","rule":"will have + צורה שלישית: יסתיים עד זמן מסוים בעתיד"}'),
   ('d83c65c8-548c-40bc-af23-f40f1d79571b', '{"hint":"באמצע פעולה בעתיד","rule":"will be + ing: באמצע פעולה בעתיד"}'),
   ('821048e4-79b3-4f01-890a-b930b3cef4d9', '{"rule":"אחרי by the time / when / before בעתיד: הווה פשוט, לא will"}'),
-  ('e3eab251-036f-4eb3-908c-5526c6d9bee7', '{"rule":"read → read → read. will have read"}')
+  ('e3eab251-036f-4eb3-908c-5526c6d9bee7', '{"rule":"read → read → read. will have read"}'),
+  -- past-simple (A2-1) and present-continuous (A2-2): the A2 fill-ins that
+  -- an earlier seed left without a rule
+  ('d50743df-8610-40cf-9612-edef987ed6d7', '{"rule":"go → went: עבר לא רגיל"}'),
+  ('1f974af2-40e3-485b-a584-a9c45bd314a5', '{"rule":"שאלה בעבר: Did + נושא + פועל בסיס"}'),
+  ('597e8a33-011d-46e1-95c9-39c71eb714b5', '{"rule":"see → saw: עבר לא רגיל"}'),
+  ('44ca2a89-a547-40a8-b6af-627d94feff0b', '{"rule":"פועל רגיל בעבר: מוסיפים ed. visit → visited"}'),
+  ('4f8136b7-dd1d-462a-9379-f61df3507400', '{"rule":"שלילה בעבר: didn''t + פועל בסיס (didn''t eat, לא didn''t ate)"}'),
+  ('d5428243-f876-4dfc-b9ea-34310073f882', '{"rule":"שאלה בעבר: מילת שאלה + did + נושא + פועל בסיס"}'),
+  ('8848b3fb-d0af-4e0e-b5cc-fa474f3eb642', '{"rule":"שאלה בהווה מתמשך: Are + you + ing?"}'),
+  ('9839b8f2-2d56-4ae0-a1cc-ae4b81a97549', '{"rule":"is + ing עם he, she, it (the baby)"}'),
+  ('acf6f861-dd96-47d7-be31-84b5519c1e32', '{"rule":"קורה עכשיו: it is + ing"}'),
+  ('3283a5d2-06b3-41dc-85ae-5e27c3d99ac7', '{"hint":"פעולה שקורה עכשיו","rule":"am / is / are + פועל עם ing: I''m looking"}'),
+  ('f48abbfd-b0ce-4d04-9fed-ddb720e3c717', '{"rule":"are + ing עם we, you, they"}')
 )
 update public.exercises e
 set content = e.content || fix.patch::jsonb
@@ -54,6 +69,6 @@ where e.id = fix.id::uuid and e.type = 'fill_blank';
 -- Check: fill-ins per topic, and how many have a rule (all of them).
 select g.slug, count(*) as fill_ins, count(*) filter (where e.content ? 'rule') as with_rule
 from public.exercises e join public.grammar_topics g on g.id = e.grammar_topic_id
-where g.slug in ('used-to-would', 'present-perfect-continuous', 'wish-if-only', 'causative-have-get', 'future-continuous-perfect')
+where g.slug in ('past-simple', 'present-continuous', 'used-to-would', 'present-perfect-continuous', 'wish-if-only', 'causative-have-get', 'future-continuous-perfect')
   and e.type = 'fill_blank'
 group by g.slug order by g.slug;
