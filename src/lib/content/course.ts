@@ -112,7 +112,7 @@ const LEVEL_UNITS: Record<CefrLevel, UnitDef[]> = {
     {
       titleHe: "במטבח",
       goalHe: "להסביר איך מכינים מנה פשוטה ומה צריך בשבילה",
-      steps: [v("kitchen-cooking"), g("countable-uncountable"), r("Cooking Dinner"), l("Drive-Through Order"), w("dc881f7d-4d5b-4a92-9acb-c90794adcf9b")],
+      steps: [v("kitchen-cooking"), g("countable-uncountable"), r("Cooking Dinner"), l("Making Pancakes"), w("dc881f7d-4d5b-4a92-9acb-c90794adcf9b")],
     },
     {
       titleHe: "קניות",
