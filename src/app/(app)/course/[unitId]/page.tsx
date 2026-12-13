@@ -266,7 +266,7 @@ function CheckRow({ progress, isNext }: { progress: UnitProgress; isNext: boolea
         <span className="block text-sm text-muted">
           {progress.checkPassed
             ? "עברתם. אפשר לחזור עליה מתי שתרצו"
-            : `${UNIT_CHECK_QUESTIONS} שאלות על המילים והדקדוק של היחידה. עוברים מ-${Math.round(UNIT_CHECK_PASS * 100)}%`}
+            : `${UNIT_CHECK_QUESTIONS} שאלות על המילים והדקדוק של היחידה. עוברים עם ${Math.ceil(UNIT_CHECK_PASS * UNIT_CHECK_QUESTIONS)} נכונות`}
         </span>
       </span>
       {isNext ? (

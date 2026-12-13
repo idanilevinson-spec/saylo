@@ -6,9 +6,9 @@ import { stepGoal, stepProgressText } from "./courseStepText";
 
 describe("what finishes a step", () => {
   it("states the real rule for each kind", () => {
-    expect(stepGoal("grammar")).toBe("80% נכונות ב-10 התשובות האחרונות (לפחות 3 תשובות)");
-    expect(stepGoal("vocabulary")).toContain("או שליטה בכל המילים");
-    expect(stepGoal("reading")).toBe("תשובה לכל שאלות ההבנה, ולפחות 50% מהן נכונות");
+    expect(stepGoal("grammar")).toBe("8 נכונות מתוך כל 10 תשובות");
+    expect(stepGoal("vocabulary")).toBe("8 נכונות מתוך כל 10 תשובות, או כל המילים בשליטה");
+    expect(stepGoal("reading")).toBe("עונים על כל שאלות ההבנה, ולפחות חצי מהן נכון");
     expect(stepGoal("speaking")).toBe("שיחה אחת עם המורה עד הסוף");
   });
 });
@@ -19,18 +19,15 @@ describe("how close a step is", () => {
     expect(stepProgressText({ kind: "grammar", status: "done", detail: { answered: 5, correct: 5 } })).toBeNull();
   });
 
-  it("counts answers still needed below the minimum", () => {
-    expect(stepProgressText({ kind: "grammar", status: "started", detail: { answered: 1, correct: 1 } })).toBe(
-      "עניתם על 1. עוד 2 לפחות, ב-80% נכונות",
+  it("counts right answers so far against the bar, in numbers", () => {
+    expect(stepProgressText({ kind: "grammar", status: "started", detail: { answered: 1, correct: 0 } })).toBe(
+      "0 נכונות מתוך 1 עד עכשיו. צריך 8 מתוך כל 10",
     );
-  });
-
-  it("shows accuracy against the bar once there are enough answers", () => {
     expect(stepProgressText({ kind: "grammar", status: "started", detail: { answered: 6, correct: 4 } })).toBe(
-      "67% נכונות על 6 תשובות. צריך 80%",
+      "4 נכונות מתוך 6 עד עכשיו. צריך 8 מתוך כל 10",
     );
     expect(stepProgressText({ kind: "grammar", status: "started", detail: { answered: 10, correct: 7 } })).toBe(
-      "70% נכונות ב-10 התשובות האחרונות. צריך 80%",
+      "7 נכונות מתוך 10 התשובות האחרונות. צריך 8 מתוך כל 10",
     );
   });
 
