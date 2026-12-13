@@ -226,12 +226,12 @@ const LEVEL_UNITS: Record<CefrLevel, UnitDef[]> = {
     {
       titleHe: "להסיק מסקנות",
       goalHe: "להסיק מסקנות ממה שאתם רואים ושומעים",
-      steps: [v("crime-law"), g("modals-of-deduction"), l("Weekend Plans, Kind Of"), s("disagreement")],
+      steps: [v("crime-law"), g("modals-of-deduction"), l("Who Left the Door Open?"), s("disagreement")],
     },
     {
       titleHe: "לספר סיפור",
       goalHe: "לספר סיפור לפי סדר האירועים",
-      steps: [g("past-perfect"), r("The Hidden Cost of Fast Fashion"), l("Running Late")],
+      steps: [g("past-perfect"), r("The Hidden Cost of Fast Fashion"), l("The Night I Missed My Flight")],
     },
     {
       titleHe: "פעם",
