@@ -154,6 +154,21 @@ describe("gradeExercise: how answers are typed", () => {
     expect(fill("have lost", "'ve lost")).toBe(true);
   });
 
+  it("accepts a short form typed without its apostrophe", () => {
+    expect(fill("isn't", "isnt")).toBe(true);
+    expect(fill("doesn't", "doesnt")).toBe(true);
+    expect(fill("won't", "wont")).toBe(true);
+    expect(fill("I'm", "im")).toBe(true);
+    expect(fill("They're", "theyre")).toBe(true);
+    const content: DictationContent = { audioText: "There isn't much flour.", correctAnswer: "There isn't much flour." };
+    expect(gradeExercise("dictation", content, { text: "there isnt much flour" })).toBe(true);
+  });
+
+  it("keeps words that only look like a short form apart", () => {
+    expect(fill("we're", "were")).toBe(false);
+    expect(fill("it's", "its")).toBe(false);
+  });
+
   it("still tells different answers apart", () => {
     expect(fill("isn't", "is")).toBe(false);
     expect(fill("won't", "want")).toBe(false);

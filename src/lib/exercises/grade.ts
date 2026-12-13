@@ -66,6 +66,7 @@ export function gradeExercise(
 //   "there's" = "there is", "I'm" = "I am";
 // - punctuation is ignored: in a dictation "Can I have a coffee please" is
 //   right even without the comma and the question mark.
+// - a negation without its apostrophe ("isnt", "dont") is the short form;
 // 's after a name ("Noa's") and 'd (had or would?) are left alone.
 export function normalizeAnswer(text: string): string {
   return text
@@ -73,6 +74,14 @@ export function normalizeAnswer(text: string): string {
     .toLowerCase()
     .replace(/[‘’ʼ`´]/g, "'")
     .replace(/[“”]/g, '"')
+    // A phone keyboard makes the apostrophe the hardest key, so a negation
+    // typed without it ("isnt", "dont") is the short form. Only spellings
+    // that are no other English word: not "were", "its", "well" or "cant".
+    .replace(/\b(is|are|was|were|do|does|did|has|have|had|could|would|should|must|need)nt\b/g, "$1n't")
+    .replace(/\bwont\b/g, "won't")
+    .replace(/\bim\b/g, "i'm")
+    .replace(/\bive\b/g, "i've")
+    .replace(/\b(you|they)re\b/g, "$1're")
     .replace(/\bwon't\b/g, "will not")
     .replace(/\bcan't\b/g, "can not")
     .replace(/\bcannot\b/g, "can not")
