@@ -70,7 +70,7 @@ const LEVEL_UNITS: Record<CefrLevel, UnitDef[]> = {
     {
       titleHe: "בגדים",
       goalHe: "לבקש בגד בחנות ולתאר מה אתם לובשים",
-      steps: [v("clothes"), g("articles"), l("At the Supermarket"), s("buying-clothes")],
+      steps: [v("clothes"), g("articles"), l("At the Clothes Shop"), s("buying-clothes")],
     },
     {
       titleHe: "בעיר",
@@ -85,7 +85,7 @@ const LEVEL_UNITS: Record<CefrLevel, UnitDef[]> = {
     {
       titleHe: "אצל הרופא",
       goalHe: "להגיד מה כואב לכם ולשאול שאלות פשוטות",
-      steps: [v("body-parts"), g("question-words"), l("A Phone Call"), s("doctor-visit-simple")],
+      steps: [v("body-parts"), g("question-words"), l("At the Doctor's"), s("doctor-visit-simple")],
     },
     {
       titleHe: "חיות וטבע",
