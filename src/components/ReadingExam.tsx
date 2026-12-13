@@ -17,6 +17,7 @@ import EnglishText from "@/components/EnglishText";
 import MotionLink from "@/components/MotionLink";
 import { GameHud, type RoundResult } from "@/components/games/GameKit";
 import { getActiveUnit, nextStepHref, pathInUnit } from "@/lib/content/courseSession";
+import { questionsNeeded } from "@/lib/content/questionsRule";
 import type { VocabularyLookupEntry } from "@/lib/content/vocabulary";
 import type { Exercise, ReadingText, ReadingOpenQuestion, CefrLevel } from "@/types/database";
 import type { McqResponse } from "@/types/exercises";
@@ -157,6 +158,17 @@ export default function ReadingExam({ text, exercises, openQuestions, vocabByWor
     setPhase("exam");
   }
 
+  // A course step not passed yet: the questions again, from the first. The
+  // step counts each question's latest answer (questionsRule.ts).
+  function retryQuestions() {
+    setMcqOutcomes([]);
+    setStepResults({});
+    setAnsweredThisStep(false);
+    setLastCorrect(null);
+    setSummary(null);
+    startExam(false);
+  }
+
   // A course step's optional extra, after its comprehension questions.
   function startOpenQuestions() {
     setIncludeOpen(true);
@@ -290,13 +302,18 @@ export default function ReadingExam({ text, exercises, openQuestions, vocabByWor
 
   if (phase === "finished") {
     const correctCount = mcqOutcomes.filter((o) => o.correct).length;
+    const needed = questionsNeeded(mcqCount);
+    const stepPassed = mcqCount === 0 || correctCount >= needed;
     const avgOpenScore =
       openOutcomes.length > 0
         ? Math.round(openOutcomes.reduce((sum, o) => sum + o.score, 0) / openOutcomes.length)
         : null;
     return (
       <div className="mt-8 text-center">
-        <h2 className="text-2xl font-bold">{unit ? "סיימתם את השלב" : "המבחן הושלם"}</h2>
+        {/* A course step is done at half right (questionsRule.ts); below
+            that it said "you finished the step" while the unit still showed
+            it open (walk, 2026-12-13: 2/7). */}
+        <h2 className="text-2xl font-bold">{unit ? (stepPassed ? "סיימתם את השלב" : "השלב עוד לא הושלם") : "המבחן הושלם"}</h2>
         {mcqCount > 0 && (
           <p role="img" className="mt-2 chyron text-7xl text-primary tabular-nums" aria-label={`${correctCount} מתוך ${mcqCount} נכונות ברב-ברירה`}>
             {correctCount}/{mcqCount}
@@ -315,6 +332,22 @@ export default function ReadingExam({ text, exercises, openQuestions, vocabByWor
             </span>
           )}
         </div>
+
+        {unit && !stepPassed && (
+          <div className="mt-5">
+            <p className="text-muted">
+              כדי להשלים את השלב צריך לפחות <span className="font-bold text-foreground tabular-nums">{needed}</span> תשובות
+              נכונות מתוך <span className="tabular-nums">{mcqCount}</span>. אפשר לקרוא שוב את הטקסט ולענות מחדש.
+            </p>
+            <button
+              type="button"
+              onClick={retryQuestions}
+              className="mt-3 inline-flex items-center justify-center min-h-11 px-5 rounded-lg border border-card-border bg-card font-bold hover:border-primary transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+            >
+              לענות שוב על השאלות
+            </button>
+          </div>
+        )}
 
         {openOutcomes.length > 0 && (
           <div className="mt-6 space-y-3 text-right">
