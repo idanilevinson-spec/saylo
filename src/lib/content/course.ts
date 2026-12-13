@@ -159,7 +159,7 @@ const LEVEL_UNITS: Record<CefrLevel, UnitDef[]> = {
     {
       titleHe: "כשמשהו משתבש",
       goalHe: "לספר מה קרה כשמשהו השתבש ומה עשיתם",
-      steps: [g("past-continuous"), l("Missed the Bus"), s("travel-problem"), w("f46bf85c-1034-4e47-9b22-0ac923c815ce")],
+      steps: [g("past-continuous"), l("The Train That Stopped"), s("travel-problem"), w("f46bf85c-1034-4e47-9b22-0ac923c815ce")],
     },
     {
       titleHe: "ראיון עבודה",
