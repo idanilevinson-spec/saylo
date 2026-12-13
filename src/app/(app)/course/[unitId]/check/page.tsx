@@ -131,7 +131,7 @@ export default function UnitCheckPage() {
         >
           <IconBadge icon={passed ? Trophy : RotateCcw} tone={passed ? "success" : "accent"} />
         </motion.div>
-        <h1 className="text-3xl font-black tracking-tight">{passed ? "היחידה הושלמה" : "כמעט שם"}</h1>
+        <h1 className="text-3xl font-black tracking-tight">{passed ? "היחידה הושלמה" : percent >= 60 ? "כמעט שם" : "עוד קצת תרגול"}</h1>
         <p className="mt-2 text-lg font-bold">{progress.unit.titleHe}</p>
         <p className="mt-4 text-muted tabular-nums">
           {correct} מתוך {total} נכונות ({percent}%).{" "}
