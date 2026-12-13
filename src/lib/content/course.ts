@@ -107,7 +107,7 @@ const LEVEL_UNITS: Record<CefrLevel, UnitDef[]> = {
     {
       titleHe: "הבית והשכנים",
       goalHe: "לתאר איפה דברים נמצאים ולדבר עם השכנים",
-      steps: [v("house-furniture"), g("prepositions-time-place"), r("A New Neighbour"), l("A New Neighbour"), s("neighbor-chat")],
+      steps: [v("house-furniture"), g("prepositions-time-place"), r("A New Neighbor"), l("A New Neighbour"), s("neighbor-chat")],
     },
     {
       titleHe: "במטבח",

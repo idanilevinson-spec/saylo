@@ -3,7 +3,7 @@
 import { useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { getActiveUnit, pathInUnit } from "@/lib/content/courseSession";
+import { getActiveUnit, nextStepHref, pathInUnit } from "@/lib/content/courseSession";
 
 const subscribeNever = () => () => {};
 
@@ -20,8 +20,9 @@ export default function CourseNextStep({ className, fallback = null }: { classNa
   const unit = active && pathInUnit(pathname, active.paths) ? active : null;
 
   if (!unit) return <>{fallback}</>;
+  const from = unit.paths.find((p) => pathInUnit(pathname, [p])) ?? pathname;
   return (
-    <Link href={`/course/${unit.id}?start=1`} className={className}>
+    <Link href={nextStepHref(unit.id, from)} className={className}>
       לשלב הבא ביחידה
     </Link>
   );

@@ -49,3 +49,9 @@ export function pathInUnit(pathname: string, paths: string[]): boolean {
 export function stepPath(href: string): string {
   return href.split("?")[0];
 }
+
+// The way on from a step to the unit's next unfinished step after it (the
+// unit page opens it), not back into the same step when it isn't done yet.
+export function nextStepHref(unitId: string, fromPath: string): string {
+  return `/course/${unitId}?start=1&from=${encodeURIComponent(stepPath(fromPath))}`;
+}

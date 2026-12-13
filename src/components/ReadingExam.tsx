@@ -16,7 +16,7 @@ import HeartsGate from "@/components/HeartsGate";
 import EnglishText from "@/components/EnglishText";
 import MotionLink from "@/components/MotionLink";
 import { GameHud, type RoundResult } from "@/components/games/GameKit";
-import { getActiveUnit, pathInUnit } from "@/lib/content/courseSession";
+import { getActiveUnit, nextStepHref, pathInUnit } from "@/lib/content/courseSession";
 import type { VocabularyLookupEntry } from "@/lib/content/vocabulary";
 import type { Exercise, ReadingText, ReadingOpenQuestion, CefrLevel } from "@/types/database";
 import type { McqResponse } from "@/types/exercises";
@@ -76,6 +76,7 @@ export default function ReadingExam({ text, exercises, openQuestions, vocabByWor
   const active = mounted ? getActiveUnit() : null;
   const unit = active && pathInUnit(`/reading/${text.id}`, active.paths) ? active : null;
   const unitHref = unit ? `/course/${unit.id}` : null;
+  const nextHref = unit ? nextStepHref(unit.id, `/reading/${text.id}`) : null;
   const [includeOpen, setIncludeOpen] = useState(false);
   const [phase, setPhase] = useState<Phase>("intro");
   const [stepIndex, setStepIndex] = useState(0);
@@ -349,8 +350,8 @@ export default function ReadingExam({ text, exercises, openQuestions, vocabByWor
           <div className="mt-8 flex flex-col items-center gap-3">
             <MotionLink
               whileTap={{ scale: 0.97 }}
-              // ?start=1 opens the unit's next unfinished step.
-              href={`${unitHref}?start=1`}
+              // The unit's next unfinished step after this text.
+              href={nextHref ?? unitHref}
               className="w-full sm:w-auto inline-flex items-center justify-center min-h-12 px-8 rounded-lg bg-primary text-primary-ink font-bold hover:bg-primary-hover transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
               לשלב הבא ביחידה

@@ -7,7 +7,7 @@ import EnglishText from "@/components/EnglishText";
 import { withPrefix } from "@/lib/utils/hebrewPrefix";
 import ReminderOptIn from "@/components/dashboard/ReminderOptIn";
 import { tomorrowLines } from "@/lib/exercises/tomorrow";
-import { getActiveUnit, pathInUnit } from "@/lib/content/courseSession";
+import { getActiveUnit, nextStepHref, pathInUnit } from "@/lib/content/courseSession";
 import { startRetry, summarize, type PracticeRun } from "@/lib/exercises/practiceSession";
 
 // The end of a practice set: how it went, what was missed and what the right
@@ -33,7 +33,7 @@ export default function PracticeSummary({
   const back = unit
     ? // A step in a unit leads on to the unit's next unfinished step, as the
       // ends of reading, listening, writing and the teacher chat do.
-      { href: `/course/${unit.id}?start=1`, label: "לשלב הבא ביחידה" }
+      { href: nextStepHref(unit.id, backHref), label: "לשלב הבא ביחידה" }
     : { href: backHref, label: `חזרה ${withPrefix("ל", backLabel)}` };
 
   if (retry && run?.retry) {
