@@ -2,10 +2,159 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "saylo-here-start",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "start", "--", "-p", "3082"],
+      "port": 3082
+    },
+    {
+      "name": "saylo-here-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--", "-p", "3081"],
+      "port": 3081
+    },
+    {
+      "name": "saylo-lighting-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "../saylo-lighting",
+        "run",
+        "dev",
+        "--",
+        "-p",
+        "3031"
+      ],
+      "port": 3031
+    },
+    {
       "name": "english-environment-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 3002
+    },
+    {
+      "name": "saylo-intro-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "../saylo-intro",
+        "run",
+        "dev",
+        "--",
+        "-p",
+        "3013"
+      ],
+      "port": 3013
+    },
+    {
+      "name": "saylo-book-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "../saylo-book",
+        "run",
+        "dev",
+        "--",
+        "-p",
+        "3021"
+      ],
+      "port": 3021
+    },
+    {
+      "name": "saylo-reading-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "../saylo-reading",
+        "run",
+        "dev",
+        "--",
+        "-p",
+        "3022"
+      ],
+      "port": 3022
+    },
+    {
+      "name": "saylo-seo-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "../saylo-seo",
+        "run",
+        "dev",
+        "--",
+        "-p",
+        "3041"
+      ],
+      "port": 3041
+    },
+    {
+      "name": "saylo-retention-start",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "../saylo-retention",
+        "run",
+        "start",
+        "--",
+        "-p",
+        "3041"
+      ],
+      "port": 3041
+    },
+    {
+      "name": "saylo-header-fix-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "../saylo-header-fix",
+        "run",
+        "dev",
+        "--",
+        "-p",
+        "3051"
+      ],
+      "port": 3051
+    },
+    {
+      "name": "saylo-albert-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "../saylo-albert",
+        "run",
+        "dev",
+        "--",
+        "-p",
+        "3061"
+      ],
+      "port": 3061
+    },
+    {
+      "name": "saylo-seo-audit-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "../saylo-seo-audit",
+        "run",
+        "dev",
+        "--",
+        "-p",
+        "3071"
+      ],
+      "port": 3071
+    },
+    {
+      "name": "hq-control-room",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "../hq/app/server.js"
+      ],
+      "port": 4100
     }
   ]
 }

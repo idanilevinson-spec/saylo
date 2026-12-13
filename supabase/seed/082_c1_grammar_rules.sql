@@ -55,7 +55,7 @@ with fix(id, patch) as (values
   ('0c00b545-e1b6-4d0d-bbb9-8eacf6f0aafe', '{"rule":"צורה שלישית בתחילת משפט = משמעות סבילה (Built = which was built)"}'),
   ('1afe510b-f65f-4f18-ad00-4b6a91c293d7', '{"rule":"Not + ing בתחילת משפט: מסביר סיבה (כי הוא לא ידע)"}'),
   ('f53a4e8c-74c2-4bf7-9704-dcab3ec501a8', '{"rule":"ing אחרי שם עצם מקצר את who + פועל"}'),
-  ('f680317b-259a-44d7-a484-3a53f3cad7ec', '{"rule":"צורה שלישית בתחילת משפט = סביל: הם עודדו מהתוצאות"}'),
+  ('f680317b-259a-44d7-a484-3a53f3cad7ec', '{"rule":"צורה שלישית בתחילת משפט = סביל: הצוות קיבל עידוד מהתוצאות"}'),
   -- concession-although-despite (C1-6, "שני צדדים")
   ('2ccaf261-f5da-4fac-94dc-f2bc751b002b', '{"rule":"Despite / In spite of + שם עצם (לא משפט שלם)"}'),
   ('a02d1ad0-1299-46e5-8a4e-ee01b0277c40', '{"rule":"Although / Even though + משפט שלם (נושא + פועל)"}'),
