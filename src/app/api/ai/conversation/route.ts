@@ -3,7 +3,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@/lib/supabase/serverClient";
 import { DAILY_LIMIT_ERROR, underDailyAiLimit } from "@/lib/ai/dailyLimit";
 import { anthropic, CLAUDE_MODEL } from "@/lib/ai/claudeClient";
-import { extractReplyText } from "@/lib/ai/replyText";
+import { replyTexts } from "@/lib/ai/replyText";
 import { buildConversationSystemPrompt } from "@/lib/ai/prompts/conversationPartner";
 import { logAiUsage } from "@/lib/ai/usageLog";
 import { isPaidServer } from "@/lib/subscriptions/requirePremium";
@@ -155,10 +155,15 @@ export async function POST(request: Request) {
   // writes are independent; the user's message goes first only in the
   // sense that it was already started, so created_at ordering is unchanged.
   const finish = async (claudeMessage: Anthropic.Message) => {
-    // The missions line comes off first; a mission once done stays done.
-    const { text, goals } = splitGoalsLine(extractReplyText(claudeMessage), objectives.length);
+    // The missions and correction lines are read from all the text (the
+    // model may write them before a search); the reply shown is only what
+    // came after the last search, with those lines taken off.
+    // A mission once done stays done.
+    const { visible, all } = replyTexts(claudeMessage);
+    const { text: allText, goals } = splitGoalsLine(all, objectives.length);
     const goalsDone = mergeDone(doneBefore, goals);
-    const { reply, fix } = splitConversationReply(text);
+    const { fix } = splitConversationReply(allText);
+    const { reply } = splitConversationReply(splitGoalsLine(visible, objectives.length).text);
     await userMessageStored;
     await Promise.all([
       storeReply(supabase, conversationId, reply, fix),
@@ -191,10 +196,17 @@ export async function POST(request: Request) {
       async start(controller) {
         let raw = "";
         let sent = "";
+        let lastBlock: string | null = null;
         try {
           for await (const event of claudeStream) {
-            if (event.type === "content_block_start" && event.content_block.type === "text" && raw) raw += "\n\n";
-            else if (event.type === "content_block_delta" && event.delta.type === "text_delta") raw += event.delta.text;
+            // A blank line only where a search came between two texts; the
+            // pieces of one cited sentence follow each other directly.
+            if (event.type === "content_block_start") {
+              const afterTool = lastBlock !== null && lastBlock !== "text";
+              lastBlock = event.content_block.type;
+              if (event.content_block.type === "text" && raw && afterTool) raw += "\n\n";
+              continue;
+            } else if (event.type === "content_block_delta" && event.delta.type === "text_delta") raw += event.delta.text;
             else continue;
             const visible = streamableText(raw);
             if (listening && visible.length > sent.length) {

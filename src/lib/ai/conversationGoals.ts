@@ -17,7 +17,7 @@ export function buildGoalsNote(objectives: ScenarioObjective[], done: number[]):
   return `In this role-play the learner has ${objectives.length} missions, shown to them as a checklist:
 ${list}
 Give them natural chances to do the open ones, roughly in order, the way the scene would really go. Never list the missions, never tell them what to say, and don't mention a checklist.
-At the very end of every reply, after any correction line, add one line in exactly this form, which the app removes before anyone sees or hears your reply: ${GOALS_MARKER} followed by the numbers of every mission the learner has completed so far, judged only from the learner's own messages, for example "${GOALS_MARKER} 1,2", or "${GOALS_MARKER}" with nothing after it if none. A mission counts as done when the learner did it in English, even with small mistakes; asking how to say it in Hebrew does not count.`;
+At the very end of every reply, after any correction line, add one line in exactly this form, which the app removes before anyone sees or hears your reply: ${GOALS_MARKER} followed by the numbers of every mission the learner has completed so far, judged only from the learner's own messages, for example "${GOALS_MARKER} 1,2", or "${GOALS_MARKER}" with nothing after it if none. Before you write this line, check every open mission against the learner's latest message too, even when you searched the web for your answer: asking a question the mission describes counts. A mission counts as done when the learner did it in English, even with small mistakes; asking how to say it in Hebrew does not count.`;
 }
 
 // Removes every missions line from a reply and reads the last one: the
