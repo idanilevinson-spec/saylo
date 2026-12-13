@@ -142,7 +142,7 @@ const LEVEL_UNITS: Record<CefrLevel, UnitDef[]> = {
     {
       titleHe: "חברים",
       goalHe: "לתאר חברים, מה הם מרגישים ומה שייך למי",
-      steps: [v("emotions-feelings"), g("possessive-s"), l("A Message from School"), s("new-friend"), w("f7a9b470-c0c1-4331-a2a9-81e769c416d3")],
+      steps: [v("emotions-feelings"), g("possessive-s"), l("After the Party"), s("new-friend"), w("f7a9b470-c0c1-4331-a2a9-81e769c416d3")],
     },
     {
       titleHe: "בדרכים",
