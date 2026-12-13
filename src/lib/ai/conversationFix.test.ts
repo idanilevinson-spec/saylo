@@ -46,6 +46,19 @@ describe("conversation prompt", () => {
     expect(buildConversationSystemPrompt(null, "B1", true)).not.toMatch(/Length on this call/);
   });
 
+  it("caps a beginner's typed replies too, and keeps the climb to one level", () => {
+    expect(buildConversationSystemPrompt(null, "A1")).toMatch(/at most about 30 words.*no idioms/);
+    expect(buildConversationSystemPrompt(null, "B2")).not.toMatch(/no idioms/);
+    expect(buildConversationSystemPrompt(null, "B2")).toMatch(/never write more than one level above/);
+  });
+
+  it("gives the date for searched facts and forbids announcing a search", () => {
+    const prompt = buildConversationSystemPrompt(null, "A2", true, null, null, null, "13 December 2026");
+    expect(prompt).toContain("Today is 13 December 2026");
+    expect(prompt).toMatch(/no "let me check"/);
+    expect(buildConversationSystemPrompt(null, "A2", false, null, null, null, "13 December 2026")).not.toContain("Today is");
+  });
+
   it("keeps health and legal role-plays general: no doses, real questions go to a professional", () => {
     const prompt = buildConversationSystemPrompt("You are a pharmacist.", "A2");
     expect(prompt).toMatch(/never give doses/);

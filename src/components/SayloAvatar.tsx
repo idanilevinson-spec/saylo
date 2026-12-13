@@ -277,6 +277,9 @@ export default function SayloAvatar({
           <>
             <motion.ellipse
               cx="50"
+              // The closed pose to start from: without it the first paint
+              // has no rx/ry/cy and the browser logs an error for each.
+              initial={{ rx: 6, ry: 0.6, cy: 60, opacity: 0 }}
               animate={speakingAnimate}
               transition={speakingTransition}
               fill="#5a2e24"

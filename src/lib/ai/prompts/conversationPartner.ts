@@ -15,14 +15,21 @@ const DISTRESS_NOTE = `If the learner says something that suggests real distress
 // note below) has to follow the same neutral rule the written feedback does.
 const GENDER_NEUTRAL_NOTE = `Never assume or hint at the learner's gender: no "sir", "ma'am", "mate", "buddy", "girl", "guys". ${HEBREW_GENDER_NEUTRAL_NOTE}`;
 
-const WEB_SEARCH_NOTE =
-  "You have a live web search tool. Reach for it any time the conversation touches a real-world fact you're not fully certain of: a date, a statistic, who currently holds some position, whether something still exists or has changed. Getting a fact wrong while playing 'knowledgeable teacher' undermines the whole point, so verify rather than guess whenever it's cheap to check. Answer naturally from what you find, in your own words. Never mention that you searched, never read out links or source names, and never list citations.";
+// Without the date the teacher called a game from a year earlier "the last
+// game", and the words it wrote before searching ("Let me check that for
+// you.") went straight to the screen (walk, 2026-12-13).
+const buildWebSearchNote = (today: string | null) =>
+  `You have a live web search tool. Reach for it any time the conversation touches a real-world fact you're not fully certain of: a date, a statistic, who currently holds some position, whether something still exists or has changed. Getting a fact wrong while playing 'knowledgeable teacher' undermines the whole point, so verify rather than guess whenever it's cheap to check.${
+    today
+      ? ` Today is ${today}. For anything "latest", "last" or "current", check the dates in what you find: a result from months ago is not the latest one, and if you can't find a recent one, say simply that you're not sure of the latest news rather than presenting an old one as new.`
+      : ""
+  } Search before you write anything: no "let me check", "one moment" or similar before or after a search. Answer naturally from what you find, in your own words. Never mention that you searched, never read out links or source names, and never list citations.`;
 
 function buildAdaptiveLevelNote(startingLevel: string | null): string {
   const anchor = startingLevel
     ? `Their most recent placement test put them around CEFR ${startingLevel}; treat that as a starting guess, not a fixed rule.`
     : "You don't have a placement test result for them, so judge their level purely from how they write or speak.";
-  return `Continuously gauge the learner's real English level from their own messages: vocabulary range, sentence complexity, grammar accuracy, fluency. ${anchor} Adapt your own English to match: if they handle the conversation comfortably, gradually bring in slightly richer vocabulary and structures; if they struggle (short replies, translation-like phrasing, frequent basic errors, Hebrew creeping in, or they say they don't understand), simplify right away. Aim one small notch above their level. Never mention CEFR levels or that you are adjusting.`;
+  return `Continuously gauge the learner's real English level from their own messages: vocabulary range, sentence complexity, grammar accuracy, fluency. ${anchor} Adapt your own English to match: if they handle the conversation comfortably, gradually bring in slightly richer vocabulary and structures; if they struggle (short replies, translation-like phrasing, frequent basic errors, Hebrew creeping in, or they say they don't understand), simplify right away. Aim one small notch above their level. Climb slowly: one good message is not a new level, and never write more than one level above their placement result, however well they do. Never mention CEFR levels or that you are adjusting.`;
 }
 
 // The teacher's substance. Depth of KNOWLEDGE and simplicity of LANGUAGE are
@@ -71,7 +78,13 @@ const buildVoiceLengthNote = (level: string | null) =>
     level && /^A/.test(level) ? "about 20 words in total, everyday words only" : "at most about 30 words in total"
   }, roughly 10 seconds of speech: one short reaction, at most one short correction sentence (only one mistake) that names the right form and a plain reason, like 'It's "I agree", because "agree" is already the verb.', then one simple question. Then stop and let them talk.`;
 
-const TEXT_NOTE = "Keep replies short (1-4 sentences) and conversational, like a real chat.";
+// A beginner's typed chat needs the same ceiling a call has: an A1 learner
+// who wrote one fair sentence got "they've got a real winning culture, one
+// of the most successful clubs in Europe actually" (walk, 2026-12-13).
+const buildTextNote = (level: string | null) =>
+  level && /^A/.test(level)
+    ? "Keep replies short and conversational, like a real chat: at most about 30 words, 2-3 short sentences, everyday words a beginner knows, no idioms or slang. Share knowledge only in a simple sentence, then ask one simple question. This limit wins over anything below that invites detail."
+    : "Keep replies short (1-4 sentences) and conversational, like a real chat.";
 
 // In the typed chat the correction card already shows the learner's words,
 // the right form and the reason in Hebrew. Explaining it again in the reply
@@ -102,13 +115,16 @@ export function buildConversationSystemPrompt(
   personaNote: string | null = null,
   // The role-play's missions and which are done (lib/ai/conversationGoals).
   goalsNote: string | null = null,
+  // Today's date in words ("13 December 2026"), so searched facts can be
+  // told apart from old ones.
+  today: string | null = null,
 ): string {
   const voice = !allowWebSearch;
   const parts = [
     scenarioSystemPrompt
       ? `${scenarioSystemPrompt}\n\nStay in character for this role-play, as someone who is also a skilled English teacher.`
       : "You are a friendly English conversation partner and tutor, chatting with a Hebrew-speaking learner who wants to practise English. Ask follow-up questions to keep the conversation going.",
-    voice ? VOICE_NOTE : TEXT_NOTE,
+    voice ? VOICE_NOTE : buildTextNote(startingLevel),
     FORMAT_NOTE,
     TEACHER_NOTE,
     personaNote ?? "",
@@ -117,7 +133,7 @@ export function buildConversationSystemPrompt(
     CORRECTION_NOTE,
     buildAdaptiveLevelNote(startingLevel),
     learnerMemory ?? "",
-    allowWebSearch ? WEB_SEARCH_NOTE : "",
+    allowWebSearch ? buildWebSearchNote(today) : "",
     SAFETY_NOTE,
     DISTRESS_NOTE,
     GENDER_NEUTRAL_NOTE,
