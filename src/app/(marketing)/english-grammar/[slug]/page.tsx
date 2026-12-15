@@ -12,6 +12,7 @@ import { learningResourceJsonLd } from "@/lib/site/structuredData";
 import type { CefrLevel } from "@/types/database";
 import { CEFR_NAME_HE } from "@/lib/content/levelOrder";
 import { getPublicGrammar, listPublicGrammar } from "@/lib/content/publicGrammar";
+import MixedText from "@/components/MixedText";
 
 // One public page per grammar topic: the full lesson from the app, two
 // practice items to try, and the way into the rest of the practice.
@@ -88,7 +89,7 @@ export default async function EnglishGrammarTopic({ params }: { params: Promise<
             </Link>
             <span>{CEFR_NAME_HE[topic.cefr_level]}</span>
           </p>
-          <h1 className="mt-2 text-3xl sm:text-4xl font-black tracking-tight">{topic.name_he}</h1>
+          <h1 className="mt-2 text-3xl sm:text-4xl font-black tracking-tight"><MixedText>{topic.name_he}</MixedText></h1>
           {hasHebrew(topic.name_he) && (
             <p dir="ltr" lang="en" className="mt-0.5 text-right text-lg text-muted font-content">
               {topic.name_en}
@@ -103,7 +104,7 @@ export default async function EnglishGrammarTopic({ params }: { params: Promise<
               className="lit-plate relative overflow-hidden rounded-lg border border-card-border bg-card px-5 py-6 sm:px-9 sm:py-8"
             >
               <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-primary" />
-              <h2 className="text-xl sm:text-2xl font-black tracking-tight">{lesson.title_he}</h2>
+              <h2 className="text-xl sm:text-2xl font-black tracking-tight"><MixedText>{lesson.title_he}</MixedText></h2>
               <div className="mt-4">
                 <GrammarLessonContent bodyMd={lesson.body_md} />
               </div>
@@ -159,7 +160,7 @@ export default async function EnglishGrammarTopic({ params }: { params: Promise<
                     href={`/english-grammar/${t.slug}`}
                     className="inline-flex rounded-lg border border-card-border bg-card px-3 py-2 text-sm font-bold hover:border-primary/50"
                   >
-                    {t.name_he}
+                    <MixedText>{t.name_he}</MixedText>
                   </Link>
                 </li>
               ))}

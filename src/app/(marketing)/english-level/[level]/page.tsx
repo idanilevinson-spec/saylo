@@ -11,6 +11,7 @@ import { getLevelCatalog, getLevelSamples } from "@/lib/content/levelCatalog";
 import { listPublicVocabulary } from "@/lib/content/publicVocabulary";
 import { readingSlug } from "@/lib/content/publicReading";
 import type { CefrLevel, SkillArea } from "@/types/database";
+import MixedText from "@/components/MixedText";
 
 // One public page per CEFR level: what a learner at that level can do (the
 // same can-do statements the app shows) and a real sample of what is
@@ -135,7 +136,7 @@ export default async function EnglishLevelPage({ params }: { params: Promise<{ l
                 {samples.grammar.map((g) => (
                   <li key={g.slug} className="border-b border-card-border pb-0.5">
                     <Link href={`/english-grammar/${g.slug}`} className="flex justify-between gap-3 py-1 hover:text-primary">
-                      <span className="font-bold">{g.name_he}</span>
+                      <span className="font-bold"><MixedText>{g.name_he}</MixedText></span>
                       <span dir="ltr" lang="en" className="text-muted font-content">
                         {g.name_en}
                       </span>

@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { CheckCircle2, XCircle, Clock, Volume2, X, CornerDownLeft, type LucideIcon } from "lucide-react";
 import EnglishText from "@/components/EnglishText";
 import { speak } from "@/lib/speech/browserTts";
+import MixedText from "@/components/MixedText";
 
 // The shared pieces every vocabulary game is built from, so the games read
 // as one set: the same top bar, the same answer buttons, the same word card
@@ -67,7 +68,7 @@ export function GameHud({
           <X size={20} aria-hidden="true" />
         </Link>
         <div className="flex-1 min-w-0">
-          <Title className="font-bold leading-tight truncate">{title}</Title>
+          <Title className="font-bold leading-tight truncate"><MixedText>{title}</MixedText></Title>
           {subtitle && <div className="text-sm text-muted leading-snug">{subtitle}</div>}
         </div>
         {aside}

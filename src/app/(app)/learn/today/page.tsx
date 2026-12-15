@@ -9,6 +9,7 @@ import { useAuth } from "@/context/AuthProvider";
 import { supabase } from "@/lib/supabase/browserClient";
 import { pickDailyLessonTopic, type TopicWithMastery } from "@/lib/content/topicMastery";
 import type { CefrLevel } from "@/types/database";
+import MixedText from "@/components/MixedText";
 
 export default function DailyLessonPage() {
   const { profile, loading } = useAuth();
@@ -69,7 +70,7 @@ export default function DailyLessonPage() {
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-xs text-muted">{kindLabel}</p>
-            <p className="font-bold text-lg truncate">{topic.name_he}</p>
+            <p className="font-bold text-lg truncate"><MixedText>{topic.name_he}</MixedText></p>
             <EnglishText as="p" className="text-sm text-muted">
               {topic.name_en}
             </EnglishText>

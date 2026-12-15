@@ -74,11 +74,18 @@ export default function MatchQuestion({ content, disabled, onSubmit }: MatchQues
     ) : null;
   };
 
-  const label = (side: Side, value: string) => {
+  // Read after the item's own text once it is matched. Hidden text, not an
+  // aria-label: an aria-label can't mark the English word as English, so the
+  // screen reader said it in its Hebrew voice. The left side is English.
+  const matchedHint = (side: Side, value: string) => {
     const n = pairIndex(side, value);
-    if (n < 0) return undefined;
-    const other = side === "left" ? matched[n].right : matched[n].left;
-    return `${value}, מותאם ל-${other}. הקישו כדי לבטל`;
+    if (n < 0) return null;
+    const other = side === "left" ? matched[n].right : <span lang="en">{matched[n].left}</span>;
+    return (
+      <span className="sr-only">
+        , מותאם ל-{other}. הקישו כדי לבטל
+      </span>
+    );
   };
 
   return (
@@ -87,7 +94,7 @@ export default function MatchQuestion({ content, disabled, onSubmit }: MatchQues
       <p className="mt-1 mb-4 text-sm text-muted">אפשר להתחיל מכל צד. הקשה על זוג מבטלת אותו.</p>
       <p role="status" className="sr-only">
         {selected
-          ? `נבחר: ${selected.value}. עכשיו בוחרים את הזוג שלו בצד השני`
+          ? <>נבחר: {selected.side === "left" ? <span lang="en">{selected.value}</span> : selected.value}. עכשיו בוחרים את הזוג שלו בצד השני</>
           : allMatched
             ? "כל הזוגות הותאמו"
             : `הותאמו ${matched.length} מתוך ${c.pairs.length}`}
@@ -101,10 +108,12 @@ export default function MatchQuestion({ content, disabled, onSubmit }: MatchQues
               disabled={disabled}
               onClick={() => tap("left", p.left)}
               aria-pressed={selected?.side === "left" && selected.value === p.left}
-              aria-label={label("left", p.left)}
               className={itemClass("left", p.left)}
             >
-              <EnglishText>{p.left}</EnglishText>
+              <span>
+                <EnglishText>{p.left}</EnglishText>
+                {matchedHint("left", p.left)}
+              </span>
               {badge("left", p.left)}
             </button>
           ))}
@@ -117,10 +126,12 @@ export default function MatchQuestion({ content, disabled, onSubmit }: MatchQues
               disabled={disabled}
               onClick={() => tap("right", right)}
               aria-pressed={selected?.side === "right" && selected.value === right}
-              aria-label={label("right", right)}
               className={itemClass("right", right)}
             >
-              <span>{right}</span>
+              <span>
+                {right}
+                {matchedHint("right", right)}
+              </span>
               {badge("right", right)}
             </button>
           ))}

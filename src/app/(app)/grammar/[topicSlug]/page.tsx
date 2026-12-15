@@ -8,6 +8,7 @@ import { Target, ChevronRight } from "lucide-react";
 import { getGrammarTopicBySlug, listGrammarLessons } from "@/lib/content/grammar";
 import { createClient } from "@/lib/supabase/serverClient";
 import { seededShuffle, dailySeed } from "@/lib/utils/shuffle";
+import MixedText from "@/components/MixedText";
 
 interface PageProps {
   params: Promise<{ topicSlug: string }>;
@@ -62,7 +63,7 @@ export default async function GrammarTopicPage({ params }: PageProps) {
             </span>
             {practiceSummary && <span>{practiceSummary}</span>}
           </p>
-          <h1 className="mt-2 text-3xl sm:text-4xl font-black tracking-tight">{topic.name_he}</h1>
+          <h1 className="mt-2 text-3xl sm:text-4xl font-black tracking-tight"><MixedText>{topic.name_he}</MixedText></h1>
           <EnglishText as="p" className="mt-0.5 text-right text-lg text-muted">
             {topic.name_en}
           </EnglishText>
@@ -80,7 +81,7 @@ export default async function GrammarTopicPage({ params }: PageProps) {
             {lessons.map((lesson) => (
               <article key={lesson.id} className="lit-plate relative overflow-hidden rounded-lg border border-card-border bg-card px-5 py-6 sm:px-9 sm:py-8">
                 <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-primary" />
-                <h2 className="text-xl sm:text-2xl font-black tracking-tight">{lesson.title_he}</h2>
+                <h2 className="text-xl sm:text-2xl font-black tracking-tight"><MixedText>{lesson.title_he}</MixedText></h2>
                 <div className="mt-4">
                   <GrammarLessonContent bodyMd={lesson.body_md} />
                 </div>

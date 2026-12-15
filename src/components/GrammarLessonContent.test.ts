@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lessonLineDir, speakableEnglish } from "./GrammarLessonContent";
+import { lessonLineDir, speakableEnglish, markEnglishRuns } from "./GrammarLessonContent";
 
 // Real lines from published grammar lessons.
 describe("lessonLineDir", () => {
@@ -53,5 +53,45 @@ describe("speakableEnglish", () => {
     expect(speakableEnglish("לא נכון: I am teacher.")).toBeNull();
     expect(speakableEnglish("a לפני עיצור: a dog, a book, a car")).toBeNull();
     expect(speakableEnglish("טעויות נפוצות")).toBeNull();
+  });
+});
+
+describe("markEnglishRuns", () => {
+  type N = { type: string; value?: string; tagName?: string; properties?: Record<string, unknown>; children?: N[] };
+  const text = (value: string): N => ({ type: "text", value });
+  const el = (tagName: string, ...children: N[]): N => ({ type: "element", tagName, properties: {}, children });
+  const spans = (n: N): string[] =>
+    (n.children ?? []).flatMap((c) => (c.tagName === "span" ? [`${c.properties?.lang}:${c.children?.[0]?.value}`] : spans(c)));
+
+  it("marks English inside a Hebrew line", () => {
+    const root = el("root", el("p", text("לא נכון: I am teacher.")));
+    markEnglishRuns(root);
+    expect(spans(root)).toEqual(["en:I am teacher."]);
+  });
+
+  it("marks English alone in bold inside a Hebrew line", () => {
+    const root = el("root", el("p", text("משתמשים ב-"), el("strong", text("the")), text(" לפני דבר מסוים")));
+    markEnglishRuns(root);
+    expect(spans(root)).toEqual(["en:the"]);
+  });
+
+  it("marks the Hebrew gloss inside an English line", () => {
+    const root = el("root", el("p", text("I wish I had studied harder. (לא למדתי מספיק)")));
+    markEnglishRuns(root);
+    expect(spans(root)).toEqual(["he: (לא למדתי מספיק)"]);
+  });
+
+  it("leaves an all-English line and plain Hebrew alone", () => {
+    const root = el("root", el("p", text("She has a cat.")), el("p", text("רק עברית כאן")));
+    markEnglishRuns(root);
+    expect(spans(root)).toEqual([]);
+  });
+
+  it("keeps the line's text unchanged", () => {
+    const line = "לפני תנועה (a, e, i, o, u בהגייה): an apple, an hour";
+    const root = el("root", el("p", text(line)));
+    markEnglishRuns(root);
+    const flat = (n: N): string => (n.type === "text" ? n.value ?? "" : (n.children ?? []).map(flat).join(""));
+    expect(flat(root)).toBe(line);
   });
 });
