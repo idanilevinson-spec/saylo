@@ -18,6 +18,7 @@ import DictationQuestion from "@/components/DictationQuestion";
 import HeartsGate from "@/components/HeartsGate";
 import IconBadge from "@/components/IconBadge";
 import EnglishText from "@/components/EnglishText";
+import DictationExplanation from "@/components/DictationExplanation";
 import type { Exercise } from "@/types/database";
 import { useRevealNext } from "@/lib/a11y/useRevealNext";
 import QuestionHeading from "@/components/a11y/QuestionHeading";
@@ -66,6 +67,8 @@ export default function MistakesPage() {
   const [items, setItems] = useState<MixedItem[] | null>(null);
   const [index, setIndex] = useState(0);
   const [result, setResult] = useState<{ isCorrect: boolean; xpAwarded: number } | null>(null);
+  // What a dictation answer said, to mark the missed words after a wrong one.
+  const [typed, setTyped] = useState("");
   const [details, setDetails] = useState<{ exerciseId: string; data: AttemptResult } | null>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   useRevealNext(!!result && !result.isCorrect, nextRef);
@@ -81,6 +84,7 @@ export default function MistakesPage() {
     if (!profile || !items) return;
     const exercise = exerciseOf(items[index]);
     const attempt = startAttempt(profile.id, exercise, response);
+    if (exercise.type === "dictation") setTyped(String((response as { text?: string }).text ?? ""));
     setResult({ isCorrect: attempt.isCorrect, xpAwarded: attempt.xpAwarded });
     if (attempt.isCorrect) playCorrectSound();
     else playIncorrectSound();
@@ -192,11 +196,14 @@ export default function MistakesPage() {
                 {result.isCorrect ? <CheckCircle2 size={18} /> : <XCircle size={18} />}
                 {result.isCorrect ? "תשובה נכונה!" : "לא בדיוק"}
               </p>
-              {!result.isCorrect && (
-                <p className="mt-1 text-sm text-danger">
-                  התשובה הנכונה: <EnglishText className="inline-block font-medium">{correctAnswerLabel(exercise.type, exercise.content)}</EnglishText>
-                </p>
-              )}
+              {!result.isCorrect &&
+                (exercise.type === "dictation" ? (
+                  <DictationExplanation given={typed} correctAnswer={correctAnswerLabel(exercise.type, exercise.content)} />
+                ) : (
+                  <p className="mt-1 text-sm text-danger">
+                    התשובה הנכונה: <EnglishText className="inline-block font-medium">{correctAnswerLabel(exercise.type, exercise.content)}</EnglishText>
+                  </p>
+                ))}
               <p className="mt-1 text-sm text-muted">
                 <span dir="ltr">+{result.xpAwarded} XP</span>{details ? ` · רצף ${details.data.currentStreak} ימים` : ""}
               </p>
