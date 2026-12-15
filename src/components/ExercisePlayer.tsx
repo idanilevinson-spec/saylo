@@ -9,6 +9,7 @@ import { startAttempt, type AttemptResult } from "@/lib/exercises/recordAttempt"
 import { correctAnswerLabel } from "@/lib/exercises/correctAnswerLabel";
 import { streakLabel } from "@/lib/format/streak";
 import FillBlankExplanation from "@/components/FillBlankExplanation";
+import DictationExplanation from "@/components/DictationExplanation";
 import type { FillBlankContent } from "@/types/exercises";
 import { playCorrectSound, playIncorrectSound, playCompleteSound } from "@/lib/sound/effects";
 import type { Exercise } from "@/types/database";
@@ -70,6 +71,8 @@ export default function ExercisePlayer({
 }: ExercisePlayerProps) {
   // The option a multiple-choice answer picked (null for a skip).
   const [chosen, setChosen] = useState<string | null>(null);
+  // What a dictation answer said, to mark the missed words after a wrong one.
+  const [typed, setTyped] = useState("");
   const { profile } = useAuth();
   const router = useRouter();
   // The verdict is graded locally, so it shows the instant the learner
@@ -102,6 +105,7 @@ export default function ExercisePlayer({
       const options = (exercise.content as { options?: string[] }).options ?? [];
       setChosen(options[(response as { selectedIndex?: number }).selectedIndex ?? -1] ?? null);
     }
+    if (exercise.type === "dictation") setTyped(String((response as { text?: string }).text ?? ""));
     const attempt = startAttempt(profile.id, exercise, response);
     setResult({ isCorrect: attempt.isCorrect, xpAwarded: attempt.xpAwarded });
     if (retry) recordRetry(backHref, exercise.id, attempt.isCorrect);
@@ -247,6 +251,8 @@ export default function ExercisePlayer({
                 </p>
                 {!result.isCorrect && exercise.type === "fill_blank" ? (
                   <FillBlankExplanation content={exercise.content as unknown as FillBlankContent} />
+                ) : !result.isCorrect && exercise.type === "dictation" ? (
+                  <DictationExplanation given={typed} correctAnswer={correctAnswerLabel(exercise.type, exercise.content)} />
                 ) : (
                   !result.isCorrect && (
                     <>
