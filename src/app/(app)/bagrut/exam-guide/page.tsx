@@ -143,7 +143,7 @@ export default async function BagrutExamGuidePage() {
         <h2 id="day-title" className="text-xl font-black tracking-tight">
           ביום הבחינה
         </h2>
-        <ul className="mt-4 grid sm:grid-cols-2 gap-3">
+        <ul className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
           {EXAM_DAY_TIPS.map((tip) => (
             <li key={tip} className="flex gap-2.5 rounded-lg bg-background-2 p-3.5 text-sm leading-relaxed">
               <CheckCircle2 size={16} aria-hidden="true" className="shrink-0 mt-0.5 text-success" />
@@ -168,7 +168,7 @@ function TrackTimes({ units }: { units: BagrutStudyUnits }) {
           · שאלונים <span dir="ltr">{modulesForUnits(units).join(" + ")}</span>
         </span>
       </h3>
-      <ul className="mt-3 grid sm:grid-cols-3 gap-3">
+      <ul className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
         {modulesForUnits(units).map((code) => {
           const f = BAGRUT_MODULE_FORMATS[code];
           const plan = timePlan(code);

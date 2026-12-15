@@ -101,7 +101,7 @@ export default async function VocabularyTopicPage({ params, searchParams }: Page
         <TopicIntro topic={topic} sampleItems={items.slice(0, 6)} />
       </Suspense>
 
-      <ul className="mt-8 grid gap-3 md:grid-cols-2">
+      <ul className="mt-8 grid grid-cols-1 gap-3 md:grid-cols-2">
         {items.map((item) => (
           <li key={item.id}>
             <WordCard item={item} />

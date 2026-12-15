@@ -198,7 +198,7 @@ export default function AdminAnalyticsPage() {
     <div className="space-y-8">
       <div>
         <h2 className="font-bold text-lg">הכנסה</h2>
-        <div className="mt-3 grid sm:grid-cols-2 gap-4">
+        <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="bg-card border border-card-border rounded-lg p-5">
             <p className="text-sm text-muted">הכנסה חודשית משוערת (MRR)</p>
             <p className="mt-2 text-3xl font-bold">₪{state.totalMrr}</p>
@@ -226,7 +226,7 @@ export default function AdminAnalyticsPage() {
 
       <div>
         <h2 className="font-bold text-lg">מעורבות ושימור</h2>
-        <div className="mt-3 grid sm:grid-cols-3 gap-4">
+        <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="bg-card border border-card-border rounded-lg p-5">
             <p className="text-sm text-muted">משתמשים פעילים (7 ימים)</p>
             <p className="mt-2 text-3xl font-bold">{state.activeLast7Days}</p>
@@ -256,7 +256,7 @@ export default function AdminAnalyticsPage() {
               <Bar key={s.step} label={s.label} count={s.count} max={state.siteFunnel?.steps[0]?.count ?? 0} />
             ))}
           </div>
-          <div className="mt-4 grid sm:grid-cols-2 gap-4">
+          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="bg-card border border-card-border rounded-lg p-5">
               <p className="text-sm text-muted">מאיפה הגיעו</p>
               <table className="mt-2 w-full text-sm">

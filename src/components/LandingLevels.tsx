@@ -93,7 +93,7 @@ export default function LandingLevels({ catalog }: { catalog: Record<CefrLevel, 
         {/* What this level looks like. The description swaps; the counts
             stay where they are and roll to the new level's numbers, so the
             difference between two levels is something you watch happen. */}
-        <div className="relative mt-8 grid gap-4 md:grid-cols-[1.1fr_1fr]">
+        <div className="relative mt-8 grid grid-cols-1 gap-4 md:grid-cols-[1.1fr_1fr]">
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.div
               key={level}

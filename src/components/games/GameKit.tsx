@@ -176,7 +176,7 @@ export function ChoiceGrid({ options, correctIndex, selected, locked, onChoose, 
   return (
     // English answers: the whole grid reads left-to-right (1 2 / 3 4), and
     // each button keeps its number badge next to the word.
-    <div dir={english ? "ltr" : undefined} className="grid sm:grid-cols-2 gap-2.5" role="group" aria-label="תשובות">
+    <div dir={english ? "ltr" : undefined} className="grid grid-cols-1 sm:grid-cols-2 gap-2.5" role="group" aria-label="תשובות">
       {options.map((option, i) => {
         const isCorrect = i === correctIndex;
         const isSelected = selected === i;

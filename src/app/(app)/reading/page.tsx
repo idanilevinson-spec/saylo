@@ -232,7 +232,7 @@ export default async function ReadingPage() {
           טיפים לקריאה ולמבחן
           <ChevronLeft size={16} aria-hidden="true" className="ms-auto text-muted transition-transform group-open:-rotate-90" />
         </summary>
-        <div className="grid sm:grid-cols-2 gap-x-6 gap-y-3 px-5 pb-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 px-5 pb-5">
           {TIPS.map((tip, i) => (
             <div key={i} className="flex items-start gap-2.5">
               <tip.icon size={15} aria-hidden="true" className="mt-0.5 shrink-0 text-primary" />

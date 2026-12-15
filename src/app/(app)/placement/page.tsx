@@ -240,7 +240,7 @@ export default function PlacementPage() {
           </p>
 
           {/* What the next ten minutes are, in three plain facts. */}
-          <ul className="mt-8 grid gap-px overflow-hidden rounded-lg border border-card-border bg-card-border sm:grid-cols-3">
+          <ul className="mt-8 grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-card-border bg-card-border sm:grid-cols-3">
             {[
               { Icon: Layers, title: `${partCount} חלקים קצרים`, body: "מילים ודקדוק, קריאה והאזנה. כ-10 דקות בסך הכול." },
               { Icon: SkipForward, title: "לא יודעים? מדלגים", body: "השאלות נהיות קשות בכוונה, כדי למצוא את הגבול שלכם." },

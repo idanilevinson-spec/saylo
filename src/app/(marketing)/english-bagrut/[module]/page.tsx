@@ -111,7 +111,7 @@ export default async function BagrutModulePage({ params }: { params: Promise<{ m
             <h2 id="skills" className="text-2xl font-black tracking-tight">
               מה כדאי לחזק לקראתו
             </h2>
-            <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+            <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
               {skills.map((s) => (
                 <li key={s.slug} className="rounded-lg bg-background-2 px-4 py-3 text-sm leading-relaxed">
                   <span className="font-bold">{s.titleHe}:</span> <span className="text-muted">{s.summaryHe}</span>

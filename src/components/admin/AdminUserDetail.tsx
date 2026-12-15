@@ -133,7 +133,7 @@ export default function AdminUserDetail({ profileId }: { profileId: string }) {
         </div>
       </div>
 
-      <div className="grid sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-card border border-card-border rounded-lg p-5">
           <p className="text-sm text-muted">מנוי</p>
           <p className="mt-2">{subscription ? <StatusBadge status={subscriptionLabel(subscription)} /> : "אין"}</p>

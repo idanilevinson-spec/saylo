@@ -66,7 +66,7 @@ export default function BagrutExamDateForm({
 
   return (
     <form onSubmit={submit} noValidate className="mt-4">
-      <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
         <label className="block">
           <span className="mb-1.5 block text-sm font-bold">איזו בחינה</span>
           <select value={kind} onChange={(e) => setKind(e.target.value as BagrutExamKind)} className={field}>

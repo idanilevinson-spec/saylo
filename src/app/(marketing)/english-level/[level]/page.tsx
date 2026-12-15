@@ -77,7 +77,7 @@ export default async function EnglishLevelPage({ params }: { params: Promise<{ l
           <h2 id="cando" className="text-2xl font-black tracking-tight">
             מה יודעים לעשות ברמה הזו
           </h2>
-          <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+          <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {SKILLS.map(({ skill, label }) => (
               <div key={skill} className="lit-plate rounded-lg border border-card-border bg-card p-4">
                 <dt className="font-black">{label}</dt>
@@ -107,7 +107,7 @@ export default async function EnglishLevelPage({ params }: { params: Promise<{ l
                 ))}
               </ul>
             )}
-            <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+            <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
               {samples.words.map((w) => (
                 <li key={w.headword} className="rounded-lg bg-background-2 px-4 py-3">
                   <p className="flex items-baseline justify-between gap-3">
@@ -125,7 +125,7 @@ export default async function EnglishLevelPage({ params }: { params: Promise<{ l
           </section>
         )}
 
-        <div className="mt-12 grid gap-8 sm:grid-cols-2">
+        <div className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2">
           {samples.grammar.length > 0 && (
             <section aria-labelledby="grammar">
               <h2 id="grammar" className="text-xl font-black tracking-tight">

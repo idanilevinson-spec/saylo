@@ -33,7 +33,7 @@ export default async function VocabularyPage() {
             level={level}
             levelOf={(t) => t.cefr_level}
             keyOf={(t) => t.id}
-            gridClassName="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"
+            gridClassName="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"
             renderItem={(t) => <TopicTile href={`/vocabulary/${t.slug}`} titleEn={t.name_en} titleHe={t.name_he} level={t.cefr_level} />}
           />
         )}

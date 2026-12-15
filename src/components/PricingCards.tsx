@@ -158,7 +158,7 @@ export default function PricingCards() {
           with five identical buttons made the choice harder, not clearer.
           Savings are computed from the real prices (StoreKit's on the
           native app), never stated by hand. */}
-      <div className="max-w-5xl mx-auto grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-start pb-24 lg:pb-0">
+      <div className="max-w-5xl mx-auto grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-start pb-24 lg:pb-0">
         <div role="radiogroup" aria-label="משך המנוי" className="space-y-2">
           {PRICING_PLANS.map((plan) => {
             const p = priceOf(plan);

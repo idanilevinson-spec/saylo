@@ -212,7 +212,7 @@ export default function ProgressPage() {
       <div className="max-w-4xl mx-auto px-4 py-12">
         <div className="h-9 w-48 rounded-lg bg-background-2 animate-pulse" />
         <div className="mt-6 h-40 rounded-lg bg-background-2 animate-pulse" />
-        <div className="mt-6 grid sm:grid-cols-2 gap-4">
+        <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="h-56 rounded-lg bg-background-2 animate-pulse" />
           <div className="h-56 rounded-lg bg-background-2 animate-pulse" />
         </div>
@@ -293,7 +293,7 @@ export default function ProgressPage() {
         </div>
       </div>
 
-      <div className="mt-3 grid sm:grid-cols-2 gap-4">
+      <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="lit-plate bg-card border border-card-border rounded-lg p-6">
           <h2 className="font-bold">XP לפי יום</h2>
           <p className="text-xs text-muted mt-0.5">{RANGE_CHART_DAYS[range]} הימים האחרונים</p>
@@ -360,7 +360,7 @@ export default function ProgressPage() {
             <p className="text-sm text-muted">עוד אין תגים. התג הראשון מגיע אחרי כמה ימי תרגול.</p>
           </div>
         ) : (
-          <div className="mt-4 grid sm:grid-cols-2 gap-3">
+          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
             {data.badges.map((b) => (
               <div
                 key={b.name_he + b.earned_at}
@@ -460,7 +460,7 @@ function SkillLevelsPanel({ skillLevels }: { skillLevels: Partial<Record<SkillAr
       {assessed.length === 0 ? (
         <p className="mt-4 text-sm text-muted">עדיין אין מספיק נתונים. עברו מבחן רמה או תרגלו כדי להתחיל לראות כאן פירוט.</p>
       ) : (
-        <div className="mt-5 grid sm:grid-cols-2 gap-3">
+        <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
           {(Object.keys(SKILL_META) as SkillArea[]).map((skill) => {
             const meta = SKILL_META[skill];
             const level = skillLevels[skill];

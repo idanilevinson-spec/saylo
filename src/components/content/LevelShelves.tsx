@@ -11,7 +11,7 @@ export default function LevelShelves<T>({
   levelOf,
   keyOf,
   renderItem,
-  gridClassName = "grid sm:grid-cols-2 gap-3",
+  gridClassName = "grid grid-cols-1 sm:grid-cols-2 gap-3",
   emptyAtLevel = "עוד אין כאן תוכן ברמה הזו בדיוק. הנה הכי קרוב אליה:",
 }: {
   items: T[];

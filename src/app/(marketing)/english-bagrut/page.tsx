@@ -116,7 +116,7 @@ export default function EnglishBagrutPage() {
                   <span className="text-xl font-black">יחידות לימוד</span>
                   <span className="text-sm text-muted">· {setsFor(units)} ערכות תרגול</span>
                 </h3>
-                <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+                <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
                   {modulesForUnits(units).map((code) => {
                     const f = BAGRUT_MODULE_FORMATS[code];
                     return (
@@ -160,7 +160,7 @@ export default function EnglishBagrutPage() {
             מקליטים את התשובות בקול, ובסוף מקבלים ציון משוער לפי ארבעת הקריטריונים של המחוון, מה להוסיף בכל חלק ואת התשובה
             שלכם עצמה ברמה הבאה.
           </p>
-          <ol className="lit-plate mt-5 grid gap-px overflow-hidden rounded-lg border border-card-border bg-card-border sm:grid-cols-3">
+          <ol className="lit-plate mt-5 grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-card-border bg-card-border sm:grid-cols-3">
             {ORAL_PARTS.map(([part, body]) => (
               <li key={part} className="bg-card p-4">
                 <p className="flex items-baseline justify-between gap-2">
@@ -183,7 +183,7 @@ export default function EnglishBagrutPage() {
             המיומנויות שהשאלונים בודקים
           </h2>
           <p className="mt-2 text-muted">לכל מיומנות: מה היא בודקת, איך ניגשים, מלכודות נפוצות ודוגמה פתורה.</p>
-          <div className="mt-5 grid gap-x-8 gap-y-6 sm:grid-cols-2">
+          <div className="mt-5 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
             {KIND_ORDER.map((kind) => {
               const skills = BAGRUT_SKILLS.filter((s) => s.kind === kind);
               if (skills.length === 0) return null;
