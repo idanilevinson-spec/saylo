@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, RotateCcw, Volume2, X } from "lucide-react";
 import EnglishText from "@/components/EnglishText";
 import { playCompleteSound, playCorrectSound, playIncorrectSound } from "@/lib/sound/effects";
-import { speak } from "@/lib/speech/browserTts";
+import { hebrewSpeechSupported, speak, speakHebrew } from "@/lib/speech/browserTts";
 import { shuffle } from "@/lib/utils/shuffle";
 import {
   buildKidsQuestions,
@@ -51,6 +51,20 @@ interface KidsStationGameProps {
   // The tower's mixed show starts straight at the questions: its words
   // were all met at their own stations.
   skipMeet?: boolean;
+}
+
+// Whether the device has a Hebrew voice. Voices load late in some browsers
+// (Chrome fires voiceschanged), so this listens rather than asks once.
+function useHebrewVoice(): boolean {
+  const [ok, setOk] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.speechSynthesis) return;
+    const check = () => setOk(hebrewSpeechSupported());
+    check();
+    window.speechSynthesis.addEventListener("voiceschanged", check);
+    return () => window.speechSynthesis.removeEventListener("voiceschanged", check);
+  }, []);
+  return ok;
 }
 
 const HEADINGS: Record<KidsQuestion["kind"], string> = {
@@ -105,6 +119,7 @@ export default function KidsStationGame({
   }, [station]);
 
   const say = useCallback((word: string) => speak(word, SPEECH_RATE), []);
+  const hebrewVoice = useHebrewVoice();
 
   const question = phase === "play" && questions ? questions[index] : null;
   const meetWord = station.words[meetIndex];
@@ -417,7 +432,20 @@ export default function KidsStationGame({
         <div className="mt-6 flex items-center justify-between gap-4">
           {/* Tall enough for the answer line, so nothing below jumps when it appears. */}
           <div className="flex-1 min-w-0 min-h-[4.25rem]">
-            <h2 className="text-xl font-bold leading-snug">{HEADINGS[question.kind]}</h2>
+            <h2 className="flex items-center gap-2 text-xl font-bold leading-snug">
+              {HEADINGS[question.kind]}
+              {/* A child who doesn't read Hebrew fluently yet can hear what to do. */}
+              {hebrewVoice && (
+                <button
+                  type="button"
+                  onClick={() => speakHebrew(HEADINGS[question.kind])}
+                  aria-label="להקריא את ההוראה"
+                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-primary hover:bg-primary/10 focus-visible:outline-3 focus-visible:outline-primary focus-visible:outline-offset-2"
+                >
+                  <Volume2 size={22} aria-hidden="true" />
+                </button>
+              )}
+            </h2>
             {solved && (
               <p className="mt-1 text-lg">
                 <EnglishText className="font-bold">{question.word.en}</EnglishText>

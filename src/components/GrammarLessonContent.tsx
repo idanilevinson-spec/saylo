@@ -1,6 +1,7 @@
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { createElement, type ReactNode } from "react";
+import SpeakLine from "@/components/SpeakLine";
 
 interface GrammarLessonContentProps {
   bodyMd: string;
@@ -46,17 +47,34 @@ export function lessonLineDir(text: string): { dir?: "rtl" | "ltr"; endMark: boo
   return { dir: "rtl", endMark: LATIN.test(lastStrong) && /[^\sA-Za-z0-9]$/.test(t) };
 }
 
+// The English to read aloud from a lesson line, or null. Only a line that
+// is all English (an example), or opens with a full English sentence before
+// a Hebrew gloss: a Hebrew line is explanation, and its English is often a
+// "לא נכון" sentence that must not be heard as a model.
+export function speakableEnglish(text: string): string | null {
+  const t = text.trim();
+  if (!LATIN.test(t)) return null;
+  if (!HEBREW.test(t)) return t;
+  const lead = t.slice(0, t.search(HEBREW));
+  if (LATIN.test(lead) && SENTENCE_END.test(lead)) return lead.replace(/[\s(]+$/, "").trim();
+  return null;
+}
+
 // An explicit direction must also switch off the CSS `plaintext`, which
 // otherwise ignores dir and goes by the first letter again.
 function directed(tag: "p" | "td" | "th") {
   function Directed({ node, children }: { node?: unknown; children?: ReactNode }) {
-    const { dir, endMark } = lessonLineDir(textOf(node as HastNode));
+    const text = textOf(node as HastNode);
+    const { dir, endMark } = lessonLineDir(text);
     if (!dir) return createElement(tag, null, children);
+    // Table cells stay as they are: a button in every cell is noise.
+    const say = tag === "p" ? speakableEnglish(text) : null;
     return createElement(
       tag,
       { dir, lang: dir === "ltr" ? "en" : undefined, style: { unicodeBidi: "isolate" } },
       children,
-      endMark ? "\u200E" : null
+      endMark ? "\u200E" : null,
+      say ? createElement(SpeakLine, { text: say }) : null
     );
   }
   return Directed;
@@ -68,13 +86,16 @@ function directed(tag: "p" | "td" | "th") {
 // the Hebrew-explained line under it kept it on the right, and a list read
 // as two lists.
 function ListItem({ node, children }: { node?: unknown; children?: ReactNode }) {
-  const { dir, endMark } = lessonLineDir(textOf(node as HastNode));
+  const text = textOf(node as HastNode);
+  const { dir, endMark } = lessonLineDir(text);
   if (!dir) return <li>{children}</li>;
+  const say = speakableEnglish(text);
   return (
     <li style={{ unicodeBidi: "isolate" }}>
       <span dir={dir} lang={dir === "ltr" ? "en" : undefined} style={{ unicodeBidi: "isolate" }}>
         {children}
         {endMark ? "\u200E" : null}
+        {say && <SpeakLine text={say} />}
       </span>
     </li>
   );
