@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import QuestionHeading from "@/components/a11y/QuestionHeading";
+import { useRevealNext } from "@/lib/a11y/useRevealNext";
 import Link from "next/link";
 import { ArrowLeft, RotateCcw, Volume2, X } from "lucide-react";
 import EnglishText from "@/components/EnglishText";
@@ -122,6 +124,10 @@ export default function KidsStationGame({
   const hebrewVoice = useHebrewVoice();
 
   const question = phase === "play" && questions ? questions[index] : null;
+  // The finish screen replaces the last question: move focus to its heading
+  // so the station's result is what gets read next.
+  const doneRef = useRef<HTMLHeadingElement>(null);
+  useRevealNext(phase === "done", doneRef);
   const meetWord = station.words[meetIndex];
 
   // Each new word is said aloud as it appears. On the very first card some
@@ -354,7 +360,7 @@ export default function KidsStationGame({
             <i aria-hidden="true" />
             ON AIR
           </p>
-          <h2 className="mt-3 text-2xl font-bold">{skipMeet ? "השידור הגדול עלה לאוויר!" : "התחנה משדרת!"}</h2>
+          <h2 ref={doneRef} tabIndex={-1} className="mt-3 text-2xl font-bold focus:outline-none">{skipMeet ? "השידור הגדול עלה לאוויר!" : "התחנה משדרת!"}</h2>
           <p className="mt-3 flex gap-2" dir="ltr" role="img" aria-label={`${result.stars} כוכבים מתוך 3`}>
             {[1, 2, 3].map((n) => (
               <span key={n} className={result.stars >= n ? "kids-star-land" : ""} style={{ animationDelay: `${n * 180}ms` }}>
@@ -429,6 +435,10 @@ export default function KidsStationGame({
       {top}
 
       <div key={`${question.kind}-${question.word.en}`} className="kids-enter">
+        {/* Each question replaces the last one, and the answer that had focus
+            goes with it: put focus here so the keyboard and screen reader
+            carry on into the new question instead of the top of the page. */}
+        <QuestionHeading label={`שאלה ${index + 1} מתוך ${questions?.length ?? 0}`} />
         <div className="mt-6 flex items-center justify-between gap-4">
           {/* Tall enough for the answer line, so nothing below jumps when it appears. */}
           <div className="flex-1 min-w-0 min-h-[4.25rem]">

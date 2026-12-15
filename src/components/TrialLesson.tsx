@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import QuestionHeading from "@/components/a11y/QuestionHeading";
+import { useRevealNext } from "@/lib/a11y/useRevealNext";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { CheckCircle2, XCircle, CornerDownLeft, Play, RotateCcw } from "lucide-react";
@@ -40,6 +42,13 @@ export default function TrialLesson({ lesson }: { lesson: TrialLessonData }) {
   const [answered, setAnswered] = useState<boolean | null>(null);
   const done = index >= total;
   const question = lesson.questions[index];
+  // Keyboard and screen reader path, as in the app's practice: after a wrong
+  // answer focus goes to "continue" (the answer it sat on is now disabled),
+  // and at the end to the summary heading.
+  const continueRef = useRef<HTMLButtonElement>(null);
+  const doneRef = useRef<HTMLHeadingElement>(null);
+  useRevealNext(answered === false, continueRef);
+  useRevealNext(done, doneRef);
   // The question components shuffle their options when they mount, which
   // the server can't match, so the stage renders only in the browser (the
   // page itself, the HUD and the level picker still come from the server).
@@ -88,6 +97,11 @@ export default function TrialLesson({ lesson }: { lesson: TrialLessonData }) {
     if (answered !== false) return;
     function onKey(e: KeyboardEvent) {
       const target = e.target as HTMLElement | null;
+      // The Enter that submitted a typed answer is still travelling up to
+      // window when this listener is added; taking it as "continue" skipped
+      // the correction before it was ever seen (same guard as the app's
+      // practice).
+      if (e.repeat || target?.tagName === "INPUT" || target?.tagName === "TEXTAREA") return;
       const onAnswer = !!target?.closest('[aria-label="תשובות"]');
       if (e.key === "Enter" && ((target?.tagName !== "BUTTON" && target?.tagName !== "A") || onAnswer)) {
         e.preventDefault();
@@ -113,7 +127,7 @@ export default function TrialLesson({ lesson }: { lesson: TrialLessonData }) {
     return (
       <section aria-labelledby="trial-done" className="lit-plate relative overflow-hidden rounded-lg border border-card-border p-6 sm:p-8">
         <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-primary" />
-        <h2 id="trial-done" className="text-2xl sm:text-3xl font-black tracking-tight">
+        <h2 id="trial-done" ref={doneRef} tabIndex={-1} className="text-2xl sm:text-3xl font-black tracking-tight focus:outline-none">
           סיימתם את שיעור הניסיון
         </h2>
         <p className="mt-2 text-lg">
@@ -207,6 +221,9 @@ export default function TrialLesson({ lesson }: { lesson: TrialLessonData }) {
         <div aria-hidden="true" className="h-72 rounded-lg border border-card-border bg-card animate-pulse" />
       ) : (
         <GameStage stageKey={question.id}>
+          {/* Not on the first question: on arrival the page above (the first
+              sentence to try) comes first, so focus must not jump past it. */}
+          {index > 0 && <QuestionHeading key={question.id} label={`שאלה ${index + 1} מתוך ${total}`} />}
           {question.type === "mcq" ? (
             <McqQuestion content={question.content} disabled={answered !== null} onSubmit={submit} instant />
           ) : (
@@ -239,9 +256,10 @@ export default function TrialLesson({ lesson }: { lesson: TrialLessonData }) {
 
           {answered === false && (
             <button
+              ref={continueRef}
               type="button"
               onClick={next}
-              className="game-press mt-4 inline-flex items-center gap-2 min-h-12 px-6 rounded-lg bg-primary text-primary-ink font-bold hover:bg-primary-hover transition-colors"
+              className="game-press mt-4 inline-flex items-center gap-2 min-h-12 px-6 rounded-lg bg-primary text-primary-ink font-bold hover:bg-primary-hover transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
               {index === total - 1 ? "לסיכום" : "להמשיך"}
               <CornerDownLeft size={16} aria-hidden="true" />
