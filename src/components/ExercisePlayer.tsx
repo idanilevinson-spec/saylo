@@ -10,6 +10,7 @@ import { correctAnswerLabel } from "@/lib/exercises/correctAnswerLabel";
 import { streakLabel } from "@/lib/format/streak";
 import FillBlankExplanation from "@/components/FillBlankExplanation";
 import DictationExplanation from "@/components/DictationExplanation";
+import SentenceAudioButtons from "@/components/SentenceAudioButtons";
 import type { FillBlankContent } from "@/types/exercises";
 import { playCorrectSound, playIncorrectSound, playCompleteSound } from "@/lib/sound/effects";
 import type { Exercise } from "@/types/database";
@@ -261,6 +262,11 @@ export default function ExercisePlayer({
                         <EnglishText className="inline-block font-bold">{correctAnswerLabel(exercise.type, exercise.content)}</EnglishText>
                       </p>
                       {wrongNote && <p className="mt-1 text-sm">{wrongNote}</p>}
+                      {exercise.type === "reorder" && (
+                        <div className="mt-2">
+                          <SentenceAudioButtons text={correctAnswerLabel(exercise.type, exercise.content)} />
+                        </div>
+                      )}
                     </>
                   )
                 )}

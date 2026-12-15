@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lessonLineDir } from "./GrammarLessonContent";
+import { lessonLineDir, speakableEnglish } from "./GrammarLessonContent";
 
 // Real lines from published grammar lessons.
 describe("lessonLineDir", () => {
@@ -39,5 +39,19 @@ describe("lessonLineDir", () => {
     });
     expect(lessonLineDir("must: חובה חזקה / הכרח:").endMark).toBe(false);
     expect(lessonLineDir("there is + יחיד או בלתי ספיר: There is a cat in the garden").endMark).toBe(false);
+  });
+});
+
+describe("speakableEnglish", () => {
+  it("reads an all-English example line", () => {
+    expect(speakableEnglish("I have a dog. The dog is very friendly.")).toBe("I have a dog. The dog is very friendly.");
+  });
+  it("reads only the English sentence before a Hebrew gloss", () => {
+    expect(speakableEnglish("I wish I had studied harder. (לא למדתי מספיק)")).toBe("I wish I had studied harder.");
+  });
+  it("never reads a Hebrew line, so a 'not correct' example is never heard as a model", () => {
+    expect(speakableEnglish("לא נכון: I am teacher.")).toBeNull();
+    expect(speakableEnglish("a לפני עיצור: a dog, a book, a car")).toBeNull();
+    expect(speakableEnglish("טעויות נפוצות")).toBeNull();
   });
 });

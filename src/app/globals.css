@@ -1,4 +1,8 @@
-@import "tailwindcss";
+/* Scan only src/ for class names. With the default (the whole project), the
+   untracked video and voice tooling folders at the root (tens of GB) were
+   scanned on every dev compile: 8 GB of memory, minutes per page, and a
+   Turbopack crash. Every file that uses Tailwind classes lives in src/. */
+@import "tailwindcss" source("../");
 @plugin "@tailwindcss/typography";
 
 /* Design world: "On Air" — your English gets corrected the moment it
