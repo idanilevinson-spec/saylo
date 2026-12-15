@@ -142,7 +142,7 @@ export default function AdminBillingPage() {
   const thisMonth = (docs ?? []).filter((d) => d.status === "issued" && new Date(d.paid_at) >= monthStart);
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px]">
+    <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_380px]">
       <section className="min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-bold text-lg">קבלות</h2>

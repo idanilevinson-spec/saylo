@@ -107,7 +107,7 @@ export default async function EnglishLevelTestPage() {
             {LEVELS.map((l) => {
               const c = catalog[l];
               return (
-                <li key={l} className="lit-plate grid gap-3 rounded-lg border border-card-border bg-card p-4 sm:grid-cols-[7rem_1fr_auto] sm:items-center">
+                <li key={l} className="lit-plate grid grid-cols-1 gap-3 rounded-lg border border-card-border bg-card p-4 sm:grid-cols-[7rem_1fr_auto] sm:items-center">
                   <p className="flex items-baseline gap-2">
                     <Link href={`/english-level/${l.toLowerCase()}`} className="chyron text-4xl leading-none text-primary hover:underline" dir="ltr">
                       {l}

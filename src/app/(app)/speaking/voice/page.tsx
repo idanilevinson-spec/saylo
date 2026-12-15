@@ -171,7 +171,7 @@ export default function VoiceConversationHubPage() {
                   </div>
                 </div>
 
-                <div className="mt-4 grid sm:grid-cols-2 gap-3">
+                <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {group.items.map((s, i) => (
                     <motion.button
                       key={s.id}

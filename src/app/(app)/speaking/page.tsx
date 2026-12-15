@@ -324,7 +324,7 @@ export default function SpeakingPage() {
                 maskImage: "linear-gradient(to bottom, black, transparent 85%)",
               }}
             />
-            <div className="relative grid gap-6 p-6 sm:p-8 md:grid-cols-[1fr_auto] md:items-center">
+            <div className="relative grid grid-cols-1 gap-6 p-6 sm:p-8 md:grid-cols-[1fr_auto] md:items-center">
               <div>
                 <p className="inline-flex items-center gap-2 rounded-md bg-primary-ink/12 px-2.5 py-1">
                   <span className="live-dot h-2 w-2 rounded-full bg-primary-ink" aria-hidden="true" />

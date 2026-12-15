@@ -146,7 +146,7 @@ function UnitRow({ progress, current }: { progress: UnitProgress; current: boole
           {status === "started" && <span className="text-xs font-bold text-primary-hover">בתהליך</span>}
         </span>
         <span className="mt-0.5 block text-sm text-muted leading-relaxed">{unit.goalHe}</span>
-        <span className="mt-2.5 flex items-center gap-2.5 text-xs text-muted tabular-nums">
+        <span className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted tabular-nums">
           <StepTrack progress={progress} />
           <span>
             {progress.done} מתוך {progress.total} הושלמו

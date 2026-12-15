@@ -185,7 +185,7 @@ export default function BagrutOralExam() {
           {sim && step === "a-choose" && (
             <div>
               <p className="text-muted">שני נושאים. בוחרים אחד ועונים רק על השאלות שלו.</p>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {sim.partA.map((t) => (
                   <button
                     key={t.id}

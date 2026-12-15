@@ -131,7 +131,7 @@ export default function AdminVocabularyPage() {
   const selectedTopic = topics?.find((t) => t.id === selectedTopicId) ?? null;
 
   return (
-    <div className="grid lg:grid-cols-[minmax(0,320px)_1fr] gap-6 items-start">
+    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,320px)_1fr] gap-6 items-start">
       <div className="bg-card border border-card-border rounded-lg p-5">
         <div className="flex items-center justify-between">
           <h2 className="font-bold">נושאים</h2>
@@ -324,7 +324,7 @@ function ItemFormFields({
 }) {
   return (
     <div className="mt-3 p-3 rounded-lg bg-background-2 space-y-2">
-      <div className="grid sm:grid-cols-2 gap-2">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         <input
           aria-label="Word"
           value={form.headword}

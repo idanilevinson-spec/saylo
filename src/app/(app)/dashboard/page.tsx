@@ -207,10 +207,10 @@ export default function DashboardPage() {
   const firstSteps = showFirstStepsOnly(stats?.totalXp ?? null, !!plan?.overall);
 
   const practiceNow = (
-    <div className="mt-10 grid lg:grid-cols-[1.1fr_1fr] gap-3">
+    <div className="mt-10 grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-3">
       <DailyGoal profileId={profile.id} todayXp={todayXp} />
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-1 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
         {FEATURED_MODULES.map((m) => (
           <div key={m.title}>
             <Link

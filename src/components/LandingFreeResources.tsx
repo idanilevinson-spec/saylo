@@ -20,7 +20,7 @@ export default function LandingFreeResources({ grammarTopics, words }: { grammar
           אפשר להציץ גם בלי חשבון
         </h2>
         <p className="mt-2 max-w-xl text-muted leading-relaxed">ההסברים והמילים שבאפליקציה פתוחים לכולם. התרגול, החזרה והמורה מחכים אחרי ההרשמה.</p>
-        <ul className="mt-6 grid gap-2 sm:grid-cols-2">
+        <ul className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-2">
           {items.map((item, i) => (
             <li key={item.href} className="reveal-item" style={{ "--col": i % 2 } as CSSProperties}>
               <Link

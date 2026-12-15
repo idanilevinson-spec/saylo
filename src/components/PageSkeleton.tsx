@@ -19,7 +19,7 @@ export default function PageSkeleton() {
         <Block className="mt-4 h-9 w-44" />
         <div className="mt-3 h-4 w-full max-w-md rounded bg-background-2" />
         <div className="mt-2 h-4 w-2/3 max-w-sm rounded bg-background-2" />
-        <div className="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {Array.from({ length: 6 }, (_, i) => (
             <div key={i} className="h-28 rounded-lg border border-card-border bg-card" />
           ))}

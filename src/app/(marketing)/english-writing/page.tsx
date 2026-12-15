@@ -83,7 +83,7 @@ export default async function EnglishWritingPage() {
                   </span>
                   <span className="text-lg font-black">{CEFR_NAME_HE[level]}</span>
                 </h2>
-                <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+                <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {list.map((p, n) => (
                     <li key={p.id} style={{ "--col": n % 2 } as CSSProperties} className="reveal-item lit-plate flex flex-col rounded-lg border border-card-border bg-card px-4 py-3.5">
                       <p className="font-bold">{p.title_he}</p>

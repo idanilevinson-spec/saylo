@@ -70,7 +70,7 @@ export default async function EnglishGrammarIndex() {
                   </span>
                   <span className="text-lg font-black">{CEFR_NAME_HE[level]}</span>
                 </h2>
-                <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {list.map((t, n) => (
                     <li key={t.slug} className="reveal-item" style={{ "--col": n % 2 } as CSSProperties}>
                       <Link

@@ -64,7 +64,7 @@ export default function LandingProductTour() {
 
   return (
     <section aria-labelledby="tour-title" className="relative overflow-hidden bg-background-2 px-4 py-20 sm:py-24">
-      <div className="max-w-6xl mx-auto grid gap-8 lg:gap-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+      <div className="max-w-6xl mx-auto grid grid-cols-1 gap-8 lg:gap-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
         {/* min-w-0: the tab row scrolls sideways on phones instead of
             stretching the column past the screen. */}
         <div className="min-w-0">

@@ -104,7 +104,7 @@ export default async function EnglishIdiomsPage() {
                     {CEFR_NAME_HE[level]}
                   </span>
                 </h2>
-                <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+                <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {list.map((i, n) => (
                     <div
                       key={i.phrase}

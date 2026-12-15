@@ -216,7 +216,7 @@ export default function SignupForm() {
     "game-press flex items-center justify-center gap-2 w-full min-h-12 px-4 rounded-lg border border-card-border bg-background font-bold hover:bg-background-2 transition-[background-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2";
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-12 sm:py-16 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:items-start">
+    <div className="max-w-5xl mx-auto px-4 py-12 sm:py-16 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:items-start">
       {/* What happens after this form — the next ten minutes, not a pitch. */}
       <aside className="rise-in lg:order-2 lg:pt-4">
         <h1 className="text-3xl sm:text-4xl font-black tracking-tight">יוצרים חשבון</h1>

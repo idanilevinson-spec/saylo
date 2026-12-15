@@ -45,7 +45,7 @@ export default function OralResults({
             <span className="text-muted">מתוך 100</span>
           </p>
         )}
-        <ul className="mt-4 grid gap-2 sm:grid-cols-3 text-sm">
+        <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3 text-sm">
           {(["A", "B", "C"] as OralPart[]).map((part) => {
             const partSets = sets.filter((s) => s.part === part);
             const done = partSets.every((s) => s.result.status === "ok");
@@ -163,7 +163,7 @@ function SetCard({ set, onRetry }: { set: GradedSet; onRetry: (setId: string) =>
             ))}
           </dl>
 
-          <div className="mt-6 grid gap-4 lg:grid-cols-2">
+          <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
             <div>
               <h4 className="text-sm font-bold">מה אמרתם</h4>
               <EnglishText as="p" className="mt-1.5 rounded-lg bg-background-2 px-4 py-3 text-sm leading-relaxed">

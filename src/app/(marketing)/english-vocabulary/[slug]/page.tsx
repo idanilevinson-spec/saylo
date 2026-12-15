@@ -97,7 +97,7 @@ export default async function EnglishVocabularyTopic({ params }: { params: Promi
           </p>
         </header>
 
-        <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+        <ul className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {topic.words.map((w) => (
             <li key={w.id}>
               <WordCard item={w} withRecorder={false} />

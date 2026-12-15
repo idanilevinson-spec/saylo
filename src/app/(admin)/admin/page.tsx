@@ -82,7 +82,7 @@ export default function AdminOverviewPage() {
 
   return (
     <div>
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <MetricCard label="משתמשים רשומים" value={String(metrics.totalUsers)} href="/admin/users" />
         <MetricCard label="הרשמות ב-7 ימים אחרונים" value={String(metrics.signupsLast7Days)} href="/admin/users" />
         <MetricCard

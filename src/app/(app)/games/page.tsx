@@ -313,7 +313,7 @@ export default function GamesHubPage() {
           </h2>
           <p className="text-sm text-muted">לא משחק, אבל באותן מילים</p>
         </div>
-        <div className="mt-3 grid sm:grid-cols-2 gap-3">
+        <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
           <StudyLink
             href="/games/learn"
             icon={GraduationCap}

@@ -63,7 +63,7 @@ export default function TodayAtLevel({ plan, level }: { plan: LevelPlan; level: 
             maskImage: "linear-gradient(to left, black, transparent 75%)",
           }}
         />
-        <div className="relative grid gap-6 p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center">
+        <div className="relative grid grid-cols-1 gap-6 p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center">
           <div className="flex items-start gap-5">
             <div className="shrink-0 text-center">
               <span className="chyron block text-7xl sm:text-8xl leading-[0.85]" dir="ltr">

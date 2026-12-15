@@ -43,7 +43,7 @@ export default function LearnPage() {
     return (
       <div className="max-w-4xl mx-auto px-4 pt-10 pb-16">
         <div className="h-24 rounded-lg bg-background-2 animate-pulse" />
-        <div className="mt-8 grid sm:grid-cols-2 gap-3">
+        <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="h-24 rounded-lg bg-background-2 animate-pulse" />
           ))}

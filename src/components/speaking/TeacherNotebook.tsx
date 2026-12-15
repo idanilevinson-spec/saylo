@@ -90,7 +90,7 @@ export default function TeacherNotebook({
 
   if (week === null || last === undefined) {
     return (
-      <div className="mt-12 grid gap-3 md:grid-cols-2" aria-hidden="true">
+      <div className="mt-12 grid grid-cols-1 gap-3 md:grid-cols-2" aria-hidden="true">
         <div className="h-48 rounded-lg bg-background-2 animate-pulse" />
         <div className="h-48 rounded-lg bg-background-2 animate-pulse" />
       </div>
@@ -118,7 +118,7 @@ export default function TeacherNotebook({
         )}
       </div>
 
-      <div className="mt-4 grid gap-3 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         {/* This week, as a level meter: one bar per day. */}
         <div className="lit-plate rounded-lg border border-card-border bg-card p-5">
           <p className="flex items-baseline justify-between gap-2">
@@ -239,7 +239,7 @@ export default function TeacherNotebook({
 
       {/* Recurring Hebrew-transfer patterns, only when the coach has enough evidence. */}
       {shownPatterns.length > 0 && (
-        <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+        <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {shownPatterns.map((def) => (
             <li key={def.code}>
               <Link
