@@ -20,6 +20,7 @@ import { startAttempt } from "@/lib/exercises/recordAttempt";
 import { correctAnswerLabel } from "@/lib/exercises/correctAnswerLabel";
 import { reviewLine } from "@/lib/exercises/reviewLine";
 import { awardXp } from "@/lib/gamification/xp";
+import { useRevealNext } from "@/lib/a11y/useRevealNext";
 import { playCompleteSound, playCorrectSound, playIncorrectSound } from "@/lib/sound/effects";
 import { UNIT_CHECK_PASS, UNIT_CHECK_XP, UNIT_CHECK_XP_PREFIX } from "@/lib/content/course";
 import { getUnitCheckExercises } from "@/lib/content/courseProgress";
@@ -67,6 +68,10 @@ export default function UnitCheckPage() {
   const finished = questions !== null && total > 0 && index >= total;
   const correct = results.filter((r) => r === "correct").length;
   const passed = finished && correct / total >= UNIT_CHECK_PASS;
+  // The result replaces the last question: focus its heading, so the
+  // keyboard and screen reader land on how it went, not the top of the page.
+  const resultRef = useRef<HTMLHeadingElement>(null);
+  useRevealNext(finished, resultRef);
 
   // Record a pass once; a unit already passed isn't awarded again.
   useEffect(() => {
@@ -131,7 +136,7 @@ export default function UnitCheckPage() {
         >
           <IconBadge icon={passed ? Trophy : RotateCcw} tone={passed ? "success" : "accent"} />
         </motion.div>
-        <h1 className="text-3xl font-black tracking-tight">{passed ? "היחידה הושלמה" : percent >= 60 ? "כמעט שם" : "עוד קצת תרגול"}</h1>
+        <h1 ref={resultRef} tabIndex={-1} className="text-3xl font-black tracking-tight focus:outline-none">{passed ? "היחידה הושלמה" : percent >= 60 ? "כמעט שם" : "עוד קצת תרגול"}</h1>
         <p className="mt-2 text-lg font-bold">{progress.unit.titleHe}</p>
         <p className="mt-4 text-muted tabular-nums">
           {correct} מתוך {total} נכונות ({percent}%).{" "}

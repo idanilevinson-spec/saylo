@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { CheckCircle2, RotateCcw, ChevronLeft, ChevronRight, Keyboard, CalendarClock } from "lucide-react";
@@ -9,6 +10,7 @@ import ReminderOptIn from "@/components/dashboard/ReminderOptIn";
 import { tomorrowLines } from "@/lib/exercises/tomorrow";
 import { getActiveUnit, nextStepHref, pathInUnit } from "@/lib/content/courseSession";
 import { startRetry, summarize, type PracticeRun } from "@/lib/exercises/practiceSession";
+import { useRevealNext } from "@/lib/a11y/useRevealNext";
 
 // The end of a practice set: how it went, what was missed and what the right
 // answer was, a short pass over the mistakes right away (the moment they are
@@ -26,6 +28,12 @@ export default function PracticeSummary({
   backLabel: string;
 }) {
   const router = useRouter();
+  // This appears in place of "next" once the last answer is in. The answer
+  // control that held focus is now disabled, so focus would fall to the top
+  // of the page: move it to the heading instead, so a keyboard user lands on
+  // the summary and its buttons and a screen reader announces the set is done.
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useRevealNext(true, headingRef);
   const unit = (() => {
     const active = getActiveUnit();
     return active && pathInUnit(backHref, active.paths) ? active : null;
@@ -42,7 +50,7 @@ export default function PracticeSummary({
     return (
       <section aria-labelledby="practice-done" className="mt-6 border-t border-card-border pt-5">
         <CheckCircle2 size={34} aria-hidden="true" className="text-success" />
-        <h2 id="practice-done" className="mt-2 text-xl font-black tracking-tight">
+        <h2 id="practice-done" ref={headingRef} tabIndex={-1} className="mt-2 text-xl font-black tracking-tight scroll-mt-4 focus:outline-none">
           {fixed === total ? "תיקנתם את כל הטעויות" : "סיימתם את החזרה על הטעויות"}
         </h2>
         <p className="mt-1 text-muted">
@@ -70,7 +78,7 @@ export default function PracticeSummary({
   return (
     <section aria-labelledby="practice-done" className="mt-6 border-t border-card-border pt-5">
       <CheckCircle2 size={34} aria-hidden="true" className="text-success" />
-      <h2 id="practice-done" className="mt-2 text-xl font-black tracking-tight">
+      <h2 id="practice-done" ref={headingRef} tabIndex={-1} className="mt-2 text-xl font-black tracking-tight scroll-mt-4 focus:outline-none">
         סיימתם את התרגול {withPrefix("ב", backLabel)}
       </h2>
       {s && s.answered > 0 && (
