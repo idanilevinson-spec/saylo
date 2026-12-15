@@ -117,7 +117,9 @@ export default function KidsMap({ progress, stationHref = (slug) => `/games/kids
           <h1 className="text-2xl font-bold leading-tight">מסע התחנות</h1>
           <p className="text-sm text-muted">שש תחנות, שש מילים בכל אחת. מקשיבים, רואים ובוחרים.</p>
         </div>
-        <p className="shrink-0 flex items-center gap-1.5" aria-label={`${stars} כוכבים מתוך ${maxStars}`}>
+        <p className="shrink-0 flex items-center gap-1.5">
+          {/* A label on a plain <p> isn't read; the count is said as text instead. */}
+          <span className="sr-only">{`${stars} כוכבים מתוך ${maxStars}`}</span>
           <Star on size={26} />
           <span aria-hidden="true" className="chyron text-3xl tabular-nums leading-none pt-1">
             {stars}
