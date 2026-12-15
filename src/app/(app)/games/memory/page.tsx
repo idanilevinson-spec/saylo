@@ -215,7 +215,7 @@ function MemoryGamePage({ onReplay }: { onReplay: () => void }) {
                   ) : (
                     <span className="text-sm sm:text-base">{card.label}</span>
                   )}
-                  <span className="text-[10px] font-medium text-muted">{card.isEnglish ? "English" : "עברית"}</span>
+                  <span className="text-xs font-medium text-muted">{card.isEnglish ? "English" : "עברית"}</span>
                 </div>
               </motion.div>
             </button>
