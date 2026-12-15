@@ -268,7 +268,7 @@ export default function PricingCards() {
             תנאי השימוש
           </Link>{" "}
           וב
-          <Link href="/refunds" className="text-primary hover:underline">
+          <Link href="/refunds" className="text-primary underline underline-offset-2">
             מדיניות הביטולים וההחזרים
           </Link>
           .
@@ -314,7 +314,7 @@ export default function PricingCards() {
               מדיניות פרטיות
             </a>
             {" · "}
-            <a href="/refunds" className="text-primary hover:underline">
+            <a href="/refunds" className="text-primary underline underline-offset-2">
               ביטולים והחזרים
             </a>
           </p>

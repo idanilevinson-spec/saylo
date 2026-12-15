@@ -414,7 +414,7 @@ function ScorePill({ label, value, highlight }: { label: string; value: number; 
       }`}
     >
       <p className="font-bold">{value}</p>
-      <p className={`text-[10px] ${highlight ? "opacity-90" : "text-muted"}`}>{label}</p>
+      <p className={`text-xs ${highlight ? "" : "text-muted"}`}>{label}</p>
     </div>
   );
 }

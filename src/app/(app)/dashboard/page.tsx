@@ -315,11 +315,15 @@ export default function DashboardPage() {
               badge={
                 stats.freezeCount > 0 ? (
                   <span
-                    className="flex items-center gap-0.5 text-[10px] text-primary"
+                    className="flex items-center gap-0.5 text-xs text-primary"
                     title={`${stats.freezeCount} ${stats.freezeCount === 1 ? "הקפאת רצף זמינה" : "הקפאות רצף זמינות"}. שומרת על הרצף אם מפספסים יום אחד`}
                   >
-                    <Snowflake size={10} />
-                    {stats.freezeCount}
+                    {/* The title is a mouse-only tooltip; phones and screen readers get the words. */}
+                    <Snowflake size={12} aria-hidden="true" />
+                    <span aria-hidden="true">{stats.freezeCount}</span>
+                    <span className="sr-only">
+                      {stats.freezeCount === 1 ? "הקפאת רצף אחת זמינה" : `${stats.freezeCount} הקפאות רצף זמינות`}. שומרת על הרצף אם מפספסים יום אחד
+                    </span>
                   </span>
                 ) : null
               }
@@ -407,7 +411,7 @@ function StatField({
         {value}
       </span>
       {badge}
-      <span className="mt-0.5 text-[11px] text-muted">{label}</span>
+      <span className="mt-0.5 text-xs text-muted">{label}</span>
     </div>
   );
 }

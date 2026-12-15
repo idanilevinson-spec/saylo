@@ -77,12 +77,12 @@ export default async function TryPage({ searchParams }: PageProps) {
                 href={`/try?level=${t.key}`}
                 scroll={false}
                 aria-current={active ? "page" : undefined}
-                className={`game-press inline-flex min-h-10 items-center gap-2 rounded-lg border px-3.5 text-sm font-bold transition-colors ${
+                className={`game-press inline-flex min-h-11 items-center gap-2 rounded-lg border px-3.5 text-sm font-bold transition-colors ${
                   active ? "border-primary bg-primary text-primary-ink" : "border-card-border bg-card hover:border-primary/50"
                 }`}
               >
                 {t.labelHe}
-                <span className="font-content text-xs opacity-80" dir="ltr">
+                <span className="font-content text-xs" dir="ltr">
                   {t.level}
                 </span>
               </Link>
