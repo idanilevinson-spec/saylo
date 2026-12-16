@@ -56,13 +56,25 @@ export default function LandingHero() {
               <EnglishText as="p" className="chyron mt-3 text-lg sm:text-2xl text-primary-hover">
                 The English you always wanted.
               </EnglishText>
-              <p className="mt-5 max-w-xl text-muted leading-relaxed">
-                תרגול לפי מבנה שאלוני הבגרות (3, 4 ו-5 יח״ל), כולל סימולציה של הבחינה בעל פה, ומסלול אנגלית מלא מהרמה
-                שלכם. מתחילים במשפט אחד: כתבו אותו באנגלית והמורה יתקן, עוד לפני ההרשמה.
-              </p>
-              <p className="mt-3 max-w-xl text-muted leading-relaxed">
-                מתאים גם לילדים, עם עולם משחקים משלהם: תמונות, קול ומשימות קצרות. ולצד כל אלה, מורה AI שמתרגלים איתו
-                בכתב ובעל פה.
+              {/* What Saylo is, in three short lines the eye can catch,
+                  in the foreground colour (not muted): the lead word of
+                  each line in bold. */}
+              <ul className="mt-6 max-w-xl space-y-2.5 text-base sm:text-lg leading-relaxed text-foreground">
+                <li>
+                  <strong className="font-extrabold">מורה פרטי AI, בכתב ובעל פה.</strong> מתכוננים איתו לבגרות, או
+                  פשוט משוחחים בחופשיות ומרחיבים את האנגלית.
+                </li>
+                <li>
+                  <strong className="font-extrabold">הכנה לבגרות</strong> לפי מבנה השאלונים (3, 4 ו-5 יח״ל), כולל
+                  סימולציה של הבחינה בעל פה.
+                </li>
+                <li>
+                  <strong className="font-extrabold">גם לילדים:</strong> עולם משחקים משלהם, עם תמונות, קול ומשימות
+                  קצרות.
+                </li>
+              </ul>
+              <p className="mt-4 max-w-xl text-sm sm:text-base text-muted leading-relaxed">
+                מתחילים במשפט אחד: כתבו אותו באנגלית, והמורה יתקן עוד לפני ההרשמה.
               </p>
 
               <div className="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
