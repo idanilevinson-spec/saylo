@@ -7,6 +7,7 @@ import { CheckCircle2, XCircle, Clock, Volume2, X, CornerDownLeft, type LucideIc
 import EnglishText from "@/components/EnglishText";
 import { speak } from "@/lib/speech/browserTts";
 import MixedText from "@/components/MixedText";
+import { partOfSpeechHe } from "@/lib/vocabulary/partOfSpeech";
 
 // The shared pieces every vocabulary game is built from, so the games read
 // as one set: the same top bar, the same answer buttons, the same word card
@@ -84,7 +85,7 @@ export function GameHud({
               </span>
             </span>
             {showScoreLabel && (
-              <span aria-hidden="true" className="block text-[11px] text-muted leading-none mt-0.5">
+              <span aria-hidden="true" className="block text-xs text-muted leading-none mt-0.5">
                 {scoreLabel}
               </span>
             )}
@@ -243,23 +244,6 @@ export interface WordInfo {
   partOfSpeech?: string | null;
 }
 
-const POS_HE: Record<string, string> = {
-  noun: "שם עצם",
-  verb: "פועל",
-  adjective: "שם תואר",
-  adverb: "תואר הפועל",
-  preposition: "מילת יחס",
-  pronoun: "כינוי גוף",
-  conjunction: "מילת חיבור",
-  phrase: "ביטוי",
-  "phrasal verb": "פועל צירופי",
-  idiom: "ניב",
-  expression: "ביטוי",
-  determiner: "מילת יידוע",
-  "modal verb": "פועל עזר",
-  number: "מספר",
-  interjection: "מילת קריאה",
-};
 
 // The example with the word itself in bold, so the eye lands on it. A
 // phrase is matched whole ("gets up", not just "gets"), with the first word
@@ -327,7 +311,7 @@ export function WordReveal({ word, verdict, compact = false, onNext, nextLabel =
   const good = verdict === "correct";
   const VerdictIcon = good ? CheckCircle2 : verdict === "timeout" ? Clock : XCircle;
   const verdictText = good ? "נכון!" : verdict === "timeout" ? "נגמר הזמן" : "לא בדיוק. זו המילה:";
-  const pos = word.partOfSpeech ? (POS_HE[word.partOfSpeech.toLowerCase()] ?? word.partOfSpeech) : null;
+  const pos = partOfSpeechHe(word.partOfSpeech);
 
   return (
     <motion.div

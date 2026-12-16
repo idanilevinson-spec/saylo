@@ -328,7 +328,7 @@ export default function SpeakingPage() {
               <div>
                 <p className="inline-flex items-center gap-2 rounded-md bg-primary-ink/12 px-2.5 py-1">
                   <span className="live-dot h-2 w-2 rounded-full bg-primary-ink" aria-hidden="true" />
-                  <span className="chyron text-sm tracking-wide">On air</span>
+                  <span lang="en" className="chyron text-sm tracking-wide">On air</span>
                 </p>
                 <h1 id="studio-title" className="mt-4 text-3xl sm:text-4xl font-black tracking-tight leading-[1.05]">
                   המורה שלכם מוכן לדבר
@@ -372,7 +372,7 @@ export default function SpeakingPage() {
                   <StudioMeter />
                   <p className="mt-3 flex items-center justify-between gap-6 text-xs font-bold text-primary-ink/90">
                     <span>המורה של Saylo</span>
-                    <span className="chyron tracking-wide">Live</span>
+                    <span lang="en" className="chyron tracking-wide">Live</span>
                   </p>
                 </div>
                 {/* What the teacher actually does — tags pinned to the monitor */}

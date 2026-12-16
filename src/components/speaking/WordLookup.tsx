@@ -7,6 +7,7 @@ import SpeakButton from "@/components/SpeakButton";
 import { supabase } from "@/lib/supabase/browserClient";
 import { useAuth } from "@/context/AuthProvider";
 import type { WordLookupResult } from "@/lib/ai/prompts/wordLookup";
+import { partOfSpeechHe } from "@/lib/vocabulary/partOfSpeech";
 
 // Tap any word in the teacher's message to see what it means there, hear
 // it, and (when it is in Saylo's vocabulary) add it to the learner's
@@ -112,13 +113,6 @@ export function useWordLookup() {
   return { state, lookup, addToMyWords, close };
 }
 
-const POS_HE: Record<string, string> = {
-  noun: "שם עצם",
-  verb: "פועל",
-  adjective: "שם תואר",
-  adverb: "תואר הפועל",
-  phrase: "ביטוי",
-};
 
 export function WordCard({
   state,
@@ -144,8 +138,8 @@ export function WordCard({
           {state.status === "ready" && (
             <p className="mt-0.5">
               <span className="font-medium">{state.result.translationHe}</span>
-              {state.result.partOfSpeech && POS_HE[state.result.partOfSpeech] && (
-                <span className="text-sm text-muted"> · {POS_HE[state.result.partOfSpeech]}</span>
+              {partOfSpeechHe(state.result.partOfSpeech) && (
+                <span className="text-sm text-muted"> · {partOfSpeechHe(state.result.partOfSpeech)}</span>
               )}
             </p>
           )}

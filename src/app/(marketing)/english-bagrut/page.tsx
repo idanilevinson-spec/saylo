@@ -12,6 +12,7 @@ import { BAGRUT_SKILLS, BAGRUT_SKILL_KIND_LABEL, type BagrutSkillKind } from "@/
 import { TRIAL_DAYS } from "@/lib/subscriptions/plans";
 import { ORAL_EXAM_MINUTES, PART_POINTS, partName, type OralPart } from "@/lib/bagrut/oralRules";
 import { PAID_SIMULATIONS_PER_DAY, TRIAL_SIMULATIONS } from "@/lib/bagrut/oralAllowance";
+import MixedText from "@/components/MixedText";
 
 const ORAL_PARTS: [OralPart, string][] = [
   ["A", "שני נושאים אישיים. בוחרים אחד ועונים על השאלות שלו."],
@@ -193,7 +194,7 @@ export default function EnglishBagrutPage() {
                   <ul className="mt-2 space-y-2">
                     {skills.map((s) => (
                       <li key={s.slug} className="text-sm leading-relaxed">
-                        <span className="font-bold">{s.titleHe}:</span> <span className="text-muted">{s.summaryHe}</span>
+                        <span className="font-bold">{s.titleHe}:</span> <span className="text-muted"><MixedText>{s.summaryHe}</MixedText></span>
                       </li>
                     ))}
                   </ul>

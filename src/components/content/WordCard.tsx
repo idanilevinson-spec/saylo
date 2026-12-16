@@ -2,17 +2,8 @@ import type { ReactNode } from "react";
 import SpeakButton from "@/components/SpeakButton";
 import PronunciationRecorder from "@/components/PronunciationRecorder";
 import type { VocabularyItem } from "@/types/database";
+import { partOfSpeechHe } from "@/lib/vocabulary/partOfSpeech";
 
-const POS_HE: Record<string, string> = {
-  noun: "שם עצם",
-  verb: "פועל",
-  adjective: "תואר",
-  adverb: "תואר הפועל",
-  preposition: "מילת יחס",
-  conjunction: "מילת חיבור",
-  pronoun: "כינוי",
-  phrase: "צירוף",
-};
 
 // The word, bold, inside its own example — matching the start of each
 // word ("resigned" for "resign", "fries" won't match "fry", that's fine).
@@ -40,7 +31,7 @@ function highlight(example: string, headword: string): ReactNode {
 // each shown once, with listening and speaking right there. Public pages
 // pass withRecorder={false}: pronunciation scoring needs a signed-in user.
 export default function WordCard({ item, withRecorder = true }: { item: VocabularyItem; withRecorder?: boolean }) {
-  const pos = item.part_of_speech ? (POS_HE[item.part_of_speech] ?? item.part_of_speech) : null;
+  const pos = partOfSpeechHe(item.part_of_speech);
   return (
     <article className="lit-plate flex h-full flex-col rounded-lg border border-card-border bg-card p-4 sm:p-5">
       <header className="flex items-start justify-between gap-4">

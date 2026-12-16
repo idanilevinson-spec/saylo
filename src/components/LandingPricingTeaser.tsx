@@ -22,7 +22,7 @@ export default function LandingPricingTeaser() {
           <h2 className="mt-3 text-2xl sm:text-3xl font-black tracking-tight">{TRIAL_DAYS} ימים חינם, בלי התחייבות</h2>
 
           <div className="caption-stack mt-5 items-center">
-            <p className="caption-track-en text-muted">
+            <p lang="en" className="caption-track-en text-muted">
               then{" "}
               <EnglishText as="span" className="font-bold text-primary">
                 ₪{monthlyEquivalent(bestValue)}
