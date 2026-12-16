@@ -118,6 +118,8 @@ export default function LoginForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? "login-error" : undefined}
               className="w-full px-4 py-2.5 rounded-lg border border-card-border bg-background focus:outline-none focus:ring-2 focus:ring-primary/40"
             />
           </div>
@@ -129,6 +131,8 @@ export default function LoginForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? "login-error" : undefined}
             />
           </div>
 
@@ -138,7 +142,7 @@ export default function LoginForm() {
               והסיסמה שבחרתם.
             </p>
           )}
-          {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+          {error && <p id="login-error" role="alert" className="text-sm text-danger">{error}</p>}
 
           <div className="text-left">
             <Link href="/reset-password" className="text-sm text-primary">

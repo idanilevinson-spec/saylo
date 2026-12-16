@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { supabase } from "@/lib/supabase/browserClient";
 import { EMAIL_INPUT } from "@/lib/utils/inputProps";
+import { authErrorHe } from "@/lib/auth/authErrorHe";
 
 export default function ResetPasswordForm() {
   const [email, setEmail] = useState("");
@@ -22,7 +23,7 @@ export default function ResetPasswordForm() {
     });
 
     if (resetError) {
-      setError(resetError.message);
+      setError(authErrorHe(resetError.message));
       setLoading(false);
       return;
     }
@@ -64,11 +65,13 @@ export default function ResetPasswordForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? "reset-error" : undefined}
               className="w-full px-4 py-2.5 rounded-lg border border-card-border bg-background focus:outline-none focus:ring-2 focus:ring-primary/40"
             />
           </div>
 
-          {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+          {error && <p id="reset-error" role="alert" className="text-sm text-danger">{error}</p>}
 
           <motion.button
             whileHover={{ scale: 1.02 }}
