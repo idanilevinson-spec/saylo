@@ -15,6 +15,7 @@ import HeartsGate from "@/components/HeartsGate";
 import IconBadge from "@/components/IconBadge";
 import EnglishText from "@/components/EnglishText";
 import { GameHud, WordReveal, type RoundResult } from "@/components/games/GameKit";
+import { useTimeFactor } from "@/lib/a11y/timeFactor";
 
 const WAVE_SIZE = 5;
 const WAVE_COUNT = 4;
@@ -151,10 +152,10 @@ function WordCatchPage({ onReplay }: { onReplay: () => void }) {
 
   const waveIndex = Math.floor(round / WAVE_SIZE);
   const roundInWave = round % WAVE_SIZE;
-  const fallSeconds = Math.max(
-    MIN_FALL_SECONDS,
-    START_FALL_SECONDS - waveIndex * WAVE_SPEED_STEP - roundInWave * ROUND_FALL_STEP
-  );
+  // Extra time (accessibility menu) slows every fall by the same factor.
+  const fallSeconds =
+    Math.max(MIN_FALL_SECONDS, START_FALL_SECONDS - waveIndex * WAVE_SPEED_STEP - roundInWave * ROUND_FALL_STEP) *
+    useTimeFactor();
 
   useEffect(() => {
     if (!profile) return;
