@@ -76,10 +76,14 @@ export default function ReorderQuestion({ content, disabled, onSubmit }: Reorder
             type="button"
             disabled={disabled}
             onClick={(e) => unpick(i, e.detail === 0)}
-            aria-label={`הסירו את המילה ${c.tokens[tokenIndex]} מהמשפט`}
             className="min-h-11 px-3.5 rounded-lg bg-primary text-primary-ink hover:bg-primary-hover transition-[background-color,transform] duration-150 disabled:hover:bg-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 active:scale-[0.98]"
           >
+            {/* The instruction is hidden text rather than an aria-label: an
+                aria-label can't mark the word as English, so the screen
+                reader said it in its Hebrew voice. */}
+            <span className="sr-only">הסירו את המילה </span>
             <EnglishText>{c.tokens[tokenIndex]}</EnglishText>
+            <span className="sr-only"> מהמשפט</span>
           </button>
         ))}
       </div>
@@ -99,10 +103,11 @@ export default function ReorderQuestion({ content, disabled, onSubmit }: Reorder
               type="button"
               disabled={disabled}
               onClick={(e) => pick(tokenIndex, at, e.detail === 0)}
-              aria-label={`הוסיפו את המילה ${c.tokens[tokenIndex]} למשפט`}
               className="min-h-11 px-3.5 rounded-lg border border-card-border bg-card hover:border-primary/40 transition-[border-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 active:scale-[0.98]"
             >
+              <span className="sr-only">הוסיפו את המילה </span>
               <EnglishText>{c.tokens[tokenIndex]}</EnglishText>
+              <span className="sr-only"> למשפט</span>
             </button>
           ))}
       </div>

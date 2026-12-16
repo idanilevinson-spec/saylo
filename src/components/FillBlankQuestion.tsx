@@ -54,7 +54,7 @@ export default function FillBlankQuestion({ content, disabled, onSubmit }: FillB
   return (
     <div>
       <p className="font-medium text-lg mb-3">השלימו את החלק החסר במשפט</p>
-      <p dir="ltr" className="font-content text-lg leading-relaxed text-left">
+      <p dir="ltr" lang="en" className="font-content text-lg leading-relaxed text-left">
         {before}
         {typedMode ? (
           <input
@@ -77,6 +77,7 @@ export default function FillBlankQuestion({ content, disabled, onSubmit }: FillB
         ) : (
           <span
             dir="ltr"
+            lang="en"
             className="mx-1 inline-block min-w-32 px-2 py-1 border-b-2 border-primary text-center font-content"
           >
             {builtAnswer || " "}
@@ -104,6 +105,7 @@ export default function FillBlankQuestion({ content, disabled, onSubmit }: FillB
                 // Full: the tiles left over are the extra ones (or a slip).
                 disabled={disabled || (canSubmitBank && !picked.includes(i))}
                 aria-pressed={picked.includes(i)}
+                lang="en"
                 className={`min-h-11 px-3.5 rounded-lg border font-content transition-[color,background-color,border-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:cursor-default active:scale-[0.98] ${
                   picked.includes(i)
                     ? "border-card-border bg-background-2 text-muted opacity-50"

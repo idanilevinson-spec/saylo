@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
 import EnglishText from "@/components/EnglishText";
 import type { CefrLevel } from "@/types/database";
+import MixedText from "@/components/MixedText";
 
 // One piece of content in a practice area: English title, Hebrew title, a
 // line of facts, and the level — the same tile in every area.
@@ -29,7 +30,7 @@ export default function TopicTile({
           <EnglishText as="span" className="block text-right text-lg font-bold leading-snug">
             {titleEn}
           </EnglishText>
-          <span className="block text-sm text-muted">{titleHe}</span>
+          <span className="block text-sm text-muted"><MixedText>{titleHe}</MixedText></span>
         </span>
         <span className="chyron shrink-0 rounded-md bg-background-2 px-1.5 py-0.5 text-sm text-primary" dir="ltr">
           {level}

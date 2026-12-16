@@ -11,6 +11,7 @@ import { pageOpenGraph } from "@/lib/og/meta";
 import { CEFR_NAME_HE } from "@/lib/content/levelOrder";
 import { listPublicGrammar } from "@/lib/content/publicGrammar";
 import type { CefrLevel } from "@/types/database";
+import MixedText from "@/components/MixedText";
 
 // Every grammar lesson the app teaches, public and grouped by level, so
 // people searching "present perfect הסבר" land on a real explanation.
@@ -78,7 +79,7 @@ export default async function EnglishGrammarIndex() {
                         className="lit-plate lit-hover flex items-center justify-between gap-3 rounded-lg border border-card-border px-4 py-3 hover:border-primary/50"
                       >
                         <span className="min-w-0">
-                          <span className="block font-bold">{t.name_he}</span>
+                          <span className="block font-bold"><MixedText>{t.name_he}</MixedText></span>
                           <span dir="ltr" lang="en" className="block text-right text-sm text-muted font-content">
                             {t.name_en}
                           </span>

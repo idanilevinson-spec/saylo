@@ -12,6 +12,7 @@ import { UNIT_CHECK_PASS, UNIT_CHECK_QUESTIONS, unitsForLevel } from "@/lib/cont
 import { nextInUnit, type ResolvedStep, type UnitProgress } from "@/lib/content/courseProgress";
 import { setActiveUnit, stepPath } from "@/lib/content/courseSession";
 import { stepGoal, stepProgressText } from "@/lib/content/courseStepText";
+import MixedText from "@/components/MixedText";
 
 export default function CourseUnitPage() {
   const { unitId } = useParams<{ unitId: string }>();
@@ -219,7 +220,7 @@ function StepRow({ step, index, isNext, onOpen }: { step: ResolvedStep; index: n
             <span className={step.status === "done" ? "text-success-hover" : "text-primary-hover"}>· {statusLabel}</span>
           )}
         </span>
-        <span className="mt-0.5 block font-bold leading-snug">{step.titleHe}</span>
+        <span className="mt-0.5 block font-bold leading-snug"><MixedText>{step.titleHe}</MixedText></span>
         {/* Grammar topics are often named in English already. */}
         {step.titleEn && step.titleEn.toLowerCase() !== step.titleHe.toLowerCase() && (
           <EnglishText as="span" className="block text-right text-sm text-muted truncate">

@@ -20,6 +20,7 @@ import { CEFR_NAME_HE } from "@/lib/content/levelOrder";
 import { getCanDoStatement } from "@/lib/content/canDoStatements";
 import type { LevelPlan, PlanKind } from "@/lib/content/levelPlan";
 import type { CefrLevel, SkillArea } from "@/types/database";
+import MixedText from "@/components/MixedText";
 
 export const KIND_META: Record<PlanKind, { label: string; icon: LucideIcon; area: string; noun: [string, string] }> = {
   grammar: { label: "דקדוק", icon: PenLine, area: "/grammar", noun: ["נושא", "נושאים"] },
@@ -142,7 +143,7 @@ export default function TodayAtLevel({ plan, level }: { plan: LevelPlan; level: 
                       <EnglishText as="span" className="mt-0.5 block text-right font-bold leading-snug truncate">
                         {item.titleEn}
                       </EnglishText>
-                      <span className="block text-sm text-muted truncate">{item.titleHe}</span>
+                      <span className="block text-sm text-muted truncate"><MixedText>{item.titleHe}</MixedText></span>
                     </span>
                     <span className="hidden sm:inline-flex shrink-0 items-center gap-1 text-xs text-muted tabular-nums">
                       {item.doneToday ? (

@@ -2,6 +2,7 @@ import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { createElement, type ReactNode } from "react";
 import SpeakLine from "@/components/SpeakLine";
+import { splitBidiRuns } from "@/lib/text/bidiRuns";
 
 interface GrammarLessonContentProps {
   bodyMd: string;
@@ -10,6 +11,8 @@ interface GrammarLessonContentProps {
 interface HastNode {
   type: string;
   value?: string;
+  tagName?: string;
+  properties?: Record<string, unknown>;
   children?: HastNode[];
 }
 
@@ -101,6 +104,54 @@ function ListItem({ node, children }: { node?: unknown; children?: ReactNode }) 
   );
 }
 
+// English inside a Hebrew line ("לא נכון: I am teacher.") is marked as
+// English, so a screen reader reads it with an English voice instead of
+// spelling it out in a Hebrew one. Language only: no `dir` and no
+// isolation, so the line looks exactly as before (lessonLineDir above
+// already settles its direction). An English line is marked as a whole by
+// its own element (directed / ListItem below).
+const LINE_TAGS = new Set(["p", "li", "td", "th", "h1", "h2", "h3", "h4", "h5", "h6"]);
+
+type LineLang = "he" | "en" | undefined;
+
+function langSpan(lang: "he" | "en", value: string): HastNode {
+  return { type: "element", tagName: "span", properties: { lang }, children: [{ type: "text", value }] };
+}
+
+export function markEnglishRuns(node: HastNode, line: LineLang = undefined): void {
+  if (!node.children) return;
+  if (node.tagName === "code" || node.tagName === "pre") return;
+  // A line (paragraph, list item, cell, heading) is Hebrew when lessonLineDir
+  // lays it out right to left, English when left to right. English in a
+  // Hebrew line, even alone in a <strong>, is marked "en"; the Hebrew gloss
+  // in an English line ("I wish I had studied harder. (לא למדתי מספיק)") is
+  // marked "he". A nested list item decides again for itself.
+  let lang = line;
+  if (node.tagName && LINE_TAGS.has(node.tagName)) {
+    const dir = lessonLineDir(textOf(node)).dir;
+    lang = dir === "rtl" ? "he" : dir === "ltr" ? "en" : undefined;
+  }
+  const next: HastNode[] = [];
+  for (const child of node.children) {
+    const value = child.type === "text" ? child.value ?? "" : "";
+    if (lang === "he" && LATIN.test(value)) {
+      for (const run of splitBidiRuns(value)) next.push(run.english ? langSpan("en", run.text) : { type: "text", value: run.text });
+    } else if (lang === "en" && HEBREW.test(value)) {
+      for (const run of splitBidiRuns(value)) {
+        next.push(!run.english && HEBREW.test(run.text) ? langSpan("he", run.text) : { type: "text", value: run.text });
+      }
+    } else {
+      markEnglishRuns(child, lang);
+      next.push(child);
+    }
+  }
+  node.children = next;
+}
+
+function rehypeEnglishRuns() {
+  return (tree: HastNode) => markEnglishRuns(tree);
+}
+
 const COMPONENTS: Components = {
   p: directed("p"),
   li: ListItem,
@@ -113,7 +164,7 @@ const COMPONENTS: Components = {
 export default function GrammarLessonContent({ bodyMd }: GrammarLessonContentProps) {
   return (
     <div className="lesson prose prose-neutral max-w-none" style={{ unicodeBidi: "plaintext" }}>
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={COMPONENTS}>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeEnglishRuns]} components={COMPONENTS}>
         {bodyMd}
       </ReactMarkdown>
     </div>
