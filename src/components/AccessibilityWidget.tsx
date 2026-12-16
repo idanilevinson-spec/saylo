@@ -192,7 +192,7 @@ export default function AccessibilityWidget({ prefs, setPrefs }: AccessibilityWi
             <RotateCcw size={13} /> איפוס הגדרות
           </button>
 
-          <p className="mt-3 text-[11px] text-muted leading-relaxed">
+          <p className="mt-3 text-xs text-muted leading-relaxed">
             נתקלתם בבעיית נגישות?{" "}
             <a href="/accessibility" className="text-primary hover:underline">
               הצהרת הנגישות שלנו

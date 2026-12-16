@@ -213,6 +213,7 @@ function Options({
               onAnswer?.(i === correct);
             }}
             dir={english ? "ltr" : undefined}
+            lang={english ? "en" : undefined}
             className={`game-press flex w-full items-center justify-between gap-2 rounded-lg border px-3.5 py-2.5 text-sm font-medium transition-[background-color,border-color,opacity,transform] duration-150 ${
               state === "right"
                 ? "border-success bg-success/12 text-success-hover"
@@ -266,14 +267,14 @@ function ReadingDemo() {
   return (
     <div>
       <Kicker>קריאה · B1</Kicker>
-      <h3 className="mt-1 text-lg font-black" dir="ltr">
+      <h3 className="mt-1 text-lg font-black" dir="ltr" lang="en">
         The Letter
       </h3>
       <p dir="ltr" lang="en" className="mt-2 rounded-lg bg-card p-3 text-[0.9rem] leading-7 text-left border border-card-border">
         Maya opened the window and looked at the {word("empty")} street. It was early, and the city was still {word("asleep")}. She
         made a coffee, sat down, and began the letter she had been {word("avoiding")} for weeks.
       </p>
-      <p className="mt-4 text-sm font-bold" dir="ltr">
+      <p className="mt-4 text-sm font-bold" dir="ltr" lang="en">
         Why was the street empty?
       </p>
       <Options english correct={0} options={["It was very early.", "It was raining.", "It was a holiday.", "Everyone was at work."]} />

@@ -11,7 +11,7 @@ const FIRST_PUBLISHED = 2026;
 // generated on the spot.
 export default function TextRights({ className = "" }: { className?: string }) {
   return (
-    <p className={`text-[11px] leading-relaxed text-muted ${className}`}>
+    <p className={`text-xs leading-relaxed text-muted ${className}`}>
       <span dir="ltr">© {FIRST_PUBLISHED} Saylo</span>. הקטע נכתב במקור עבור Saylo, וכל הזכויות בו שמורות. אין
       להעתיק, להפיץ, לפרסם או להשתמש בו לאימון מערכות בינה מלאכותית בלי אישור בכתב.{" "}
       <Link href="/terms#intellectual-property" className="underline underline-offset-2 hover:text-foreground">

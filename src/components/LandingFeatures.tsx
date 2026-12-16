@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/context/AuthProvider";
 import EnglishText from "@/components/EnglishText";
+import MixedText from "@/components/MixedText";
 
 // Two "now playing" features up top, the rest as a scene list beneath —
 // rows of uneven weight, never the banned same-size icon grid.
@@ -115,7 +116,7 @@ export default function LandingFeatures() {
                     {f.voice && <SignalMeter />}
                   </div>
                   <p className="mt-1 text-sm font-bold text-primary-hover">{f.title}</p>
-                  <p className="mt-1.5 text-sm text-muted leading-relaxed">{f.body}</p>
+                  <p className="mt-1.5 text-sm text-muted leading-relaxed"><MixedText>{f.body}</MixedText></p>
                 </div>
               </motion.div>
             </Link>
@@ -139,7 +140,7 @@ export default function LandingFeatures() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="font-bold text-sm text-foreground">{f.title}</p>
-                  <p className="text-xs text-muted leading-relaxed truncate">{f.body}</p>
+                  <p className="text-xs text-muted leading-relaxed truncate"><MixedText>{f.body}</MixedText></p>
                 </div>
               </motion.div>
             </Link>

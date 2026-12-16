@@ -280,7 +280,7 @@ export default function PricingCards() {
           disclosed here rather than left to surprise someone when their
           subscription quietly lapses. */}
       {!isNative && (
-        <p className="max-w-3xl mx-auto mt-2 text-center text-[11px] text-muted leading-relaxed">
+        <p className="max-w-3xl mx-auto mt-2 text-center text-xs text-muted leading-relaxed">
           בתשלום דרך Apple Pay החידוש האוטומטי אינו נתמך כרגע. בתום התקופה יהיה צורך לבצע תשלום חדש כדי להמשיך.
         </p>
       )}
@@ -327,7 +327,7 @@ export default function PricingCards() {
           page, muted, and the last thing before the footer rather than
           sitting right under the price cards. */}
       {!isNative && (
-        <p className="max-w-3xl mx-auto mt-6 text-center text-[11px] text-muted leading-relaxed">
+        <p className="max-w-3xl mx-auto mt-6 text-center text-xs text-muted leading-relaxed">
           המוכר: {BUSINESS_NAME}
           {BUSINESS_REGISTRATION ? `, ${BUSINESS_REGISTRATION}` : ""}
           {BUSINESS_ADDRESS ? `, ${BUSINESS_ADDRESS}` : ""}.

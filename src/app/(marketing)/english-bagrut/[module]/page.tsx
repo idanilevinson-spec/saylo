@@ -12,6 +12,7 @@ import { BAGRUT_MODULE_FORMATS, type BagrutModuleCode } from "@/lib/content/bagr
 import { BAGRUT_SAMPLE_UNITS } from "@/lib/content/bagrut/sampleUnits";
 import { BAGRUT_SKILLS } from "@/lib/content/bagrut/skills";
 import { TRIAL_DAYS } from "@/lib/subscriptions/plans";
+import MixedText from "@/components/MixedText";
 
 // One public page per Bagrut questionnaire (A–G): the verified structure,
 // the skills it tests, and one worked example from the skill lessons, so
@@ -114,7 +115,7 @@ export default async function BagrutModulePage({ params }: { params: Promise<{ m
             <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
               {skills.map((s) => (
                 <li key={s.slug} className="rounded-lg bg-background-2 px-4 py-3 text-sm leading-relaxed">
-                  <span className="font-bold">{s.titleHe}:</span> <span className="text-muted">{s.summaryHe}</span>
+                  <span className="font-bold">{s.titleHe}:</span> <span className="text-muted"><MixedText>{s.summaryHe}</MixedText></span>
                 </li>
               ))}
             </ul>
