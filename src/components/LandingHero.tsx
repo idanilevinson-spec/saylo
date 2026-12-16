@@ -60,6 +60,10 @@ export default function LandingHero() {
                 תרגול לפי מבנה שאלוני הבגרות (3, 4 ו-5 יח״ל), כולל סימולציה של הבחינה בעל פה, ומסלול אנגלית מלא מהרמה
                 שלכם. מתחילים במשפט אחד: כתבו אותו באנגלית והמורה יתקן, עוד לפני ההרשמה.
               </p>
+              <p className="mt-3 max-w-xl text-muted leading-relaxed">
+                מתאים גם לילדים, עם עולם משחקים משלהם: תמונות, קול ומשימות קצרות. ולצד כל אלה, מורה AI שמתרגלים איתו
+                בכתב ובעל פה.
+              </p>
 
               <div className="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                 <motion.div
