@@ -23,6 +23,7 @@ import type { Exercise, ReadingText, ReadingOpenQuestion, CefrLevel } from "@/ty
 import type { McqResponse } from "@/types/exercises";
 
 import { EASE_OUT } from "@/lib/motion/easing";
+import { useTimeFactor, withExtraTime } from "@/lib/a11y/timeFactor";
 // Timed portion only (the initial read stays untimed) — sized for a full
 // 7-MCQ + 3-open-question exam on a genuinely multi-paragraph passage,
 // not the old quick 2-question check.
@@ -96,7 +97,7 @@ export default function ReadingExam({ text, exercises, openQuestions, vocabByWor
   const [summary, setSummary] = useState<string | null>(null);
   const [summaryLoading, setSummaryLoading] = useState(false);
 
-  const totalSeconds = EXAM_MINUTES[text.cefr_level] * 60;
+  const totalSeconds = withExtraTime(EXAM_MINUTES[text.cefr_level] * 60, useTimeFactor());
   const [timeLeft, setTimeLeft] = useState(totalSeconds);
   const [timedMode, setTimedMode] = useState(true);
 
@@ -270,7 +271,7 @@ export default function ReadingExam({ text, exercises, openQuestions, vocabByWor
           <div className="inline-flex items-center gap-1.5 text-sm text-muted">
             <Timer size={15} />
             <span>
-              {EXAM_MINUTES[text.cefr_level]} דקות · {mcqCount} שאלות רב-ברירה
+              {Math.round(totalSeconds / 60)} דקות · {mcqCount} שאלות רב-ברירה
               {openCount > 0 ? ` + ${openCount} שאלות פתוחות` : ""}
             </span>
           </div>

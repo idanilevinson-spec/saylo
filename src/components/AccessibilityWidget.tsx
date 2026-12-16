@@ -10,6 +10,8 @@ export interface A11yPrefs {
   underlineLinks: boolean;
   readingSpacing: boolean;
   stopAnimations: boolean;
+  /** Time limits in games and timed tests stretched by EXTRA_TIME_FACTOR. */
+  extraTime: boolean;
 }
 
 export const DEFAULT_A11Y_PREFS: A11yPrefs = {
@@ -19,6 +21,7 @@ export const DEFAULT_A11Y_PREFS: A11yPrefs = {
   underlineLinks: false,
   readingSpacing: false,
   stopAnimations: false,
+  extraTime: false,
 };
 
 const FONT_STEPS: A11yPrefs["fontScale"][] = [100, 110, 125, 140];
@@ -182,6 +185,11 @@ export default function AccessibilityWidget({ prefs, setPrefs }: AccessibilityWi
               onChange={() => toggle("readingSpacing")}
             />
             <ToggleRow label="עצירת אנימציות" checked={prefs.stopAnimations} onChange={() => toggle("stopAnimations")} />
+            <ToggleRow
+              label="זמן נוסף במשחקים ובמבחנים"
+              checked={prefs.extraTime}
+              onChange={() => toggle("extraTime")}
+            />
           </div>
 
           <button

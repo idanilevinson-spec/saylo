@@ -15,6 +15,7 @@ import EnglishText from "@/components/EnglishText";
 import MotionLink from "@/components/MotionLink";
 import { GameCompletionScore } from "@/components/games/GameMoments";
 import { ChoiceGrid, GameHud, GameStage, type RoundResult } from "@/components/games/GameKit";
+import { useTimeFactor, withExtraTime } from "@/lib/a11y/timeFactor";
 
 interface VocabTestProps {
   steps: TestStep[];
@@ -57,7 +58,7 @@ export default function VocabTest({ steps, onRestart }: VocabTestProps) {
   const [outcomes, setOutcomes] = useState<StepOutcome[]>([]);
   const [timedMode, setTimedMode] = useState(true);
 
-  const totalSeconds = steps.length * SECONDS_PER_QUESTION;
+  const totalSeconds = withExtraTime(steps.length * SECONDS_PER_QUESTION, useTimeFactor());
   const [timeLeft, setTimeLeft] = useState(totalSeconds);
   const xpAwardedRef = useRef(0);
   const pendingAnswersRef = useRef<Promise<void>[]>([]);

@@ -16,6 +16,7 @@ import IconBadge from "@/components/IconBadge";
 import EnglishText from "@/components/EnglishText";
 
 import { EASE_OUT } from "@/lib/motion/easing";
+import { useTimeFactor, withExtraTime } from "@/lib/a11y/timeFactor";
 interface LevelConfig {
   type: MatchRoundType;
   label: string;
@@ -63,6 +64,7 @@ function MatchGamePage({ onReplay }: { onReplay: () => void }) {
   const [announcement, setAnnouncement] = useState("");
   const [dragLine, setDragLine] = useState<{ x1: number; y1: number; x2: number; y2: number } | null>(null);
   const [timeLeft, setTimeLeft] = useState(0);
+  const timeFactor = useTimeFactor();
 
   const correctCountRef = useRef(0);
   const totalAttemptsRef = useRef(0);
@@ -102,13 +104,16 @@ function MatchGamePage({ onReplay }: { onReplay: () => void }) {
     matchedIdsRef.current = new Set();
     setSelectedEndpoint(null);
     selectedEndpointRef.current = null;
-    setTimeLeft(found.cfg.seconds);
+    setTimeLeft(withExtraTime(found.cfg.seconds, timeFactor));
     setPhase("playing");
   }
 
   useEffect(() => {
     if (!profile) return;
     findPlayableLevel(0, profile.id).then(applyLevel);
+    // Loads the first level once per learner; a change to the extra-time
+    // setting applies from the next level, not by restarting this one.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile]);
 
   // Countdown — active only while a level is actually in play.

@@ -14,6 +14,7 @@ import HeartsGate from "@/components/HeartsGate";
 import IconBadge from "@/components/IconBadge";
 import { PromptText, ChoiceGrid, CountdownBar, GameHud, GameStage, WordReveal, type RoundResult } from "@/components/games/GameKit";
 import type { McqContent } from "@/types/exercises";
+import { useTimeFactor, withExtraTime } from "@/lib/a11y/timeFactor";
 
 const QUESTION_SECONDS = 8;
 const FAST_ANSWER_THRESHOLD_MS = 3000;
@@ -25,7 +26,8 @@ const ROUND_SIZE = 10;
 // initial value instead of imperatively resetting existing state from
 // an effect body, which React's compiler flags as an anti-pattern.
 function QuestionTimer({ onTimeout, locked }: { onTimeout: () => void; locked: boolean }) {
-  const [timeLeft, setTimeLeft] = useState(QUESTION_SECONDS);
+  const total = withExtraTime(QUESTION_SECONDS, useTimeFactor());
+  const [timeLeft, setTimeLeft] = useState(total);
 
   useEffect(() => {
     if (locked) return;
@@ -40,12 +42,14 @@ function QuestionTimer({ onTimeout, locked }: { onTimeout: () => void; locked: b
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [timeLeft]);
 
-  return <CountdownBar timeLeft={timeLeft} total={QUESTION_SECONDS} paused={locked} />;
+  return <CountdownBar timeLeft={timeLeft} total={total} paused={locked} />;
 }
 
 function SpeedRoundPage({ onReplay }: { onReplay: () => void }) {
   const { profile, loading } = useAuth();
   const [startedAt] = useState(() => Date.now());
+  // With extra time the bonus window stretches too, so it stays reachable.
+  const fastAnswerMs = FAST_ANSWER_THRESHOLD_MS * useTimeFactor();
   const [missed, setMissed] = useState<MissedWord[]>([]);
   const [items, setItems] = useState<DueReviewItem[] | null>(null);
   const [index, setIndex] = useState(0);
@@ -86,13 +90,13 @@ function SpeedRoundPage({ onReplay }: { onReplay: () => void }) {
     attempt.done.catch(() => undefined);
     setWasCorrect(attempt.isCorrect);
     setResults((r) => r.map((v, i) => (i === index ? (attempt.isCorrect ? "correct" : "wrong") : v)));
-    setFastAnswer(attempt.isCorrect && elapsed < FAST_ANSWER_THRESHOLD_MS);
+    setFastAnswer(attempt.isCorrect && elapsed < fastAnswerMs);
 
     if (attempt.isCorrect) {
       playCorrectSound();
       correctCountRef.current += 1;
       setCorrectCount(correctCountRef.current);
-      if (elapsed < FAST_ANSWER_THRESHOLD_MS) {
+      if (elapsed < fastAnswerMs) {
         runSerially(() => awardXp(profile.id, "vocab_game_speed_bonus", SPEED_BONUS_XP)).catch(() => undefined);
         bonusXpRef.current += SPEED_BONUS_XP;
         setBonusXp(bonusXpRef.current);

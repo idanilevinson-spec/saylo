@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { MotionConfig } from "framer-motion";
 import AccessibilityWidget, { DEFAULT_A11Y_PREFS, type A11yPrefs } from "@/components/AccessibilityWidget";
+import { EXTRA_TIME_FACTOR, TimeFactorContext } from "@/lib/a11y/timeFactor";
 
 export const A11Y_STORAGE_KEY = "saylo-a11y-prefs";
 
@@ -52,8 +53,10 @@ export default function AccessibilityProvider({ children }: { children: ReactNod
 
   return (
     <MotionConfig reducedMotion={prefs.stopAnimations ? "always" : "user"}>
-      {children}
-      <AccessibilityWidget prefs={prefs} setPrefs={setPrefs} />
+      <TimeFactorContext.Provider value={prefs.extraTime ? EXTRA_TIME_FACTOR : 1}>
+        {children}
+        <AccessibilityWidget prefs={prefs} setPrefs={setPrefs} />
+      </TimeFactorContext.Provider>
     </MotionConfig>
   );
 }
