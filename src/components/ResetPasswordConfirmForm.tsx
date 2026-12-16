@@ -8,6 +8,7 @@ import { CheckCircle2 } from "lucide-react";
 import IconBadge from "@/components/IconBadge";
 import { supabase } from "@/lib/supabase/browserClient";
 import PasswordField from "@/components/PasswordField";
+import { authErrorHe } from "@/lib/auth/authErrorHe";
 
 // Reached via the link in the password-reset email. The link either signs the
 // learner in on the server first (/auth/confirm, works in any browser) or
@@ -55,7 +56,7 @@ export default function ResetPasswordConfirmForm() {
     const { error: updateError } = await supabase.auth.updateUser({ password });
 
     if (updateError) {
-      setError(updateError.message);
+      setError(authErrorHe(updateError.message));
       setSubmitting(false);
       return;
     }
@@ -125,10 +126,12 @@ export default function ResetPasswordConfirmForm() {
               onChange={(e) => setPassword(e.target.value)}
               required
               minLength={6}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? "new-password-error" : undefined}
             />
           </div>
 
-          {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+          {error && <p id="new-password-error" role="alert" className="text-sm text-danger">{error}</p>}
 
           <motion.button
             whileHover={{ scale: 1.02 }}

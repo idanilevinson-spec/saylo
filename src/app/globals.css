@@ -287,6 +287,15 @@ textarea:focus,
 select:focus {
   border-color: var(--primary);
 }
+/* A field the error message is about (aria-invalid, set with the message)
+   shows it in red too, so the mistake is visible and not only announced.
+   Same :not() chain as the rule above, so it outranks it (focus included:
+   the focus ring still marks the active field). */
+input[aria-invalid="true"]:not([type="checkbox"]):not([type="radio"]):not([class*="border-primary"]),
+textarea[aria-invalid="true"],
+select[aria-invalid="true"] {
+  border-color: var(--danger);
+}
 input::placeholder,
 textarea::placeholder {
   color: var(--muted);

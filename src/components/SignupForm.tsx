@@ -17,6 +17,7 @@ import TermsConsent from "@/components/TermsConsent";
 import { TERMS_REQUIRED_MESSAGE, termsConsentMetadata } from "@/lib/legal/consent";
 import { EMAIL_INPUT } from "@/lib/utils/inputProps";
 import { trackStep } from "@/lib/marketing/funnelClient";
+import { authErrorHe } from "@/lib/auth/authErrorHe";
 
 // Short, fixed labels for the funnel (never the raw message, which can
 // contain the address someone typed).
@@ -36,6 +37,9 @@ export default function SignupForm() {
   const [password, setPassword] = useState("");
   const [accepted, setAccepted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Which field the error is about, so that field is marked invalid and
+  // read out with the message (null: the error is about the form as a whole).
+  const [errorField, setErrorField] = useState<"email" | "password" | "name" | null>(null);
   const [loading, setLoading] = useState(false);
   const [awaitingConfirmation, setAwaitingConfirmation] = useState(false);
   const [resendStatus, setResendStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
@@ -68,10 +72,12 @@ export default function SignupForm() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    setErrorField(null);
 
     const ageNum = Number(age);
     if (!displayName.trim() || !ageNum || ageNum < 4 || ageNum > 119) {
       setError("בדקו שהכינוי והגיל תקינים");
+      setErrorField("name");
       return;
     }
     if (!requireAccepted()) return;
@@ -92,7 +98,9 @@ export default function SignupForm() {
 
     if (signUpError) {
       trackStep("signup_error", errorLabel(signUpError.message));
-      setError(signUpError.message);
+      setError(authErrorHe(signUpError.message));
+      const kind = errorLabel(signUpError.message);
+      setErrorField(kind === "password" ? "password" : kind === "email" || kind === "already_registered" ? "email" : null);
       setLoading(false);
       return;
     }
@@ -109,7 +117,7 @@ export default function SignupForm() {
 
       if (profileError) {
         trackStep("signup_error", "profile");
-        setError(profileError.message);
+        setError(authErrorHe(profileError.message));
         setLoading(false);
         return;
       }
@@ -276,7 +284,8 @@ export default function SignupForm() {
                   id="signup-name"
                   type="text"
                   autoComplete="given-name"
-                  aria-describedby="signup-name-hint"
+                  aria-invalid={errorField === "name" ? true : undefined}
+                  aria-describedby={errorField === "name" ? "signup-name-hint signup-error" : "signup-name-hint"}
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   required
@@ -295,6 +304,8 @@ export default function SignupForm() {
                   value={age}
                   onChange={(e) => setAge(e.target.value)}
                   required
+                  aria-invalid={errorField === "name" ? true : undefined}
+                  aria-describedby={errorField === "name" ? "signup-error" : undefined}
                   className={inputClass}
                 />
               </div>
@@ -304,7 +315,16 @@ export default function SignupForm() {
             </p>
             <div>
               <label htmlFor="signup-email" className="block text-sm font-medium mb-1.5">אימייל</label>
-              <input id="signup-email" {...EMAIL_INPUT} value={email} onChange={(e) => setEmail(e.target.value)} required className={inputClass} />
+              <input
+                id="signup-email"
+                {...EMAIL_INPUT}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                aria-invalid={errorField === "email" ? true : undefined}
+                aria-describedby={errorField === "email" ? "signup-error" : undefined}
+                className={inputClass}
+              />
             </div>
             <div>
               <label htmlFor="signup-password" className="block text-sm font-medium mb-1.5">סיסמה</label>
@@ -315,14 +335,15 @@ export default function SignupForm() {
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 minLength={6}
-                aria-describedby="signup-password-hint"
+                aria-invalid={errorField === "password" ? true : undefined}
+                aria-describedby={errorField === "password" ? "signup-password-hint signup-error" : "signup-password-hint"}
               />
               <p id="signup-password-hint" className="mt-1.5 text-xs text-muted">
                 לפחות 6 תווים
               </p>
             </div>
 
-            {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+            {error && <p id="signup-error" role="alert" className="text-sm text-danger">{error}</p>}
 
             <button
               type="submit"
