@@ -51,6 +51,29 @@ export function splitConversationReply(raw: string): { reply: string; fix: Conve
   return { reply: tidy(kept.join("\n")), fix };
 }
 
+// The model sometimes repeats the correction of an EARLIER message on a new
+// one (seen 18.12.2026: "I goed to the beach" shown again under "We swim a
+// lot."). A fix is kept only when most of its "original" words are in the
+// message the learner just sent. Word overlap, not an exact match, so a
+// changed capital, apostrophe or full stop never drops a real fix.
+function words(text: string): string[] {
+  return text
+    .toLowerCase()
+    .replace(/[’‘`]/g, "'")
+    .split(/[^a-z0-9']+/)
+    .filter(Boolean);
+}
+
+export function fixBelongsToMessage(fix: ConversationFix | null, message: string): ConversationFix | null {
+  if (!fix) return null;
+  const original = words(fix.original);
+  // Nothing English to compare (e.g. a fix quoted in Hebrew): leave it be.
+  if (original.length === 0) return fix;
+  const sent = new Set(words(message));
+  const found = original.filter((w) => sent.has(w)).length;
+  return found / original.length >= 0.6 ? fix : null;
+}
+
 // Belt and braces for what the prompt already asks: no markdown bold (it
 // would show as asterisks and could be read out) and no long dash.
 function tidy(text: string): string {
