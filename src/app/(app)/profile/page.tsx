@@ -376,7 +376,10 @@ export default function ProfilePage() {
             type="checkbox"
             checked={profile.email_reminders_enabled}
             onChange={toggleEmailReminders}
-            disabled={savingEmailPref}
+            // Not `disabled`: disabling the box in focus while it saves
+            // dropped keyboard focus to the top of the page. The toggles
+            // already ignore a change while saving.
+            aria-disabled={savingEmailPref || undefined}
             className="w-5 h-5 accent-primary"
           />
         </label>
@@ -386,7 +389,7 @@ export default function ProfilePage() {
             type="checkbox"
             checked={profile.weekly_report_enabled}
             onChange={() => toggleReportPref("weekly_report_enabled", "weekly")}
-            disabled={savingReportPref === "weekly"}
+            aria-disabled={savingReportPref === "weekly" || undefined}
             className="w-5 h-5 accent-primary"
           />
         </label>
@@ -396,7 +399,7 @@ export default function ProfilePage() {
             type="checkbox"
             checked={profile.monthly_report_enabled}
             onChange={() => toggleReportPref("monthly_report_enabled", "monthly")}
-            disabled={savingReportPref === "monthly"}
+            aria-disabled={savingReportPref === "monthly" || undefined}
             className="w-5 h-5 accent-primary"
           />
         </label>
