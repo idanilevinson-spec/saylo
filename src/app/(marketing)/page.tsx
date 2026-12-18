@@ -21,13 +21,13 @@ import { CONTACT_EMAIL } from "@/lib/legal/siteInfo";
 import { siteOpenGraph } from "@/lib/og/meta";
 
 const DESCRIPTION =
-  "לומדים אנגלית בקצב שלכם: מבחן רמה, מסלול אישי ומורה AI שמכיר את החולשות שלכם. דקדוק, אוצר מילים, קריאה, דיבור והכנה לבגרות, מ-A1 עד C2.";
+  "אנגלית לבגרות ולחיים: תרגול לפי שאלוני הבגרות (3, 4 ו-5 יח״ל) וסימולציה של הבחינה בעל פה, מבחן רמה, מסלול אישי ומורה AI. מ-A1 עד C2.";
 
 export const metadata: Metadata = {
-  title: "Saylo | לומדים אנגלית בקצב שלכם",
+  title: "Saylo | אנגלית לבגרות ולחיים, מהרמה שלכם",
   description: DESCRIPTION,
   alternates: { canonical: "/" },
-  openGraph: siteOpenGraph("Saylo: לומדים אנגלית בקצב שלכם", DESCRIPTION, "/"),
+  openGraph: siteOpenGraph("Saylo: אנגלית לבגרות ולחיים", DESCRIPTION, "/"),
 };
 
 // Who we are, for search engines: the organization, the site, and the

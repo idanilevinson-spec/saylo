@@ -45,17 +45,36 @@ export default function LandingHero() {
               {/* The card's edge, a broadcast-graphic detail. */}
               <span aria-hidden="true" className="absolute inset-y-0 start-0 w-1.5 rounded-s-lg bg-primary" />
 
-              <EnglishText as="h1" className="chyron text-4xl sm:text-6xl text-foreground">
-                The English you
+              {/* 2026-12-16: the promise in Hebrew first, Bagrut named in
+                  it (the one area where Saylo has almost no competition);
+                  the English slogan stays, as the line under it. */}
+              <h1 className="text-4xl sm:text-6xl font-black tracking-tight leading-[1.1] text-foreground">
+                אנגלית לבגרות,
                 <br />
-                always wanted<span className="text-primary">.</span>
+                ולכל מה שאחריה<span className="text-primary">.</span>
+              </h1>
+              <EnglishText as="p" className="chyron mt-3 text-lg sm:text-2xl text-primary-hover">
+                The English you always wanted.
               </EnglishText>
-              <h2 className="mt-3 text-xl sm:text-2xl font-extrabold leading-snug text-primary-hover">
-                מתחילים מהרמה שלכם.
-              </h2>
-              <p className="mt-5 max-w-xl text-muted leading-relaxed">
-                כתבו משפט אחד באנגלית והמורה יתקן אותו, עוד לפני ההרשמה. אחר כך מבחן רמה קצר ותרגול יומי
-                ברמה שלכם.
+              {/* What Saylo is, in three short lines the eye can catch,
+                  in the foreground colour (not muted): the lead word of
+                  each line in bold. */}
+              <ul className="mt-6 max-w-xl space-y-2.5 text-base sm:text-lg leading-relaxed text-foreground">
+                <li>
+                  <strong className="font-extrabold">מורה פרטי AI, בכתב ובעל פה.</strong> מתכוננים איתו לבגרות, או
+                  פשוט משוחחים בחופשיות ומרחיבים את האנגלית.
+                </li>
+                <li>
+                  <strong className="font-extrabold">הכנה לבגרות</strong> לפי מבנה השאלונים (3, 4 ו-5 יח״ל), כולל
+                  סימולציה של הבחינה בעל פה.
+                </li>
+                <li>
+                  <strong className="font-extrabold">גם לילדים:</strong> עולם משחקים משלהם, עם תמונות, קול ומשימות
+                  קצרות.
+                </li>
+              </ul>
+              <p className="mt-4 max-w-xl text-sm sm:text-base text-muted leading-relaxed">
+                מתחילים במשפט אחד: כתבו אותו באנגלית, והמורה יתקן עוד לפני ההרשמה.
               </p>
 
               <div className="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
@@ -88,6 +107,12 @@ export default function LandingHero() {
                   </Link>
                 </motion.div>
               </div>
+              <Link
+                href={session ? "/bagrut" : "/english-bagrut"}
+                className="mt-4 inline-block font-bold text-primary-hover underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                מתכוננים לבגרות? לכל השאלונים
+              </Link>
               <AppStoreButton className="mt-4" />
             </div>
 
