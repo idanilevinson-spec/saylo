@@ -10,6 +10,7 @@ import { Capacitor } from "@capacitor/core";
 import { supabase } from "@/lib/supabase/browserClient";
 import { signInWithOAuthNative } from "@/lib/auth/nativeOAuth";
 import PasswordField from "@/components/PasswordField";
+import { EMAIL_PROBLEM, isEmailShaped } from "@/lib/auth/signupFieldCheck";
 import { EMAIL_INPUT } from "@/lib/utils/inputProps";
 import { safeNext } from "@/lib/auth/safeNext";
 
@@ -25,17 +26,37 @@ export default function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  // Which field the error is about; "both" for a wrong email/password pair,
+  // where the server can't say which one is wrong.
+  const [errorField, setErrorField] = useState<"email" | "password" | "both" | null>(null);
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    setLoading(true);
+    setErrorField(null);
 
+    // The form is noValidate: a Hebrew message on the field to fix, with
+    // focus, instead of the browser's bubble in the device's language.
+    if (!isEmailShaped(email)) {
+      setError(EMAIL_PROBLEM);
+      setErrorField("email");
+      document.getElementById("login-email")?.focus();
+      return;
+    }
+    if (!password) {
+      setError("כתבו את הסיסמה");
+      setErrorField("password");
+      document.getElementById("login-password")?.focus();
+      return;
+    }
+
+    setLoading(true);
     const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
 
     if (signInError) {
       setError("אימייל או סיסמה שגויים");
+      setErrorField("both");
       setLoading(false);
       return;
     }
@@ -109,7 +130,7 @@ export default function LoginForm() {
           <div className="flex-1 h-px bg-card-border" />
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <div>
             <label htmlFor="login-email" className="block text-sm font-medium mb-1.5">אימייל</label>
             <input
@@ -118,8 +139,8 @@ export default function LoginForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              aria-invalid={error ? true : undefined}
-              aria-describedby={error ? "login-error" : undefined}
+              aria-invalid={errorField === "email" || errorField === "both" ? true : undefined}
+              aria-describedby={errorField === "email" || errorField === "both" ? "login-error" : undefined}
               className="w-full px-4 py-2.5 rounded-lg border border-card-border bg-background focus:outline-none focus:ring-2 focus:ring-primary/40"
             />
           </div>
@@ -131,8 +152,8 @@ export default function LoginForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              aria-invalid={error ? true : undefined}
-              aria-describedby={error ? "login-error" : undefined}
+              aria-invalid={errorField === "password" || errorField === "both" ? true : undefined}
+              aria-describedby={errorField === "password" || errorField === "both" ? "login-error" : undefined}
             />
           </div>
 

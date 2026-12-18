@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { supabase } from "@/lib/supabase/browserClient";
 import { EMAIL_INPUT } from "@/lib/utils/inputProps";
 import { authErrorHe } from "@/lib/auth/authErrorHe";
+import { EMAIL_PROBLEM, isEmailShaped } from "@/lib/auth/signupFieldCheck";
 
 export default function ResetPasswordForm() {
   const [email, setEmail] = useState("");
@@ -16,6 +17,12 @@ export default function ResetPasswordForm() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    // noValidate: a Hebrew message and focus instead of the browser bubble.
+    if (!isEmailShaped(email)) {
+      setError(EMAIL_PROBLEM);
+      document.getElementById("reset-email")?.focus();
+      return;
+    }
     setLoading(true);
 
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
@@ -56,7 +63,7 @@ export default function ResetPasswordForm() {
 
       <div className="lit-plate rise-in relative mt-8 bg-card border border-card-border rounded-lg p-6 sm:p-7" style={{ animationDelay: "0.1s" }}>
         <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 rounded-t-lg bg-primary" />
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <div>
             <label htmlFor="reset-email" className="block text-sm font-medium mb-1.5">אימייל</label>
             <input

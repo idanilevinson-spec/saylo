@@ -44,3 +44,11 @@ describe("checkSignupFields", () => {
     for (const m of msgs) expect(m).toMatch(/^כתבו/);
   });
 });
+
+describe("isEmailShaped", () => {
+  it("accepts a normal address with spaces around it and rejects partial ones", async () => {
+    const { isEmailShaped } = await import("./signupFieldCheck");
+    expect(isEmailShaped(" noa@example.com ")).toBe(true);
+    for (const e of ["", "noa", "noa@", "@example.com", "noa@example"]) expect(isEmailShaped(e)).toBe(false);
+  });
+});

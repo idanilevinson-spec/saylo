@@ -16,6 +16,14 @@ export const SIGNUP_MIN_PASSWORD = 6;
 // server is the real judge; this only catches typos like a missing @.
 const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Shared with the sign-in and reset-password forms.
+export const EMAIL_PROBLEM = "כתבו כתובת אימייל מלאה, למשל name@gmail.com";
+export const PASSWORD_LENGTH_PROBLEM = `הסיסמה צריכה להיות באורך ${SIGNUP_MIN_PASSWORD} תווים לפחות`;
+
+export function isEmailShaped(email: string): boolean {
+  return EMAIL_SHAPE.test(email.trim());
+}
+
 export function checkSignupFields(input: {
   displayName: string;
   age: string;
@@ -30,11 +38,11 @@ export function checkSignupFields(input: {
   if (!ageText || !Number.isInteger(ageNum) || ageNum < SIGNUP_MIN_AGE || ageNum > SIGNUP_MAX_AGE) {
     return { field: "age", message: `כתבו גיל במספרים, בין ${SIGNUP_MIN_AGE} ל-${SIGNUP_MAX_AGE}` };
   }
-  if (!EMAIL_SHAPE.test(input.email.trim())) {
-    return { field: "email", message: "כתבו כתובת אימייל מלאה, למשל name@gmail.com" };
+  if (!isEmailShaped(input.email)) {
+    return { field: "email", message: EMAIL_PROBLEM };
   }
   if (input.password.length < SIGNUP_MIN_PASSWORD) {
-    return { field: "password", message: `הסיסמה צריכה להיות באורך ${SIGNUP_MIN_PASSWORD} תווים לפחות` };
+    return { field: "password", message: PASSWORD_LENGTH_PROBLEM };
   }
   return null;
 }
