@@ -18,6 +18,7 @@ import { TERMS_REQUIRED_MESSAGE, termsConsentMetadata } from "@/lib/legal/consen
 import { EMAIL_INPUT } from "@/lib/utils/inputProps";
 import { trackStep } from "@/lib/marketing/funnelClient";
 import { authErrorHe } from "@/lib/auth/authErrorHe";
+import { checkSignupFields } from "@/lib/auth/signupFieldCheck";
 
 // Short, fixed labels for the funnel (never the raw message, which can
 // contain the address someone typed).
@@ -39,7 +40,7 @@ export default function SignupForm() {
   const [error, setError] = useState<string | null>(null);
   // Which field the error is about, so that field is marked invalid and
   // read out with the message (null: the error is about the form as a whole).
-  const [errorField, setErrorField] = useState<"email" | "password" | "name" | null>(null);
+  const [errorField, setErrorField] = useState<"email" | "password" | "name" | "age" | null>(null);
   const [loading, setLoading] = useState(false);
   const [awaitingConfirmation, setAwaitingConfirmation] = useState(false);
   const [resendStatus, setResendStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
@@ -74,12 +75,17 @@ export default function SignupForm() {
     setError(null);
     setErrorField(null);
 
-    const ageNum = Number(age);
-    if (!displayName.trim() || !ageNum || ageNum < 4 || ageNum > 119) {
-      setError("בדקו שהכינוי והגיל תקינים");
-      setErrorField("name");
+    // One Hebrew message per field (the form is noValidate), and focus goes
+    // to the field to fix, so a screen-reader user hears exactly what is
+    // wrong and lands on it.
+    const problem = checkSignupFields({ displayName, age, email, password });
+    if (problem) {
+      setError(problem.message);
+      setErrorField(problem.field);
+      document.getElementById(`signup-${problem.field}`)?.focus();
       return;
     }
+    const ageNum = Number(age);
     if (!requireAccepted()) return;
 
     trackStep("signup_submit", "email");
@@ -276,7 +282,7 @@ export default function SignupForm() {
             <div className="flex-1 h-px bg-card-border" />
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <div className="grid grid-cols-[minmax(0,1fr)_6rem] gap-3">
               <div>
                 <label htmlFor="signup-name" className="block text-sm font-medium mb-1.5">כינוי</label>
@@ -304,8 +310,8 @@ export default function SignupForm() {
                   value={age}
                   onChange={(e) => setAge(e.target.value)}
                   required
-                  aria-invalid={errorField === "name" ? true : undefined}
-                  aria-describedby={errorField === "name" ? "signup-error" : undefined}
+                  aria-invalid={errorField === "age" ? true : undefined}
+                  aria-describedby={errorField === "age" ? "signup-error" : undefined}
                   className={inputClass}
                 />
               </div>
