@@ -9,6 +9,7 @@ import PushTapHandler from "@/components/PushTapHandler";
 import OfflineBanner from "@/components/OfflineBanner";
 import PageTransition from "@/components/PageTransition";
 import AccessibilityProvider from "@/components/AccessibilityProvider";
+import ClassJoinClaimer from "@/components/classes/ClassJoinClaimer";
 import CookieNotice from "@/components/CookieNotice";
 import AppIntro from "@/components/AppIntro";
 import { appIntroScript } from "@/lib/intro/appIntroScript";
@@ -136,6 +137,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <PageTransition>{children}</PageTransition>
             </main>
             <SupportChat />
+            <ClassJoinClaimer />
             <PointerLight />
           </AuthProvider>
           <CookieNotice />

@@ -36,6 +36,8 @@ export default function robots(): MetadataRoute.Robots {
           "/admin/",
           "/consent/",
           "/guardian-report/",
+          "/class/",
+          "/join/",
           "/dashboard",
           "/placement",
           "/learn",
