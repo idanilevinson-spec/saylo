@@ -184,7 +184,10 @@ function MemoryGamePage({ onReplay }: { onReplay: () => void }) {
               key={card.id}
               type="button"
               onClick={() => handleFlip(card)}
-              disabled={isMatched || locked}
+              // Not `disabled`: disabling the card in focus (both cards lock
+              // while a pair is checked) dropped keyboard focus to the top of
+              // the page after every pair. handleFlip already ignores these.
+              aria-disabled={isMatched || locked || undefined}
               // backface-visibility only hides the back face visually — the
               // text node is still in the DOM either way, so without this a
               // screen reader can read every card's word before it's ever
