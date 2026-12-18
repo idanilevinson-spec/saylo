@@ -9,6 +9,7 @@ import IconBadge from "@/components/IconBadge";
 import { supabase } from "@/lib/supabase/browserClient";
 import PasswordField from "@/components/PasswordField";
 import { authErrorHe } from "@/lib/auth/authErrorHe";
+import { PASSWORD_LENGTH_PROBLEM, SIGNUP_MIN_PASSWORD } from "@/lib/auth/signupFieldCheck";
 
 // Reached via the link in the password-reset email. The link either signs the
 // learner in on the server first (/auth/confirm, works in any browser) or
@@ -47,8 +48,10 @@ export default function ResetPasswordConfirmForm() {
     e.preventDefault();
     setError(null);
 
-    if (password.length < 6) {
-      setError("הסיסמה חייבת להכיל לפחות 6 תווים");
+    // noValidate: the same message as at sign-up, and focus on the field.
+    if (password.length < SIGNUP_MIN_PASSWORD) {
+      setError(PASSWORD_LENGTH_PROBLEM);
+      document.getElementById("new-password")?.focus();
       return;
     }
 
@@ -116,7 +119,7 @@ export default function ResetPasswordConfirmForm() {
 
       <div className="lit-plate rise-in relative mt-8 bg-card border border-card-border rounded-lg p-6 sm:p-7" style={{ animationDelay: "0.1s" }}>
         <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 rounded-t-lg bg-primary" />
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <div>
             <label htmlFor="new-password" className="block text-sm font-medium mb-1.5">סיסמה חדשה</label>
             <PasswordField
@@ -125,7 +128,7 @@ export default function ResetPasswordConfirmForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              minLength={6}
+              minLength={SIGNUP_MIN_PASSWORD}
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? "new-password-error" : undefined}
             />
