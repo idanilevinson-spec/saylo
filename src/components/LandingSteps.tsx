@@ -98,7 +98,7 @@ export default function LandingSteps() {
               <li key={step.title} data-segment="ahead" className="group flex items-center gap-5 sm:gap-8 py-6 ps-4 sm:ps-6">
                 <span
                   aria-hidden="true"
-                  className="chyron shrink-0 w-14 sm:w-16 text-4xl sm:text-5xl text-center text-card-border transition-colors duration-300 group-data-[segment=live]:text-primary group-data-[segment=done]:text-muted"
+                  className="chyron shrink-0 w-14 sm:w-16 text-4xl sm:text-5xl text-center text-[color-mix(in_srgb,var(--muted)_75%,var(--background))] transition-colors duration-300 group-data-[segment=live]:text-primary group-data-[segment=done]:text-muted"
                 >
                   {String(i + 1).padStart(2, "0")}
                 </span>
