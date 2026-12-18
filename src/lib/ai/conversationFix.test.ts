@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { splitConversationReply, streamableText, tidyStreaming } from "./conversationFix";
+import { fixBelongsToMessage, splitConversationReply, streamableText, tidyStreaming } from "./conversationFix";
 import { buildConversationSystemPrompt } from "./prompts/conversationPartner";
 
 describe("splitConversationReply", () => {
@@ -122,5 +122,27 @@ describe("streamableText with missions", () => {
     expect(streamableText("Coming right up!\nGOALS: 1")).toBe("Coming right up!");
     expect(streamableText("Coming right up!\nGO")).toBe("Coming right up!");
     expect(streamableText("Coming right up!\nGood choice")).toBe("Coming right up!\nGood choice");
+  });
+});
+
+describe("fixBelongsToMessage", () => {
+  const goed = { original: "I goed to the beach", better: "I went to the beach", why: "" };
+
+  it("drops a fix that repeats an earlier message (seen 18.12.2026)", () => {
+    expect(fixBelongsToMessage(goed, "We swim a lot.")).toBeNull();
+  });
+
+  it("keeps a fix for the message just sent, despite case, punctuation and a missing word", async () => {
+    const { fixBelongsToMessage: f } = await import("./conversationFix");
+    expect(f(goed, "I goed to the beach yesterday.")).toEqual(goed);
+    expect(f(goed, "i GOED to the beach!!")).toEqual(goed);
+    expect(f({ original: "I dont like it", better: "I don't like it", why: "" }, "I don’t like it much")).not.toBeNull();
+    expect(f({ original: "He go to school by bus every day", better: "He goes", why: "" }, "He go to school every day")).not.toBeNull();
+  });
+
+  it("passes null through and leaves a non-English original alone", () => {
+    expect(fixBelongsToMessage(null, "hi")).toBeNull();
+    const he = { original: "אני הולך", better: "I go", why: "" };
+    expect(fixBelongsToMessage(he, "אני הולך לים")).toEqual(he);
   });
 });

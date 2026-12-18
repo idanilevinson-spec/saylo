@@ -10,7 +10,7 @@ import { isPaidServer } from "@/lib/subscriptions/requirePremium";
 import { TRIAL_TEACHER_LIMIT_ERROR, TRIAL_TEACHER_MESSAGES, trialTeacherConversationIds } from "@/lib/subscriptions/teacherTrial";
 import { hasParentalClearance } from "@/lib/auth/consentServer";
 import { AI_CONSENT_REQUIRED_ERROR, hasAiConsent } from "@/lib/ai/consent";
-import { splitConversationReply, streamableText, type ConversationFix } from "@/lib/ai/conversationFix";
+import { fixBelongsToMessage, splitConversationReply, streamableText, type ConversationFix } from "@/lib/ai/conversationFix";
 import { getLearnerMemory } from "@/lib/ai/learnerMemory";
 import { buildPersonaNote, detectLearnerMood } from "@/lib/ai/prompts/teacherPersona";
 import type { AgeBand, ConversationTopicCategory } from "@/types/database";
@@ -162,7 +162,8 @@ export async function POST(request: Request) {
     const { visible, all } = replyTexts(claudeMessage);
     const { text: allText, goals } = splitGoalsLine(all, objectives.length);
     const goalsDone = mergeDone(doneBefore, goals);
-    const { fix } = splitConversationReply(allText);
+    // A correction must be about the message just sent, not an earlier one.
+    const fix = fixBelongsToMessage(splitConversationReply(allText).fix, message);
     const { reply } = splitConversationReply(splitGoalsLine(visible, objectives.length).text);
     await userMessageStored;
     await Promise.all([
