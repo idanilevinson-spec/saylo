@@ -27,6 +27,7 @@ import type { UsefulPhrase } from "@/lib/ai/prompts/usefulPhrases";
 import { useAuth } from "@/context/AuthProvider";
 import { supabase } from "@/lib/supabase/browserClient";
 import { tidyStreaming } from "@/lib/ai/conversationFix";
+import { replyToAnnounce, teacherReplyAnnouncement } from "@/lib/a11y/teacherReplyAnnouncement";
 import { DAILY_LIMIT_ERROR } from "@/lib/ai/dailyLimit";
 import { MAX_MESSAGE_CHARS } from "@/lib/ai/conversationHistory";
 import { loadVoicePref, type VoicePref } from "@/lib/speech/voicePref";
@@ -78,6 +79,30 @@ function SpeakingChatInner() {
   // The bubble a reply streamed into keeps its key once the stored message
   // replaces it, so it isn't animated in a second time.
   const [streamKey, setStreamKey] = useState<{ id: string; key: string } | null>(null);
+  // A screen reader hears each finished teacher reply once, through a hidden
+  // live region (the list itself isn't one: the reply streams in word by
+  // word). undefined = not primed yet, so the history on load stays silent.
+  const replyLiveRef = useRef<HTMLParagraphElement>(null);
+  const seenReplyRef = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (messages === null) return;
+    if (seenReplyRef.current === undefined) {
+      const stored = messages.filter((m) => m.role === "assistant" && !m.id.startsWith("stream-"));
+      seenReplyRef.current = stored[stored.length - 1]?.id ?? null;
+      return;
+    }
+    const next = replyToAnnounce(messages, seenReplyRef.current);
+    if (!next) return;
+    seenReplyRef.current = next.id;
+    // On a call the reply is heard aloud already.
+    const el = replyLiveRef.current;
+    if (voiceMode || !el) return;
+    el.textContent = "";
+    const text = teacherReplyAnnouncement(next);
+    requestAnimationFrame(() => {
+      el.textContent = text;
+    });
+  }, [messages, voiceMode]);
   // A conversation that was already ended (opened again from history or
   // the back button) can't take new messages: show it closed, with its
   // summary when there is one, instead of an input that silently fails.
@@ -266,12 +291,18 @@ function SpeakingChatInner() {
   async function handleSend() {
     if (!input.trim() || sending) return;
     const text = input.trim();
+    // The field is disabled while sending, which drops keyboard focus to the
+    // top of the page. On a computer, put it back so the next message can be
+    // typed at once; phones are left alone (focus would reopen the keyboard).
+    const refocus =
+      document.activeElement === inputRef.current && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     setInput("");
     setSending(true);
     const reply = await sendMessage(text);
     // Give the text back so nothing typed is lost.
     if (reply === null) setInput(text);
     setSending(false);
+    if (refocus) requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
   }
 
   async function handleEnd() {
@@ -506,6 +537,7 @@ function SpeakingChatInner() {
         )}
         <div ref={bottomRef} />
       </div>
+      <p ref={replyLiveRef} className="sr-only" aria-live="polite" />
 
       {sendError && !closed && (
         <p role="alert" className="pb-2 text-center text-sm text-danger">
