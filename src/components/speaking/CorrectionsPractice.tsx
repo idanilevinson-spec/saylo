@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Eye, Mic, XCircle } from "lucide-react";
 import EnglishText from "@/components/EnglishText";
 import MixedText from "@/components/MixedText";
@@ -27,9 +27,23 @@ function CorrectionDrill({
   const [revealed, setRevealed] = useState(false);
   const [aloud, setAloud] = useState(false);
   const sayable = sayableFix(fix.better);
+  // The button the learner pressed ("show the answer", "now aloud") is
+  // replaced by what it opens, so focus is moved there instead of falling
+  // to the top of the page.
+  const aloudButtonRef = useRef<HTMLButtonElement>(null);
+  const aloudBoxRef = useRef<HTMLDivElement>(null);
+  const focusNext = useRef<"aloud-button" | "aloud-box" | null>(null);
+  useEffect(() => {
+    if (focusNext.current === "aloud-button") aloudButtonRef.current?.focus();
+    else if (focusNext.current === "aloud-box") {
+      const box = aloudBoxRef.current;
+      (box?.querySelector<HTMLElement>("button") ?? box)?.focus();
+    }
+    focusNext.current = null;
+  }, [revealed, aloud]);
 
   function check() {
-    if (!answer.trim()) return;
+    if (!answer.trim() || result === "right") return;
     setResult(isCorrectRewrite(answer, fix) ? "right" : "wrong");
   }
 
@@ -60,14 +74,17 @@ function CorrectionDrill({
             setResult(null);
           }}
           onKeyDown={(e) => e.key === "Enter" && check()}
-          disabled={result === "right"}
-          className="min-w-0 flex-1 rounded-lg border border-card-border bg-background px-3 py-2 font-content focus:outline-none focus:ring-2 focus:ring-primary/40 disabled:opacity-70"
+          // Read-only, not disabled, once right: a disabled field drops
+          // keyboard focus to the top of the page.
+          readOnly={result === "right"}
+          className="min-w-0 flex-1 rounded-lg border border-card-border bg-background px-3 py-2 font-content focus:outline-none focus:ring-2 focus:ring-primary/40 read-only:opacity-70"
         />
         <button
           type="button"
           onClick={check}
-          disabled={!answer.trim() || result === "right"}
-          className="shrink-0 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-ink hover:bg-primary-hover transition-colors disabled:opacity-40"
+          disabled={!answer.trim()}
+          aria-disabled={result === "right" || undefined}
+          className="shrink-0 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-ink hover:bg-primary-hover transition-colors disabled:opacity-40 aria-disabled:opacity-40"
         >
           בדיקה
         </button>
@@ -98,7 +115,10 @@ function CorrectionDrill({
         ) : (
           <button
             type="button"
-            onClick={() => setRevealed(true)}
+            onClick={() => {
+              focusNext.current = "aloud-button";
+              setRevealed(true);
+            }}
             className="mt-2 flex items-center gap-1 text-xs text-muted hover:text-foreground"
           >
             <Eye size={13} aria-hidden="true" /> הציגו את התשובה
@@ -109,7 +129,7 @@ function CorrectionDrill({
           sentence, so the feedback is about how it sounded. */}
       {(result === "right" || revealed) &&
         (aloud ? (
-          <div className="mt-3 border-t border-card-border pt-3">
+          <div ref={aloudBoxRef} tabIndex={-1} className="mt-3 border-t border-card-border pt-3 focus:outline-none">
             <div dir="ltr" className="flex items-center justify-end gap-2">
               <EnglishText className="font-medium">{sayable}</EnglishText>
               <SpeakButton text={sayable} />
@@ -120,8 +140,12 @@ function CorrectionDrill({
           </div>
         ) : (
           <button
+            ref={aloudButtonRef}
             type="button"
-            onClick={() => setAloud(true)}
+            onClick={() => {
+              focusNext.current = "aloud-box";
+              setAloud(true);
+            }}
             className="mt-2 flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
           >
             <Mic size={14} aria-hidden="true" /> ועכשיו בקול
