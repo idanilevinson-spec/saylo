@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { supabaseAdmin } from "@/lib/supabase/adminClient";
+import { fetchAll } from "@/lib/supabase/fetchAll";
 import { normalizeTeacherKey, summarizeClassActivity } from "@/lib/classes/classCode";
 
 export const metadata: Metadata = {
@@ -30,8 +31,17 @@ export default async function TeacherClassPage({ params }: PageProps) {
 
   const { data: members } = await supabaseAdmin.from("class_members").select("profile_id").eq("class_id", group.id);
   const memberIds = (members ?? []).map((m) => m.profile_id as string);
+  // Paged: a single request stops at 1000 rows without saying so, and an
+  // active class passes that quickly.
   const { data: events } = memberIds.length
-    ? await supabaseAdmin.from("xp_events").select("profile_id, created_at").in("profile_id", memberIds)
+    ? await fetchAll<{ profile_id: string; created_at: string }>((from, to) =>
+        supabaseAdmin
+          .from("xp_events")
+          .select("profile_id, created_at")
+          .in("profile_id", memberIds)
+          .order("id")
+          .range(from, to)
+      )
     : { data: [] };
   const s = summarizeClassActivity(memberIds, events ?? [], new Date());
 
