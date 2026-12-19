@@ -1,7 +1,7 @@
 "use client";
 
 import { ENGLISH_TEXT_INPUT } from "@/lib/utils/inputProps";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { appendStarter } from "@/lib/utils/appendStarter";
 import Link from "next/link";
 import { Crown } from "lucide-react";
@@ -41,6 +41,18 @@ function WritingCoachFormInner({ writingPromptId, starters = [] }: WritingCoachF
   const [error, setError] = useState<string | null>(null);
   const [premiumRequired, setPremiumRequired] = useState(false);
   const [limitReached, setLimitReached] = useState(false);
+  // The form is replaced by the feedback (and back), which drops keyboard
+  // focus to the top of the page; a screen reader heard nothing. Focus moves
+  // to the feedback when it arrives, and back to the box on "write again".
+  const feedbackRef = useRef<HTMLDivElement>(null);
+  const writeAgainRef = useRef(false);
+  useEffect(() => {
+    if (feedback) feedbackRef.current?.focus();
+    else if (writeAgainRef.current) {
+      writeAgainRef.current = false;
+      boxRef.current?.focus();
+    }
+  }, [feedback]);
 
   async function handleSubmit() {
     if (!text.trim() || submitting) return;
@@ -109,7 +121,7 @@ function WritingCoachFormInner({ writingPromptId, starters = [] }: WritingCoachF
           </EnglishText>
         </div>
 
-        <div className="bg-primary/5 border border-primary/20 rounded-lg p-6">
+        <div ref={feedbackRef} tabIndex={-1} className="bg-primary/5 border border-primary/20 rounded-lg p-6 focus:outline-none">
           <div className="flex items-center justify-between">
             <p className="font-bold">משוב</p>
             <span className="px-3 py-1 rounded-full bg-primary text-primary-ink text-sm font-bold">
@@ -131,6 +143,7 @@ function WritingCoachFormInner({ writingPromptId, starters = [] }: WritingCoachF
 
         <button
           onClick={() => {
+            writeAgainRef.current = true;
             setFeedback(null);
             setText("");
           }}
