@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Flag } from "lucide-react";
 import { useAuth } from "@/context/AuthProvider";
 import { supabase } from "@/lib/supabase/browserClient";
@@ -33,16 +33,35 @@ export default function ReportContentError({ targetType, targetId, className = "
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Each step replaces the control that was just pressed, so focus is put
+  // on what replaced it instead of falling to the top of the page.
+  const flagRef = useRef<HTMLButtonElement>(null);
+  const thanksRef = useRef<HTMLParagraphElement>(null);
+  const backToFlag = useRef(false);
+  useEffect(() => {
+    if (submitted) thanksRef.current?.focus();
+  }, [submitted]);
+  useEffect(() => {
+    if (!open && backToFlag.current) {
+      backToFlag.current = false;
+      flagRef.current?.focus();
+    }
+  }, [open]);
 
   if (!profile) return null;
 
   if (submitted) {
-    return <p className={`text-xs text-muted ${className}`}>תודה, נבדוק את זה.</p>;
+    return (
+      <p ref={thanksRef} role="status" tabIndex={-1} className={`text-xs text-muted focus:outline-none ${className}`}>
+        תודה, נבדוק את זה.
+      </p>
+    );
   }
 
   if (!open) {
     return (
       <button
+        ref={flagRef}
         type="button"
         onClick={() => setOpen(true)}
         className={`inline-flex items-center gap-1.5 min-h-11 px-2 -mx-2 rounded-lg text-sm text-muted hover:text-foreground transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${className}`}
@@ -55,7 +74,7 @@ export default function ReportContentError({ targetType, targetId, className = "
 
   async function submit() {
     const trimmed = reason.trim();
-    if (!trimmed || !profile) return;
+    if (!trimmed || !profile || submitting) return;
     setSubmitting(true);
     setError(null);
     const { error: insertError } = await supabase.from("content_reports").insert({
@@ -78,6 +97,7 @@ export default function ReportContentError({ targetType, targetId, className = "
         value={reason}
         onChange={(e) => setReason(e.target.value.slice(0, MAX_REASON_LENGTH))}
         placeholder="מה לא בסדר כאן?"
+        aria-label="מה לא בסדר כאן?"
         rows={2}
         autoFocus
         className="w-full px-2.5 py-1.5 rounded-lg border border-card-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
@@ -91,14 +111,17 @@ export default function ReportContentError({ targetType, targetId, className = "
         <button
           type="button"
           onClick={submit}
-          disabled={!reason.trim() || submitting}
-          className="text-primary hover:underline disabled:opacity-40 disabled:hover:no-underline"
+          disabled={!reason.trim()}
+          // Not disabled while sending: that would drop keyboard focus.
+          aria-disabled={submitting || undefined}
+          className="text-primary hover:underline disabled:opacity-40 disabled:hover:no-underline aria-disabled:opacity-40 aria-disabled:hover:no-underline"
         >
           {submitting ? "שולח..." : "שליחת דיווח"}
         </button>
         <button
           type="button"
           onClick={() => {
+            backToFlag.current = true;
             setOpen(false);
             setReason("");
             setError(null);
