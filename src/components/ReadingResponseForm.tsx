@@ -1,7 +1,7 @@
 "use client";
 
 import { ENGLISH_TEXT_INPUT } from "@/lib/utils/inputProps";
-import { useState, type ComponentProps } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { Crown } from "lucide-react";
@@ -41,6 +41,19 @@ function ReadingResponseFormInner({
   const [error, setError] = useState<string | null>(null);
   const [premiumRequired, setPremiumRequired] = useState(false);
   const [limitReached, setLimitReached] = useState(false);
+  // The form is replaced by the feedback (and back), which drops keyboard
+  // focus to the top of the page; a screen reader heard nothing. Focus moves
+  // to the feedback when it arrives, and back to the box on "try again".
+  const feedbackRef = useRef<HTMLDivElement>(null);
+  const boxRef = useRef<HTMLTextAreaElement>(null);
+  const tryAgainRef = useRef(false);
+  useEffect(() => {
+    if (result) feedbackRef.current?.focus();
+    else if (tryAgainRef.current) {
+      tryAgainRef.current = false;
+      boxRef.current?.focus();
+    }
+  }, [result]);
 
   async function handleSubmit() {
     if (!text.trim() || submitting) return;
@@ -106,7 +119,7 @@ function ReadingResponseFormInner({
         transition={{ duration: 0.25, ease: EASE_OUT }}
         className="space-y-4"
       >
-        <div className="bg-primary/5 border border-primary/20 rounded-lg p-6">
+        <div ref={feedbackRef} tabIndex={-1} className="bg-primary/5 border border-primary/20 rounded-lg p-6 focus:outline-none">
           <div className="flex items-center justify-between">
             <p className="font-bold">משוב על ההבנה שלכם</p>
             <span className="px-3 py-1 rounded-full bg-primary text-primary-ink text-sm font-bold">
@@ -127,6 +140,7 @@ function ReadingResponseFormInner({
 
         <button
           onClick={() => {
+            tryAgainRef.current = true;
             setResult(null);
             setText("");
           }}
@@ -145,6 +159,7 @@ function ReadingResponseFormInner({
         {questionEn}
       </EnglishText>
       <textarea
+        ref={boxRef}
         {...ENGLISH_TEXT_INPUT}
         aria-label="התשובה שלכם באנגלית לשאלה הפתוחה"
         value={text}
