@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import ConsentRequestForm from "@/components/ConsentRequestForm";
 import { useAuth } from "@/context/AuthProvider";
 
 export default function ParentalConsentScreen() {
+  const router = useRouter();
   const { profile, loading } = useAuth();
 
   if (loading || !profile) {
@@ -21,11 +23,11 @@ export default function ParentalConsentScreen() {
         <ConsentRequestForm status={profile.parental_consent_status} />
       </div>
       <div className="mt-6 text-center text-sm">
-        {/* A full load, so the proxy reads the new consent status instead of
-            a page the router cached while consent was still missing. */}
+        {/* The proxy checks the consent status again on the way in, and
+            sends the learner back here if the guardian hasn't approved yet. */}
         <button
           type="button"
-          onClick={() => window.location.assign("/dashboard")}
+          onClick={() => router.push("/dashboard")}
           className="text-primary hover:underline"
         >
           ההורה כבר אישר? להמשיך

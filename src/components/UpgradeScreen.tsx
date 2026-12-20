@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthProvider";
 import PricingCards from "@/components/PricingCards";
 import { isUserPremium } from "@/lib/subscriptions/subscriptionService";
 
 export default function UpgradeScreen() {
+  const router = useRouter();
   const { profile } = useAuth();
   // null while checking. Someone who already pays can still open this page
   // (from a bookmark, or right after paying), so it tells them so.
@@ -46,7 +48,7 @@ export default function UpgradeScreen() {
           שילמתם עכשיו? לפעמים לוקח דקה עד שהמנוי נקלט.{" "}
           <button
             type="button"
-            onClick={() => window.location.assign("/dashboard")}
+            onClick={() => router.push("/dashboard")}
             className="text-primary hover:underline"
           >
             לבדוק שוב

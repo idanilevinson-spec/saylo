@@ -1,9 +1,10 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { getClaims, profileMaybeSingle, placementMaybeSingle } = vi.hoisted(() => ({
+const { getClaims, profileMaybeSingle, subscriptionMaybeSingle, placementMaybeSingle } = vi.hoisted(() => ({
   getClaims: vi.fn(),
   profileMaybeSingle: vi.fn(),
+  subscriptionMaybeSingle: vi.fn(),
   placementMaybeSingle: vi.fn(),
 }));
 
@@ -12,6 +13,7 @@ vi.mock("@supabase/ssr", () => ({
     auth: { getClaims },
     from: (table: string) => {
       if (table === "profiles") return { select: () => ({ eq: () => ({ maybeSingle: profileMaybeSingle }) }) };
+      if (table === "subscriptions") return { select: () => ({ eq: () => ({ maybeSingle: subscriptionMaybeSingle }) }) };
       if (table === "placement_tests") {
         return { select: () => ({ eq: () => ({ eq: () => ({ limit: () => ({ maybeSingle: placementMaybeSingle }) }) }) }) };
       }
@@ -21,6 +23,12 @@ vi.mock("@supabase/ssr", () => ({
 }));
 
 import { proxy } from "./proxy";
+
+const ADULT = { is_admin: false, age_band: "adult", parental_consent_status: "not_required" };
+const MINOR = { is_admin: false, age_band: "teen", parental_consent_status: "not_required" };
+const DAY = 24 * 60 * 60 * 1000;
+const IN_TRIAL = { status: "trialing", trial_ends_at: new Date(Date.now() + DAY).toISOString(), current_period_end: null };
+const TRIAL_OVER = { status: "trialing", trial_ends_at: new Date(Date.now() - DAY).toISOString(), current_period_end: null };
 
 function request(path: string) {
   return new NextRequest(new URL(path, "http://localhost:3000"));
@@ -36,7 +44,8 @@ beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "anon-key");
   getClaims.mockResolvedValue({ data: { claims: { sub: "user-1" } } });
-  profileMaybeSingle.mockResolvedValue({ data: { is_admin: false } });
+  profileMaybeSingle.mockResolvedValue({ data: ADULT });
+  subscriptionMaybeSingle.mockResolvedValue({ data: IN_TRIAL });
   placementMaybeSingle.mockResolvedValue({ data: { id: "test-1" } }); // completed
 });
 
@@ -84,6 +93,37 @@ describe("proxy", () => {
     placementMaybeSingle.mockResolvedValue({ data: null });
     const res = await proxy(request("/profile"));
     expect(redirectPathname(res)).toBeNull();
+  });
+
+  it("sends a learner whose trial ended to the payment screen", async () => {
+    subscriptionMaybeSingle.mockResolvedValue({ data: TRIAL_OVER });
+    for (const path of ["/dashboard", "/practice/ex-1", "/games/match", "/review"]) {
+      expect(redirectPathname(await proxy(request(path)))).toBe("/upgrade");
+    }
+    expect(redirectPathname(await proxy(request("/upgrade")))).toBeNull();
+    expect(redirectPathname(await proxy(request("/profile")))).toBeNull();
+  });
+
+  it("lets the dashboard through right after checkout, before the payment webhook lands", async () => {
+    subscriptionMaybeSingle.mockResolvedValue({ data: TRIAL_OVER });
+    expect(redirectPathname(await proxy(request("/dashboard?upgraded=1")))).toBeNull();
+  });
+
+  it("holds a minor without a guardian's consent at the consent screen", async () => {
+    profileMaybeSingle.mockResolvedValue({ data: MINOR });
+    expect(redirectPathname(await proxy(request("/dashboard")))).toBe("/parental-consent");
+    expect(redirectPathname(await proxy(request("/placement")))).toBe("/parental-consent");
+    expect(redirectPathname(await proxy(request("/parental-consent")))).toBeNull();
+  });
+
+  it("sends a signed-in user with no profile yet to setup", async () => {
+    profileMaybeSingle.mockResolvedValue({ data: null });
+    expect(redirectPathname(await proxy(request("/dashboard")))).toBe("/profile/setup");
+  });
+
+  it("lets a request through, rather than redirect, when a read fails", async () => {
+    subscriptionMaybeSingle.mockResolvedValue({ data: null, error: { message: "network" } });
+    expect(redirectPathname(await proxy(request("/dashboard")))).toBeNull();
   });
 
   it("redirects a non-admin away from /admin without ever checking placement", async () => {
