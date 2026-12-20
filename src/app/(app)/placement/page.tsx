@@ -99,10 +99,11 @@ export default function PlacementPage() {
   const [resumable, setResumable] = useState<Resumable | null | undefined>(undefined);
 
   // A new Google/Apple sign-up, or an email sign-up back from the
-  // confirmation link, has no profile yet: proxy.ts sends every app page here
-  // first, and without a profile the questions never load, so the learner
-  // sat on "טוען..." forever (three real sign-ups in October). Nickname and
-  // age come first; setup then returns to the dashboard and so to this test.
+  // confirmation link, has no profile yet. proxy.ts now sends them to setup
+  // before this page; this stays as a fallback, because without a profile
+  // the questions never load and the learner sat on "טוען..." forever (three
+  // real sign-ups in October). Setup then returns to the dashboard and so to
+  // this test.
   useEffect(() => {
     if (!authLoading && session && !profile) {
       router.replace("/profile/setup");
