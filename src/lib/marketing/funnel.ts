@@ -57,6 +57,8 @@ export const APP_PREFIXES = [
   "/progress",
   "/patterns",
   "/bagrut",
+  "/parental-consent",
+  "/upgrade",
   "/admin",
   "/auth",
   "/api",
