@@ -35,8 +35,10 @@ export default function ListeningPlayer({ transcriptEn, defaultRate = 1, compact
       <div className="flex flex-wrap items-center gap-3">
         <button
           onClick={togglePlayPause}
-          disabled={playback === "loading"}
-          className="flex items-center gap-1.5 min-h-11 px-5 py-2.5 rounded-lg bg-primary text-primary-ink font-medium hover:bg-primary-hover transition-colors disabled:opacity-70 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+          // Not disabled while loading (that drops keyboard focus);
+          // togglePlayPause already ignores a press while loading.
+          aria-disabled={playback === "loading" || undefined}
+          className="flex items-center gap-1.5 min-h-11 px-5 py-2.5 rounded-lg bg-primary text-primary-ink font-medium hover:bg-primary-hover transition-colors aria-disabled:opacity-70 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
         >
           {playback === "loading" && <Loader2 size={16} className="animate-spin" />}
           {playback === "playing" && <Pause size={16} />}
