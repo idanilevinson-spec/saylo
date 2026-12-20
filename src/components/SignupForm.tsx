@@ -54,6 +54,8 @@ export default function SignupForm() {
   // address — none of which the learner can fix from a page that only says
   // "check your email". This is the way out.
   async function handleResend() {
+    // aria-disabled while sending (keeps keyboard focus), so guard here.
+    if (resendStatus === "sending") return;
     setResendStatus("sending");
     const { error: resendError } = await supabase.auth.resend({
       type: "signup",
@@ -72,6 +74,10 @@ export default function SignupForm() {
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    // The submit button is aria-disabled, not disabled, while waiting (a
+    // disabled button drops keyboard focus), so Enter or a second press can
+    // reach here again: ignore it.
+    if (loading) return;
     setError(null);
     setErrorField(null);
 
@@ -197,8 +203,8 @@ export default function SignupForm() {
           <button
             type="button"
             onClick={handleResend}
-            disabled={resendStatus === "sending"}
-            className="w-full px-4 py-3 rounded-lg border border-card-border bg-background font-medium hover:bg-background-2 transition-colors disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+            aria-disabled={resendStatus === "sending" || undefined}
+            className="w-full px-4 py-3 rounded-lg border border-card-border bg-background font-medium hover:bg-background-2 transition-colors aria-disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
           >
             {resendStatus === "sending" ? "שולחים..." : "שלחו לי את המייל שוב"}
           </button>
@@ -353,8 +359,8 @@ export default function SignupForm() {
 
             <button
               type="submit"
-              disabled={loading}
-              className="game-press flex items-center justify-center gap-2 w-full min-h-12 px-4 rounded-lg bg-primary text-primary-ink font-bold hover:bg-primary-hover transition-[background-color,opacity,transform] duration-150 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+              aria-disabled={loading || undefined}
+              className="game-press flex items-center justify-center gap-2 w-full min-h-12 px-4 rounded-lg bg-primary text-primary-ink font-bold hover:bg-primary-hover transition-[background-color,opacity,transform] duration-150 aria-disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
               {!loading && <Play size={16} fill="currentColor" strokeWidth={0} />}
               {loading ? "יוצרים חשבון..." : "יצירת חשבון"}

@@ -33,6 +33,10 @@ export default function LoginForm() {
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    // The submit button is aria-disabled, not disabled, while waiting (a
+    // disabled button drops keyboard focus), so Enter or a second press can
+    // reach here again: ignore it.
+    if (loading) return;
     setError(null);
     setErrorField(null);
 
@@ -175,8 +179,8 @@ export default function LoginForm() {
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.97 }}
             type="submit"
-            disabled={loading}
-            className="w-full px-4 py-3 rounded-lg bg-primary text-primary-ink font-bold hover:bg-primary-hover transition-colors disabled:opacity-60"
+            aria-disabled={loading || undefined}
+            className="w-full px-4 py-3 rounded-lg bg-primary text-primary-ink font-bold hover:bg-primary-hover transition-colors aria-disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
           >
             {loading ? "מתחברים..." : "התחברות"}
           </motion.button>
