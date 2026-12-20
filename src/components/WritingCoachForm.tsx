@@ -181,16 +181,20 @@ function WritingCoachFormInner({ writingPromptId, starters = [] }: WritingCoachF
         aria-label="התשובה שלכם באנגלית"
         value={text}
         onChange={(e) => setText(e.target.value)}
-        disabled={submitting}
+        // readOnly / aria-disabled while sending, not disabled: disabling the
+        // focused control drops keyboard focus to the top of the page, and on
+        // a failed request the learner had to find the button again to retry.
+        readOnly={submitting}
         rows={8}
         placeholder="Write your answer here in English..."
-        className="w-full px-4 py-3 rounded-lg border border-card-border bg-card font-content focus:outline-none focus:ring-2 focus:ring-primary/40 disabled:opacity-70"
+        className="w-full px-4 py-3 rounded-lg border border-card-border bg-card font-content focus:outline-none focus:ring-2 focus:ring-primary/40 read-only:opacity-70"
       />
       {error && <p role="alert" className="mt-2 text-sm text-danger">{error}</p>}
       <button
         onClick={handleSubmit}
-        disabled={!text.trim() || submitting}
-        className="mt-4 w-full px-4 py-3 rounded-lg bg-primary text-primary-ink font-medium disabled:opacity-40 hover:bg-primary-hover transition-colors"
+        disabled={!text.trim()}
+        aria-disabled={submitting || undefined}
+        className="mt-4 w-full px-4 py-3 rounded-lg bg-primary text-primary-ink font-medium disabled:opacity-40 aria-disabled:opacity-40 hover:bg-primary-hover transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
       >
         {submitting ? "מנתח את הכתיבה שלכם..." : "קבלו משוב"}
       </button>

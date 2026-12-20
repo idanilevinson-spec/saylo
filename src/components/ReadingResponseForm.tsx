@@ -164,16 +164,20 @@ function ReadingResponseFormInner({
         aria-label="התשובה שלכם באנגלית לשאלה הפתוחה"
         value={text}
         onChange={(e) => setText(e.target.value)}
-        disabled={submitting}
+        // readOnly / aria-disabled while sending, not disabled: disabling the
+        // focused control drops keyboard focus to the top of the page, and on
+        // a failed request the learner had to find the button again to retry.
+        readOnly={submitting}
         rows={5}
         placeholder="Write your answer here in English..."
-        className="mt-4 w-full px-4 py-3 rounded-lg border border-card-border bg-background font-content focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:opacity-70"
+        className="mt-4 w-full px-4 py-3 rounded-lg border border-card-border bg-background font-content focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 read-only:opacity-70"
       />
       {error && <p role="alert" className="mt-2 text-sm text-danger">{error}</p>}
       <button
         onClick={handleSubmit}
-        disabled={!text.trim() || submitting}
-        className="mt-4 w-full px-4 py-3 rounded-lg bg-primary text-primary-ink font-medium disabled:opacity-40 hover:bg-primary-hover transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+        disabled={!text.trim()}
+        aria-disabled={submitting || undefined}
+        className="mt-4 w-full px-4 py-3 rounded-lg bg-primary text-primary-ink font-medium disabled:opacity-40 aria-disabled:opacity-40 hover:bg-primary-hover transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
       >
         {submitting ? "מנתח את ההבנה שלכם..." : "בדקו את התשובה שלי"}
       </button>
