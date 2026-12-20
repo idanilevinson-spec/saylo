@@ -115,8 +115,10 @@ export default function ReadingTextViewer({ bodyEn, vocabByWord, textLevel, labe
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <button
           onClick={togglePlayPause}
-          disabled={playback === "loading"}
-          className="inline-flex items-center gap-1.5 min-h-11 text-sm text-primary hover:underline disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 rounded"
+          // Not disabled while loading (that drops keyboard focus);
+          // togglePlayPause already ignores a press while loading.
+          aria-disabled={playback === "loading" || undefined}
+          className="inline-flex items-center gap-1.5 min-h-11 text-sm text-primary hover:underline aria-disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 rounded"
         >
           {playback === "loading" && <Loader2 size={15} className="animate-spin" />}
           {playback === "playing" && <Pause size={13} />}
