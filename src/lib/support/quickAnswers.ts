@@ -1,7 +1,6 @@
 import "server-only";
 import { PRICING_PLANS, TRIAL_DAYS, monthlyEquivalent } from "@/lib/subscriptions/plans";
 import { DAILY_CONVERSATION_LIMIT, DAILY_WRITING_LIMIT } from "@/lib/legal/siteInfo";
-import { REGEN_INTERVAL_MS } from "@/lib/subscriptions/hearts";
 import { TRIAL_TEACHER_CONVERSATIONS, TRIAL_TEACHER_MESSAGES } from "@/lib/subscriptions/teacherTrial";
 import type { readAccountStatus } from "./tools";
 import type { QuickReplyId } from "./quickReplies";
@@ -21,7 +20,6 @@ export interface QuickAnswerContext {
   account: AccountStatus | null;
 }
 
-const HEART_REGEN_HOURS = REGEN_INTERVAL_MS / (60 * 60 * 1000);
 const cheapest = PRICING_PLANS.reduce((a, b) => (a.totalPrice < b.totalPrice ? a : b));
 const annual = PRICING_PLANS.find((p) => p.months === 12);
 
@@ -42,7 +40,7 @@ export function formatDateHe(iso: string): string {
 }
 
 export function needsAccount(id: QuickReplyId): boolean {
-  return id === "my_subscription" || id === "no_hearts" || id === "teacher_unavailable" || id === "conversation_limit";
+  return id === "my_subscription" || id === "cant_practice" || id === "teacher_unavailable" || id === "conversation_limit";
 }
 
 function planLabel(code: string | null | undefined): string | null {
@@ -82,13 +80,14 @@ function subscriptionAnswer(account: AccountStatus): string {
   return `אין כרגע מנוי פעיל בחשבון${sub.status === "trialing" ? " (תקופת הניסיון הסתיימה)" : ""}. אפשר לחדש ב[מסלולים ומחירים](/pricing).`;
 }
 
-function heartsAnswer(account: AccountStatus): string {
-  if (account.subscription.has_premium_features_now) {
-    return "יש לכם מנוי פעיל או תקופת ניסיון, ולכן אין הגבלת לבבות: טעויות בתרגילים לא עולות לבבות.";
+function practiceAnswer(account: AccountStatus): string {
+  if (account.needs_guardian_consent_to_use_app) {
+    return "מתחת לגיל 18, אפשר להשתמש ב-Saylo אחרי שהורה או אפוטרופוס מאשרים. במסך האישור מזינים את האימייל של ההורה, וההורה מקבל קישור לאישור.";
   }
-  const hearts = typeof account.hearts === "object" && account.hearts ? account.hearts : null;
-  const now = hearts ? ` כרגע יש לכם ${hearts.current} מתוך ${hearts.max}.` : "";
-  return `בלי מנוי פעיל, כל טעות בתרגיל עולה לב, ולב אחד חוזר כל ${HEART_REGEN_HOURS} שעות.${now} במנוי אין הגבלת לבבות. המסלולים ב[מסלולים ומחירים](/pricing).`;
+  if (account.can_practise_now) {
+    return "לפי החשבון, התרגול פתוח לכם: יש מנוי פעיל או תקופת ניסיון. כדאי לרענן את הדף ולנסות שוב. אם זה עדיין לא עובד, אפשר ללחוץ \"לדבר עם אדם\" ונבדוק.";
+  }
+  return "תקופת הניסיון הסתיימה ואין כרגע מנוי פעיל, ולכן התרגול סגור. ההתקדמות שלכם שמורה, ואפשר להמשיך מיד אחרי שבוחרים מסלול ב[מסלולים ומחירים](/pricing).";
 }
 
 function teacherAnswer(account: AccountStatus): string {
@@ -126,7 +125,7 @@ export function buildQuickAnswer(id: Exclude<QuickReplyId, "talk_to_person">, ct
     case "how_to_cancel":
       return ctx.isNativeApp ? `${APPLE_CANCEL}\n\nמנוי שנרכש באתר: ${WEB_CANCEL}` : `${WEB_CANCEL}\n\n${APPLE_CANCEL}`;
     case "trial":
-      return `כל חשבון חדש מקבל ${TRIAL_DAYS} ימי ניסיון חינם, בלי כרטיס אשראי ובלי חיוב אוטומטי בסופם. הימים נספרים מהתרגול הראשון, לא מההרשמה. הניסיון כולל את כל תכונות המנוי, וגם ${TRIAL_TEACHER_CONVERSATIONS} שיחות ניסיון עם מורה ה-AI, בטקסט ובקול, עד ${TRIAL_TEACHER_MESSAGES} הודעות בכל אחת.`;
+      return `כל חשבון חדש מקבל ${TRIAL_DAYS} ימי ניסיון חינם, בלי כרטיס אשראי ובלי חיוב אוטומטי בסופם. הימים נספרים מהתרגול הראשון, לא מההרשמה. בסוף הניסיון ממשיכים לתרגל במנוי. הניסיון כולל את כל תכונות המנוי, וגם ${TRIAL_TEACHER_CONVERSATIONS} שיחות ניסיון עם מורה ה-AI, בטקסט ובקול, עד ${TRIAL_TEACHER_MESSAGES} הודעות בכל אחת.`;
     case "emails_off":
       return 'ב[פרופיל](/profile), בחלק "התראות", אפשר לכבות כל אחד בנפרד: תזכורות, דוח שבועי ודוח חודשי. מיילי שירות, כמו איפוס סיסמה, ממשיכים להישלח.';
     case "delete_account":
@@ -154,11 +153,11 @@ export function buildQuickAnswer(id: Exclude<QuickReplyId, "talk_to_person">, ct
     case "price":
       return `המסלולים מתחילים מ-₪${cheapest.totalPrice} לחודש${annual ? `, והשנתי עולה ₪${annual.totalPrice} (כ-₪${monthlyEquivalent(annual)} לחודש)` : ""}. כל חשבון חדש מקבל ${TRIAL_DAYS} ימי ניסיון חינם, בלי כרטיס אשראי. כל המסלולים ב[מסלולים ומחירים](/pricing).`;
     case "kids":
-      return "כן. Saylo מתאימה לילדים, לבני נוער ולמבוגרים, ומבחן הרמה מתאים את התרגול לרמה של כל אחד. מתחת לגיל 18, הקלטת קול ושיחה עם מורה ה-AI דורשות אישור של הורה או אפוטרופוס, שמקבל קישור לאישור במייל.";
+      return "כן. Saylo מתאימה לילדים, לבני נוער ולמבוגרים, ומבחן הרמה מתאים את התרגול לרמה של כל אחד. מתחת לגיל 18, השימוש ב-Saylo דורש אישור של הורה או אפוטרופוס, שמקבל קישור לאישור במייל.";
     case "my_subscription":
       return ctx.account ? subscriptionAnswer(ctx.account) : SIGN_IN_FIRST;
-    case "no_hearts":
-      return ctx.account ? heartsAnswer(ctx.account) : SIGN_IN_FIRST;
+    case "cant_practice":
+      return ctx.account ? practiceAnswer(ctx.account) : SIGN_IN_FIRST;
     case "teacher_unavailable":
       return ctx.account ? teacherAnswer(ctx.account) : SIGN_IN_FIRST;
   }

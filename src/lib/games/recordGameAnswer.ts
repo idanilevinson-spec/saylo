@@ -7,11 +7,10 @@ export interface GameAnswerResult {
   xpAwarded: number;
   currentStreak: number;
   newBadges: Badge[];
-  heartsRemaining: number | null;
   repetitions: number;
 }
 
-// Same XP/streak/badge/heart/SRS side-effects as recordAttempt
+// Same XP/streak/badge/SRS side-effects as recordAttempt
 // (src/lib/exercises/recordAttempt.ts), for the arcade's dynamically
 // generated questions (spelling, etc.) that have no backing row in
 // exercises/exercise_attempts to grade against. Deliberately does not
@@ -35,7 +34,6 @@ export function recordGameAnswer(
       xpAwarded: isCorrect ? XP_CORRECT : XP_ATTEMPT,
       currentStreak: tail.currentStreak,
       newBadges: tail.newBadges,
-      heartsRemaining: tail.heartsRemaining,
       repetitions: srsResult.repetitions,
     };
   });

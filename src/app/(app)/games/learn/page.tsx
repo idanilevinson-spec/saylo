@@ -18,7 +18,7 @@ import { recordGameAnswer } from "@/lib/games/recordGameAnswer";
 import { checkSpelling } from "@/lib/games/spelling";
 import { supabase } from "@/lib/supabase/browserClient";
 import { playCorrectSound, playIncorrectSound, playCompleteSound } from "@/lib/sound/effects";
-import HeartsGate from "@/components/HeartsGate";
+import PracticeGate from "@/components/PracticeGate";
 import IconBadge from "@/components/IconBadge";
 import EnglishText from "@/components/EnglishText";
 import GameResults, { withReplay } from "@/components/games/GameResults";
@@ -233,7 +233,7 @@ function LearnModePageInner({ onReplay }: { onReplay: () => void }) {
   const tier = question ? masteryTier(question.item.repetitions) : "new";
 
   return (
-    <HeartsGate>
+    <PracticeGate>
       <div className="game-shell">
         <GameHud
           title="למידה"
@@ -332,6 +332,6 @@ function LearnModePageInner({ onReplay }: { onReplay: () => void }) {
           )}
         </div>
       </div>
-    </HeartsGate>
+    </PracticeGate>
   );
 }

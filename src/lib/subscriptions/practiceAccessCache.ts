@@ -1,7 +1,7 @@
-// What the hearts gate last learned about whether this learner may practise.
+// What the practice gate last learned about whether this learner may practise.
 //
-// HeartsGate used to hold every exercise page behind a "loading…" screen
-// until one to three round trips (subscription, hearts) finished — on every
+// PracticeGate (formerly HeartsGate) used to hold every exercise page behind a "loading…" screen
+// until its round trips (subscription) finished — on every
 // single question, because each question is its own page. Remembering the
 // last answer lets the next question render immediately; the gate still
 // re-checks in the background and blocks the moment the answer changes, so

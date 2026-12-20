@@ -9,7 +9,7 @@ import { recordGameAnswer } from "@/lib/games/recordGameAnswer";
 import { gradeTestStep, type TestStep } from "@/lib/games/testContent";
 import { playCorrectSound, playIncorrectSound, playCompleteSound } from "@/lib/sound/effects";
 import { supabase } from "@/lib/supabase/browserClient";
-import HeartsGate from "@/components/HeartsGate";
+import PracticeGate from "@/components/PracticeGate";
 import IconBadge from "@/components/IconBadge";
 import EnglishText from "@/components/EnglishText";
 import MotionLink from "@/components/MotionLink";
@@ -295,7 +295,7 @@ export default function VocabTest({ steps, onRestart }: VocabTestProps) {
   const last = answeredThisStep ? outcomes[outcomes.length - 1] : null;
 
   return (
-    <HeartsGate>
+    <PracticeGate>
       <div className="max-w-2xl mx-auto px-4 pt-6 pb-12">
         <GameHud
           title="מבחן תרגול"
@@ -442,6 +442,6 @@ export default function VocabTest({ steps, onRestart }: VocabTestProps) {
           )}
         </GameStage>
       </div>
-    </HeartsGate>
+    </PracticeGate>
   );
 }

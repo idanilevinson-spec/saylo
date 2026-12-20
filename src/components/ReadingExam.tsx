@@ -12,7 +12,7 @@ import McqQuestion from "@/components/McqQuestion";
 import ReadingResponseForm from "@/components/ReadingResponseForm";
 import ReadingTextViewer from "@/components/ReadingTextViewer";
 import TextRights from "@/components/TextRights";
-import HeartsGate from "@/components/HeartsGate";
+import PracticeGate from "@/components/PracticeGate";
 import EnglishText from "@/components/EnglishText";
 import MotionLink from "@/components/MotionLink";
 import { GameHud, type RoundResult } from "@/components/games/GameKit";
@@ -421,7 +421,7 @@ export default function ReadingExam({ text, exercises, openQuestions, vocabByWor
   const lowTime = timedMode && timeLeft <= 30;
 
   return (
-    <HeartsGate>
+    <PracticeGate>
       <div className="mt-8">
         <GameHud
           title={unit ? "שאלות הבנה" : "מבחן הבנה"}
@@ -543,6 +543,6 @@ export default function ReadingExam({ text, exercises, openQuestions, vocabByWor
           )}
         </motion.div>
       </div>
-    </HeartsGate>
+    </PracticeGate>
   );
 }

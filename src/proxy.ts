@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { decideAppRedirect, CONSENT_PATH, UPGRADE_PATH } from "@/lib/access/appAccess";
 
 // Route groups like (app)/(admin) don't affect the URL, so gating is done by
 // real path prefix. Extend these lists as new protected routes are added in
@@ -25,15 +26,14 @@ const PROTECTED_PREFIXES = [
   "/progress",
   "/patterns",
   "/bagrut",
+  CONSENT_PATH,
+  UPGRADE_PATH,
 ];
 const ADMIN_PREFIXES = ["/admin"];
 
-// A learner can't do anything else in the app until they've taken the level
-// test — everything is built around "your track, from your own result",
-// not a one-size-fits-all lesson order. /placement is the test itself, and
-// /profile stays reachable so someone stuck here can still sign out or
-// delete their account instead of being trapped.
-const PLACEMENT_EXEMPT_PREFIXES = ["/placement", "/profile"];
+// Who may go where once signed in (setup, a guardian's consent for minors,
+// the payment screen after the trial, the level test) is decided by
+// decideAppRedirect in lib/access/appAccess.ts, which has its own tests.
 
 export async function proxy(request: NextRequest) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -94,17 +94,43 @@ export async function proxy(request: NextRequest) {
       if (!profile?.is_admin) {
         return NextResponse.redirect(new URL("/dashboard", request.url));
       }
-    } else if (!PLACEMENT_EXEMPT_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
-      const { data: placementTest } = await supabase
-        .from("placement_tests")
-        .select("id")
-        .eq("profile_id", userId)
-        .eq("status", "completed")
-        .limit(1)
-        .maybeSingle();
+    } else if (!pathname.startsWith("/profile")) {
+      // /profile is always reachable (decideAppRedirect agrees), so it
+      // skips these reads. select("*") on purpose: the app may be deployed a moment before
+      // migration 050 adds guardian_consent_waived_at, and naming a missing
+      // column would fail the whole query.
+      const [profileRes, subscriptionRes, placementRes] = await Promise.all([
+        supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
+        supabase
+          .from("subscriptions")
+          .select("status, trial_ends_at, current_period_end")
+          .eq("profile_id", userId)
+          .maybeSingle(),
+        supabase
+          .from("placement_tests")
+          .select("id")
+          .eq("profile_id", userId)
+          .eq("status", "completed")
+          .limit(1)
+          .maybeSingle(),
+      ]);
 
-      if (!placementTest) {
-        return NextResponse.redirect(new URL("/placement", request.url));
+      // A failed read (network, a database hiccup) says nothing about the
+      // learner, and redirecting on it could send them in circles between
+      // pages. Let this one request through; the next one checks again.
+      if (profileRes.error || subscriptionRes.error || placementRes.error) {
+        return response;
+      }
+
+      const redirectTo = decideAppRedirect({
+        pathname,
+        upgradedReturn: request.nextUrl.searchParams.get("upgraded") === "1",
+        profile: profileRes.data,
+        subscription: subscriptionRes.data,
+        placementCompleted: !!placementRes.data,
+      });
+      if (redirectTo) {
+        return NextResponse.redirect(new URL(redirectTo, request.url));
       }
     }
   }
@@ -134,6 +160,8 @@ export const config = {
     "/progress/:path*",
     "/patterns/:path*",
     "/bagrut/:path*",
+    "/parental-consent/:path*",
+    "/upgrade/:path*",
     "/admin/:path*",
   ],
 };

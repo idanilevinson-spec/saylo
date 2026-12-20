@@ -12,7 +12,7 @@ import { recordGameAnswer } from "@/lib/games/recordGameAnswer";
 import { maskWord, checkSpelling, clozeSentence } from "@/lib/games/spelling";
 import { shuffle } from "@/lib/utils/shuffle";
 import { playCorrectSound, playIncorrectSound, playCompleteSound } from "@/lib/sound/effects";
-import HeartsGate from "@/components/HeartsGate";
+import PracticeGate from "@/components/PracticeGate";
 import IconBadge from "@/components/IconBadge";
 import { GameHud, GameStage, LetterTiles, SpeakButton, WordReveal, type RoundResult } from "@/components/games/GameKit";
 
@@ -164,7 +164,7 @@ function SpellingChallengePage({ onReplay }: { onReplay: () => void }) {
   const cloze = wasCorrect === null ? clozeSentence(item.exampleEn, item.headword) : null;
 
   return (
-    <HeartsGate>
+    <PracticeGate>
       <div className="game-shell">
         <GameHud
           title={topicSlug ? `להקליד מהזיכרון${topicName ? ` · ${topicName}` : ""}` : "אתגר איות"}
@@ -236,7 +236,7 @@ function SpellingChallengePage({ onReplay }: { onReplay: () => void }) {
           )}
         </GameStage>
       </div>
-    </HeartsGate>
+    </PracticeGate>
   );
 }
 

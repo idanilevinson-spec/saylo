@@ -10,7 +10,7 @@ import { startAttempt } from "@/lib/exercises/recordAttempt";
 import { runSerially } from "@/lib/gamification/answerTail";
 import { awardXp } from "@/lib/gamification/xp";
 import { playCorrectSound, playIncorrectSound, playCompleteSound } from "@/lib/sound/effects";
-import HeartsGate from "@/components/HeartsGate";
+import PracticeGate from "@/components/PracticeGate";
 import IconBadge from "@/components/IconBadge";
 import { PromptText, ChoiceGrid, CountdownBar, GameHud, GameStage, WordReveal, type RoundResult } from "@/components/games/GameKit";
 import type { McqContent } from "@/types/exercises";
@@ -168,7 +168,7 @@ function SpeedRoundPage({ onReplay }: { onReplay: () => void }) {
   const content = item.exercise.content as unknown as McqContent;
 
   return (
-    <HeartsGate>
+    <PracticeGate>
       <div className="game-shell">
         <GameHud title="סיבוב מהירות" results={results} current={index} score={correctCount} scoreLabel="תשובות נכונות" scoreIcon={Zap} />
         <QuestionTimer key={`timer-${index}`} locked={locked} onTimeout={() => submitAnswer(-1)} />
@@ -202,7 +202,7 @@ function SpeedRoundPage({ onReplay }: { onReplay: () => void }) {
           )}
         </GameStage>
       </div>
-    </HeartsGate>
+    </PracticeGate>
   );
 }
 

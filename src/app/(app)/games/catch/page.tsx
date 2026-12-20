@@ -11,7 +11,7 @@ import { playCorrectSound, playIncorrectSound, playCompleteSound, playLevelUpSou
 import { supabase } from "@/lib/supabase/browserClient";
 import { shuffle } from "@/lib/utils/shuffle";
 import { awardXp } from "@/lib/gamification/xp";
-import HeartsGate from "@/components/HeartsGate";
+import PracticeGate from "@/components/PracticeGate";
 import IconBadge from "@/components/IconBadge";
 import EnglishText from "@/components/EnglishText";
 import { GameHud, WordReveal, type RoundResult } from "@/components/games/GameKit";
@@ -358,7 +358,7 @@ function WordCatchPage({ onReplay }: { onReplay: () => void }) {
   const item = items[round % items.length];
 
   return (
-    <HeartsGate>
+    <PracticeGate>
       <div className="game-shell game-shell--wide">
         <GameHud
           title="תפסו את המילה"
@@ -435,7 +435,7 @@ function WordCatchPage({ onReplay }: { onReplay: () => void }) {
 
         {result && <WordReveal word={item} verdict={result === "caught" ? "correct" : "wrong"} compact />}
       </div>
-    </HeartsGate>
+    </PracticeGate>
   );
 }
 

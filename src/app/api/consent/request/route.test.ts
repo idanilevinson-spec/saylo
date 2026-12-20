@@ -75,6 +75,15 @@ describe("POST /api/consent/request", () => {
     expect(sendEmail).not.toHaveBeenCalled();
   });
 
+  it("rejects the learner's own sign-in address, so a minor can't approve themselves", async () => {
+    getUser.mockResolvedValue({ data: { user: { id: "kid-1", email: "Kid@Example.com" } } });
+    const res = await POST(request({ guardianEmail: " kid@example.com " }));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "guardian is self" });
+    expect(insertSingle).not.toHaveBeenCalled();
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+
   it("rejects a missing or malformed email before sending anything", async () => {
     expect((await POST(request({}))).status).toBe(400);
     expect((await POST(request({ guardianEmail: "not-an-email" }))).status).toBe(400);

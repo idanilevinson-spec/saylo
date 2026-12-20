@@ -6,10 +6,9 @@ export interface IdiomAnswerResult {
   xpAwarded: number;
   currentStreak: number;
   newBadges: Badge[];
-  heartsRemaining: number | null;
 }
 
-// Same XP/streak/badge/heart bookkeeping as recordGameAnswer, minus the SRS
+// Same XP/streak/badge bookkeeping as recordGameAnswer, minus the SRS
 // update — idioms and phrasal verbs live in their own table, not
 // vocabulary_items, so there's no SRS queue for them to advance.
 export function recordIdiomAnswer(profileId: string, isCorrect: boolean): Promise<IdiomAnswerResult> {
@@ -24,7 +23,6 @@ export function recordIdiomAnswer(profileId: string, isCorrect: boolean): Promis
       xpAwarded: isCorrect ? XP_CORRECT : XP_ATTEMPT,
       currentStreak: tail.currentStreak,
       newBadges: tail.newBadges,
-      heartsRemaining: tail.heartsRemaining,
     };
   });
 }

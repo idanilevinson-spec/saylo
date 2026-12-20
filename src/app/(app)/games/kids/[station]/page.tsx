@@ -37,8 +37,7 @@ function StationRound({ station, onReplay }: { station: KidsStation; onReplay: (
     const id = ids.current.get(word.en);
     if (!profile || !id) return;
     // A clean word earns XP like any other game answer. A word that took
-    // more than one try only goes back into the review queue: no hearts
-    // are spent in the kids' world.
+    // more than one try only goes back into the review queue.
     const task = clean
       ? recordGameAnswer(profile.id, id, true, "vocab_game_kids").then((res) => {
           xp.current += res.xpAwarded;

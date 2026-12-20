@@ -14,6 +14,10 @@ export interface Profile {
   // Owner's own test/demo accounts, left out of the admin dashboard's
   // counts. Optional until migration 048 has run.
   is_test_account?: boolean;
+  // Set by the owner, from the database only, for a minor whose account may
+  // be used without a guardian's consent (it never opens voice or AI-teacher
+  // features). Optional until migration 050 has run.
+  guardian_consent_waived_at?: string | null;
   email_reminders_enabled: boolean;
   // When the daily job last sent a come-back email. Optional until
   // migration 049 has run.

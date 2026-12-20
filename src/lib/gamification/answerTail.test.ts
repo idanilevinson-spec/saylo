@@ -1,12 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { countQuery, awardXp, touchStreak, checkAndAwardBadges, isUserPremium, spendHeartOnMistake } = vi.hoisted(() => ({
+const { countQuery, awardXp, touchStreak, checkAndAwardBadges } = vi.hoisted(() => ({
   countQuery: vi.fn(),
   awardXp: vi.fn(),
   touchStreak: vi.fn(),
   checkAndAwardBadges: vi.fn(),
-  isUserPremium: vi.fn(),
-  spendHeartOnMistake: vi.fn(),
 }));
 
 vi.mock("@/lib/supabase/browserClient", () => ({
@@ -20,8 +18,6 @@ vi.mock("@/lib/supabase/browserClient", () => ({
 vi.mock("@/lib/gamification/xp", () => ({ awardXp }));
 vi.mock("@/lib/gamification/streaks", () => ({ touchStreak }));
 vi.mock("@/lib/gamification/badges", () => ({ checkAndAwardBadges }));
-vi.mock("@/lib/subscriptions/subscriptionService", () => ({ isUserPremium }));
-vi.mock("@/lib/subscriptions/heartsService", () => ({ spendHeartOnMistake }));
 
 import { runSerially, settleAnswer } from "./answerTail";
 
@@ -31,8 +27,6 @@ beforeEach(() => {
   awardXp.mockResolvedValue({ totalXp: 120, level: 2 });
   touchStreak.mockResolvedValue({ current_streak: 3 });
   checkAndAwardBadges.mockResolvedValue([]);
-  isUserPremium.mockResolvedValue(false);
-  spendHeartOnMistake.mockResolvedValue({ current: 4, max: 5 });
 });
 
 describe("runSerially", () => {
@@ -60,27 +54,17 @@ describe("runSerially", () => {
 });
 
 describe("settleAnswer", () => {
-  it("awards 10 XP for a correct answer and never touches hearts or the subscription check", async () => {
+  it("awards 10 XP for a correct answer", async () => {
     const result = await settleAnswer("p1", { isCorrect: true, xpSource: "exercise_correct" });
     expect(awardXp).toHaveBeenCalledWith("p1", "exercise_correct", 10);
-    expect(isUserPremium).not.toHaveBeenCalled();
-    expect(spendHeartOnMistake).not.toHaveBeenCalled();
-    expect(result).toMatchObject({ xpAwarded: 10, totalXp: 120, currentStreak: 3, heartsRemaining: null });
+    expect(result).toMatchObject({ xpAwarded: 10, totalXp: 120, currentStreak: 3 });
     expect(checkAndAwardBadges).toHaveBeenCalledWith("p1", { totalXp: 120, currentStreak: 3, correctAttemptsCount: 7 });
   });
 
-  it("costs a non-premium learner a heart for a wrong answer", async () => {
+  it("awards 2 XP for a wrong answer, with no hearts to lose", async () => {
     const result = await settleAnswer("p1", { isCorrect: false, xpSource: "exercise_attempt" });
     expect(awardXp).toHaveBeenCalledWith("p1", "exercise_attempt", 2);
-    expect(spendHeartOnMistake).toHaveBeenCalledWith("p1");
-    expect(result.heartsRemaining).toBe(4);
-  });
-
-  it("never costs a premium learner a heart", async () => {
-    isUserPremium.mockResolvedValue(true);
-    const result = await settleAnswer("p1", { isCorrect: false, xpSource: "exercise_attempt" });
-    expect(spendHeartOnMistake).not.toHaveBeenCalled();
-    expect(result.heartsRemaining).toBeNull();
+    expect(result).not.toHaveProperty("heartsRemaining");
   });
 
   it("counts correct answers only after this answer's own attempt row is written", async () => {

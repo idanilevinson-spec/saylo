@@ -47,7 +47,6 @@ beforeEach(() => {
     level: 1,
     currentStreak: 2,
     newBadges: [],
-    heartsRemaining: null,
   });
   updateSrs.mockResolvedValue({ repetitions: 1, intervalDays: 1, easeFactor: 2.5 });
   refreshSkill.mockResolvedValue(undefined);

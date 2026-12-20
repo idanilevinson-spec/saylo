@@ -1,7 +1,6 @@
 import { PRICING_PLANS, TRIAL_DAYS, monthlyEquivalent } from "@/lib/subscriptions/plans";
 import { CONTACT_EMAIL, DAILY_CONVERSATION_LIMIT, DAILY_WRITING_LIMIT } from "@/lib/legal/siteInfo";
 import { MAX_FREEZES, FREEZE_EARN_INTERVAL_DAYS } from "@/lib/gamification/streakRules";
-import { REGEN_INTERVAL_MS } from "@/lib/subscriptions/hearts";
 import { ORAL_EXAM_MINUTES } from "@/lib/bagrut/oralRules";
 import { PAID_SIMULATIONS_PER_DAY, TRIAL_SIMULATIONS } from "@/lib/bagrut/oralAllowance";
 import { PAID_WRITING_CHECKS_PER_DAY, TRIAL_WRITING_CHECKS } from "@/lib/bagrut/writingAllowance";
@@ -22,7 +21,6 @@ import { TRIAL_TEACHER_CONVERSATIONS, TRIAL_TEACHER_MESSAGES } from "@/lib/subsc
 // in-app names ("ביטול המנוי", "מחיקת החשבון") are quoted exactly as the
 // buttons say them.
 
-const HEART_REGEN_HOURS = REGEN_INTERVAL_MS / (60 * 60 * 1000);
 
 const planLines = PRICING_PLANS.map(
   (p) =>
@@ -65,7 +63,7 @@ Saylo היא פלטפורמה ללימוד אנגלית לדוברי עברית,
 # תקופת ניסיון
 - כל חשבון חדש מקבל ${TRIAL_DAYS} ימי ניסיון חינם, בלי כרטיס אשראי ובלי חיוב אוטומטי בסופם. הימים נספרים מהתרגול הראשון, לא מההרשמה: מי שנרשם ועוד לא תרגל לא מאבד ימים.
 - הניסיון כולל את תכונות המנוי. שיחה עם מורה ה-AI (בטקסט ובקול) כלולה בניסיון בהיקף של ${TRIAL_TEACHER_CONVERSATIONS} שיחות, עד ${TRIAL_TEACHER_MESSAGES} הודעות בכל שיחה; בלי הגבלה זו רק במנוי בתשלום.
-- בסוף הניסיון, בלי מנוי, חלק מהתכונות נסגרות (משוב כתיבה, הצעות המורה), והתרגול מוגבל במערכת הלבבות.
+- בסוף הניסיון, בלי מנוי, התרגול נסגר ובמקומו מופיע מסך לבחירת מסלול. ההתקדמות, הרצף והמסלול נשמרים, וממשיכים מיד אחרי שבוחרים מסלול.
 
 # מסלולים ומחירים (רכישה באתר)
 ${planLines}
@@ -87,8 +85,8 @@ ${planLines}
 # מגבלות שימוש הוגן
 - עד ${DAILY_CONVERSATION_LIMIT} שיחות חדשות עם מורה ה-AI ועד ${DAILY_WRITING_LIMIT} הגשות כתיבה לבדיקה ב-24 שעות. המגבלה מתאפסת בהדרגה, 24 שעות אחרי כל שימוש.
 
-# לבבות, רצף ימים ונקודות
-- בלי מנוי פעיל (ולא בתקופת הניסיון), כל טעות בתרגיל עולה לב. יש עד 5 לבבות, ולב אחד חוזר כל ${HEART_REGEN_HOURS} שעות. במנוי פעיל או בניסיון אין הגבלת לבבות.
+# רצף ימים ונקודות
+- אין מערכת לבבות: טעות בתרגיל לא עולה כלום.
 - רצף ימים (streak) נשמר כשמתרגלים לפחות פעם ביום.
 - "הקפאת רצף": כל ${FREEZE_EARN_INTERVAL_DAYS} ימי רצף מקבלים הקפאה, עד ${MAX_FREEZES} שמורות. הקפאה מגינה על יום אחד שפוספס: חוזרים לתרגל ביום שאחריו, וההקפאה מנוצלת והרצף ממשיך. על יומיים רצופים שפוספסו היא לא מגינה.
 - נקודות XP, רמות ותגי הישג מתקבלים על תרגול. בטבלת המובילים השבועית מופיעים כינוי ו-XP; כינוי של קטינים לא מוצג לאחרים.

@@ -46,12 +46,12 @@ export async function sendGuardianConsentEmail(
     html: `
       <div dir="rtl" style="font-family: sans-serif; max-width: 480px; margin: 0 auto; padding: 24px;">
         <h1 style="color: #0066d6;">בקשת אישור הורה</h1>
-        <p><strong>${name}</strong> נרשמ/ה ל-Saylo, אפליקציה ללימוד אנגלית, והזינ/ה את כתובת המייל שלכם כדי לבקש את אישורכם, כהורים או כאפוטרופוסים, לתכונות שמקליטות קול ומשוחחות עם מורה AI.</p>
+        <p><strong>${name}</strong> נרשמ/ה ל-Saylo, אפליקציה ללימוד אנגלית, והזינ/ה את כתובת המייל שלכם כדי לבקש את אישורכם, כהורים או כאפוטרופוסים, להשתמש ב-Saylo, כולל התכונות שמקליטות קול ומשוחחות עם מורה AI. בלי אישור, אי אפשר להשתמש בחשבון.</p>
         <p>בקישור תראו מה בדיוק מאושר ואיך המידע מטופל, ותוכלו לאשר או לדחות.</p>
         <a href="${escapeHtml(consentUrl)}" style="display: inline-block; margin-top: 16px; padding: 12px 24px; background: #0066d6; color: white; text-decoration: none; border-radius: 12px; font-weight: 600;">
           לצפייה בבקשה ולהחלטה
         </a>
-        <p style="margin-top: 24px; font-size: 12px; color: #6b7280;">קיבלתם מייל זה כי מישהו הזין את כתובתכם בבקשה לאישור הורה. אם הבקשה לא מוכרת לכם, אפשר להתעלם ממנו: בלי אישור, התכונות האלה לא יופעלו. שאלות: <a href="mailto:${CONTACT_EMAIL}" style="color: #0066d6;">${CONTACT_EMAIL}</a>.</p>
+        <p style="margin-top: 24px; font-size: 12px; color: #6b7280;">קיבלתם מייל זה כי מישהו הזין את כתובתכם בבקשה לאישור הורה. אם הבקשה לא מוכרת לכם, אפשר להתעלם ממנו: בלי אישור, החשבון לא נפתח לשימוש. שאלות: <a href="mailto:${CONTACT_EMAIL}" style="color: #0066d6;">${CONTACT_EMAIL}</a>.</p>
       </div>
     `,
   });

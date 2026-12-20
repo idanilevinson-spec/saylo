@@ -2,13 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { MessagesSquare, Trophy, Heart, CheckCircle2, XCircle } from "lucide-react";
+import { MessagesSquare, Trophy, CheckCircle2, XCircle } from "lucide-react";
 import { useAuth } from "@/context/AuthProvider";
 import { supabase } from "@/lib/supabase/browserClient";
 import { buildIdiomsQuiz, type IdiomQuizQuestion } from "@/lib/games/idiomsQuiz";
 import { recordIdiomAnswer } from "@/lib/games/recordIdiomAnswer";
 import { playCorrectSound, playIncorrectSound, playCompleteSound } from "@/lib/sound/effects";
-import HeartsGate from "@/components/HeartsGate";
+import PracticeGate from "@/components/PracticeGate";
 import IconBadge from "@/components/IconBadge";
 import MotionLink from "@/components/MotionLink";
 import EnglishText from "@/components/EnglishText";
@@ -25,7 +25,6 @@ export default function IdiomsPracticePage() {
   const [selected, setSelected] = useState<number | null>(null);
   const [locked, setLocked] = useState(false);
   const [wasCorrect, setWasCorrect] = useState<boolean | null>(null);
-  const [heartsRemaining, setHeartsRemaining] = useState<number | null>(null);
   const [correctCount, setCorrectCount] = useState(0);
   const [finished, setFinished] = useState(false);
   const correctCountRef = useRef(0);
@@ -59,7 +58,6 @@ export default function IdiomsPracticePage() {
     }
     const res = await recordIdiomAnswer(profile.id, isCorrect);
     xpAwardedRef.current += res.xpAwarded;
-    setHeartsRemaining(res.heartsRemaining);
 
     setTimeout(async () => {
       if (index + 1 >= questions.length) {
@@ -128,7 +126,7 @@ export default function IdiomsPracticePage() {
   const item = questions[index];
 
   return (
-    <HeartsGate>
+    <PracticeGate>
       <div className="max-w-3xl mx-auto px-4 py-12">
         <h1 className="sr-only">אתגר ניבים ופעלים דו-מיליים</h1>
         <p className="text-sm text-muted mb-4">
@@ -188,15 +186,10 @@ export default function IdiomsPracticePage() {
               <EnglishText as="p" className="mt-1 text-sm text-muted">
                 {item.exampleEn}
               </EnglishText>
-              {heartsRemaining !== null && (
-                <p className="mt-1 flex items-center gap-1.5 text-sm text-danger">
-                  <Heart size={14} className="fill-current" /> נשארו לכם {heartsRemaining} לבבות
-                </p>
-              )}
             </div>
           )}
         </motion.div>
       </div>
-    </HeartsGate>
+    </PracticeGate>
   );
 }

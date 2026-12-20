@@ -9,7 +9,7 @@ import { getListeningGameWords, type ListeningItem } from "@/lib/games/listening
 import { recordGameAnswer } from "@/lib/games/recordGameAnswer";
 import { speak, speechSupported } from "@/lib/speech/browserTts";
 import { playCorrectSound, playIncorrectSound, playCompleteSound } from "@/lib/sound/effects";
-import HeartsGate from "@/components/HeartsGate";
+import PracticeGate from "@/components/PracticeGate";
 import IconBadge from "@/components/IconBadge";
 import { ChoiceGrid, GameHud, GameStage, WordReveal, type RoundResult } from "@/components/games/GameKit";
 
@@ -195,7 +195,7 @@ function ListenGamePage({ onReplay }: { onReplay: () => void }) {
   const item = items[index];
 
   return (
-    <HeartsGate>
+    <PracticeGate>
       <div className="game-shell">
         <GameHud title="שמעו ובחרו" results={results} current={index} score={correctCount} scoreLabel="תשובות נכונות" scoreIcon={Star} />
 
@@ -268,7 +268,7 @@ function ListenGamePage({ onReplay }: { onReplay: () => void }) {
           {!locked && <p className="mt-4 hidden pointer-fine:block text-xs text-muted">רווח משמיע שוב · 1–4 לבחירה</p>}
         </GameStage>
       </div>
-    </HeartsGate>
+    </PracticeGate>
   );
 }
 

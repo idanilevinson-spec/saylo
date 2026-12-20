@@ -115,7 +115,7 @@ function MemoryGamePage({ onReplay }: { onReplay: () => void }) {
         } else {
           // A mismatch here is just normal memory-game exploration (you
           // couldn't have known what was under the other card) — flip
-          // back without spending a heart, unlike a real wrong answer.
+          // back without counting it as a wrong answer.
           playIncorrectSound();
           setAnnouncement("לא זוג, מנסים שוב");
         }

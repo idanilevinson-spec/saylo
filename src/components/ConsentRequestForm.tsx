@@ -61,7 +61,12 @@ export default function ConsentRequestForm({ status }: ConsentRequestFormProps) 
         return;
       }
       if (res.status === 400) {
-        setError("כתובת המייל לא נראית תקינה.");
+        const body = (await res.json().catch(() => null)) as { error?: string } | null;
+        setError(
+          body?.error === "guardian is self"
+            ? "צריך את כתובת המייל של ההורה או האפוטרופוס, לא את הכתובת שאיתה נרשמתם."
+            : "כתובת המייל לא נראית תקינה.",
+        );
         return;
       }
       if (res.status === 502) {
@@ -119,7 +124,7 @@ export default function ConsentRequestForm({ status }: ConsentRequestFormProps) 
       <p className="mt-2 text-sm text-muted">
         {status === "denied"
           ? "הבקשה הקודמת לא אושרה. אפשר לנסות שוב עם כתובת מייל אחרת."
-          : "כדי להקליט קול ולתרגל שיחה עם ה-AI, אנחנו צריכים אישור מהורה או אפוטרופוס. הזינו את האימייל שלהם ונשלח להם קישור לאישור."}
+          : "כדי ללמוד ב-Saylo, כולל הקלטת קול ושיחה עם ה-AI, אנחנו צריכים אישור מהורה או אפוטרופוס. הזינו את האימייל שלהם ונשלח להם קישור לאישור."}
       </p>
       <input
         ref={emailRef}

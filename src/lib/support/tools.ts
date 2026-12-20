@@ -4,7 +4,7 @@ import { z } from "zod";
 import type { createClient } from "@/lib/supabase/serverClient";
 import { hasAiConsent } from "@/lib/ai/consent";
 import { isPaidActive, isPremiumActive } from "@/lib/subscriptions/entitlements";
-import { regenerateHearts } from "@/lib/subscriptions/hearts";
+import { needsGuardianConsentForApp } from "@/lib/auth/consentGate";
 import { DAILY_CONVERSATION_LIMIT, DAILY_WRITING_LIMIT } from "@/lib/legal/siteInfo";
 import { SUPPORT_TOPICS } from "./topics";
 
@@ -24,7 +24,7 @@ export const SUPPORT_TOOLS: Anthropic.Beta.BetaTool[] = [
   {
     name: GET_ACCOUNT_STATUS,
     description:
-      "Read the signed-in person's own account status: subscription (status, plan, billing provider, trial end, renewal or end date, whether cancellation is scheduled), hearts, streak and freezes, whether the placement test is done, AI-consent and parental-consent status, today's AI-teacher and writing usage against the fair-use limits, and which emails/reminders are on. Use it when the answer depends on this person's own account. Only available when the person is signed in. Takes no input.",
+      "Read the signed-in person's own account status: subscription (status, plan, billing provider, trial end, renewal or end date, whether cancellation is scheduled), whether practice is open now (trial or subscription), whether a guardian's consent is still needed to use the app, streak and freezes, whether the placement test is done, AI-consent and parental-consent status, today's AI-teacher and writing usage against the fair-use limits, and which emails/reminders are on. Use it when the answer depends on this person's own account. Only available when the person is signed in. Takes no input.",
     input_schema: { type: "object", properties: {}, additionalProperties: false },
     strict: true,
   },
@@ -64,21 +64,16 @@ export const CallbackFormInput = z.object({
 // identifying detail is included: it doesn't need them to answer.
 export async function readAccountStatus(supabase: SupabaseServerClient, user: { id: string; user_metadata?: Record<string, unknown> | null }) {
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-  const [{ data: profile }, { data: sub }, { data: hearts }, { data: streak }, { data: placement }, conversations, writing] =
+  const [{ data: profile }, { data: sub }, { data: streak }, { data: placement }, conversations, writing] =
     await Promise.all([
-      supabase
-        .from("profiles")
-        .select(
-          "age_band, parental_consent_status, email_reminders_enabled, push_reminders_enabled, weekly_report_enabled, monthly_report_enabled, created_at"
-        )
-        .eq("id", user.id)
-        .maybeSingle(),
+      // select("*"): guardian_consent_waived_at only exists once migration
+      // 050 has run, and naming it before then would fail the read.
+      supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
       supabase
         .from("subscriptions")
         .select("status, billing_provider, trial_ends_at, current_period_end, cancel_at_period_end, subscription_plans(code)")
         .eq("profile_id", user.id)
         .maybeSingle(),
-      supabase.from("hearts").select("current_hearts, max_hearts, last_regen_at").eq("profile_id", user.id).maybeSingle(),
       supabase
         .from("streaks")
         .select("current_streak, longest_streak, last_active_date, freeze_count")
@@ -104,19 +99,14 @@ export async function readAccountStatus(supabase: SupabaseServerClient, user: { 
   const premium = sub ? isPremiumActive(sub, now) : false;
   const paid = sub ? isPaidActive(sub, now) : false;
   const plan = (sub?.subscription_plans as unknown as { code: string } | null)?.code ?? null;
-  const currentHearts =
-    hearts && !premium
-      ? regenerateHearts(
-          { current: hearts.current_hearts, max: hearts.max_hearts, lastRegenAt: new Date(hearts.last_regen_at) },
-          now
-        ).current
-      : null;
 
   return {
     now: now.toISOString(),
     account_created_at: profile?.created_at ?? null,
     age_band: profile?.age_band ?? null,
     parental_consent_status: profile?.parental_consent_status ?? null,
+    // Under 18 without a guardian's consent: the whole app waits on it.
+    needs_guardian_consent_to_use_app: profile ? needsGuardianConsentForApp(profile) : false,
     ai_consent_given: hasAiConsent(user),
     placement_test_completed: !!placement,
     placement_level: placement?.result_cefr_overall ?? null,
@@ -132,7 +122,8 @@ export async function readAccountStatus(supabase: SupabaseServerClient, user: { 
           has_ai_teacher_conversation_now: paid,
         }
       : { status: "none", has_premium_features_now: false, has_ai_teacher_conversation_now: false },
-    hearts: premium ? "unlimited (subscription or trial active)" : currentHearts === null ? null : { current: currentHearts, max: hearts!.max_hearts },
+    // Practice is open only during the trial or with a subscription.
+    can_practise_now: premium || !!profile?.is_admin,
     streak: streak
       ? {
           current: streak.current_streak,
