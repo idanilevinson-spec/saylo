@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Bell, CheckCircle2 } from "lucide-react";
 import { useAuth } from "@/context/AuthProvider";
@@ -49,6 +49,12 @@ export default function ReminderOptIn({ variant = "dashboard" }: { variant?: key
   const [saving, setSaving] = useState(false);
   const [justEnabled, setJustEnabled] = useState(false);
   const [failed, setFailed] = useState(false);
+  // The card is replaced by the confirmation line, so focus is moved there
+  // instead of falling to the top of the page.
+  const doneRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (justEnabled) doneRef.current?.focus();
+  }, [justEnabled]);
 
   if (!profile || storedDismissed || dismissed) return null;
   if (profile.email_reminders_enabled && !justEnabled) return null;
@@ -79,7 +85,7 @@ export default function ReminderOptIn({ variant = "dashboard" }: { variant?: key
 
   if (justEnabled) {
     return (
-      <p role="status" className="mt-4 flex items-center gap-2 rounded-lg border border-success/35 bg-success/[0.06] px-4 py-3 text-sm">
+      <p ref={doneRef} tabIndex={-1} role="status" className="mt-4 focus:outline-none flex items-center gap-2 rounded-lg border border-success/35 bg-success/[0.06] px-4 py-3 text-sm">
         <CheckCircle2 size={17} aria-hidden="true" className="shrink-0 text-success-hover" />
         <span>
           התזכורות במייל הופעלו. אפשר לכבות אותן בכל רגע ב
@@ -112,8 +118,10 @@ export default function ReminderOptIn({ variant = "dashboard" }: { variant?: key
         <button
           type="button"
           onClick={enable}
-          disabled={saving}
-          className="game-press inline-flex items-center justify-center min-h-11 px-4 rounded-lg bg-primary text-primary-ink text-sm font-bold hover:bg-primary-hover transition-[background-color,transform] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+          // Not disabled while saving: that would drop keyboard focus.
+          // enable() already ignores a second press.
+          aria-disabled={saving || undefined}
+          className="game-press inline-flex items-center justify-center min-h-11 px-4 rounded-lg bg-primary text-primary-ink text-sm font-bold hover:bg-primary-hover transition-[background-color,transform] aria-disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
         >
           {saving ? "שומרים..." : copy.button}
         </button>
