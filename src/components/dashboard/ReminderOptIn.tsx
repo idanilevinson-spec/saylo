@@ -7,6 +7,7 @@ import { Capacitor } from "@capacitor/core";
 import { Browser } from "@capacitor/browser";
 import { useAuth } from "@/context/AuthProvider";
 import { supabase } from "@/lib/supabase/browserClient";
+import PushSubscribeButton from "@/components/PushSubscribeButton";
 import { DEFAULT_REMINDER_HOUR, REMINDER_HOURS, googleCalendarUrl } from "@/lib/notifications/calendarReminder";
 
 // Asks once, on the dashboard, whether to turn email reminders on. They
@@ -139,6 +140,9 @@ export default function ReminderOptIn({ variant = "dashboard" }: { variant?: key
       </div>
       </div>
       <CalendarReminder />
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 text-sm">
+        <PushSubscribeButton variant="card" />
+      </div>
     </section>
   );
 }

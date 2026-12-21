@@ -7,6 +7,7 @@ import { Capacitor } from "@capacitor/core";
 import { PushNotifications } from "@capacitor/push-notifications";
 import { supabase } from "@/lib/supabase/browserClient";
 import { useAuth } from "@/context/AuthProvider";
+import { requiresParentalConsent } from "@/lib/auth/consentGate";
 
 type Status = "unsupported" | "loading" | "off" | "on" | "denied";
 
@@ -26,8 +27,15 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
   return Uint8Array.from([...rawData].map((c) => c.charCodeAt(0)));
 }
 
-export default function PushSubscribeButton() {
-  const { profile } = useAuth();
+// The learner's own choice, saved with the profile: the daily job pushes
+// only to learners with this on (migration 057), so turning notifications
+// on or off here is the whole consent, and off is one tap away.
+async function savePushChoice(profileId: string, enabled: boolean) {
+  await supabase.from("profiles").update({ push_reminders_enabled: enabled }).eq("id", profileId);
+}
+
+export default function PushSubscribeButton({ variant = "profile" }: { variant?: "profile" | "card" } = {}) {
+  const { profile, refreshProfile } = useAuth();
   const [status, setStatus] = useState<Status>("loading");
 
   useEffect(() => {
@@ -89,6 +97,10 @@ export default function PushSubscribeButton() {
       PushNotifications.register();
     });
 
+    if (registered) {
+      await savePushChoice(profile.id, true);
+      await refreshProfile();
+    }
     setStatus(registered ? "on" : "denied");
   }
 
@@ -120,6 +132,8 @@ export default function PushSubscribeButton() {
       p256dh: json.keys!.p256dh,
       auth: json.keys!.auth,
     });
+    await savePushChoice(profile.id, true);
+    await refreshProfile();
 
     setStatus("on");
   }
@@ -131,7 +145,11 @@ export default function PushSubscribeButton() {
       // Settings. Deleting our own stored token is what actually stops
       // this device from receiving reminders, which is the part in this
       // app's control.
-      if (profile) await supabase.from("device_push_tokens").delete().eq("profile_id", profile.id);
+      if (profile) {
+        await supabase.from("device_push_tokens").delete().eq("profile_id", profile.id);
+        await savePushChoice(profile.id, false);
+        await refreshProfile();
+      }
       setStatus("off");
       return;
     }
@@ -141,10 +159,31 @@ export default function PushSubscribeButton() {
       await supabase.from("push_subscriptions").delete().eq("endpoint", subscription.endpoint);
       await subscription.unsubscribe();
     }
+    if (profile) {
+      await savePushChoice(profile.id, false);
+      await refreshProfile();
+    }
     setStatus("off");
   }
 
   if (status === "unsupported" || status === "loading") return null;
+  // A minor gets no notifications from us until a guardian has consented.
+  if (!profile || requiresParentalConsent(profile)) return null;
+
+  if (variant === "card") {
+    // On the reminder card: offered only while off, and nothing is asked of
+    // the phone until the learner taps it.
+    if (status !== "off") return null;
+    return (
+      <button
+        type="button"
+        onClick={enable}
+        className="inline-flex items-center gap-1.5 min-h-11 font-bold text-primary-hover underline underline-offset-2 rounded focus-visible:outline-2 focus-visible:outline-primary"
+      >
+        <Bell size={16} aria-hidden="true" /> התראה יומית בטלפון
+      </button>
+    );
+  }
 
   if (status === "denied") {
     return (
