@@ -4,6 +4,8 @@ import { sendStreakReminderEmail } from "@/lib/notifications/resend";
 import { sendPushNotification } from "@/lib/notifications/webpush";
 import { sendApnsPush } from "@/lib/notifications/apns";
 import { runComebackEmails } from "@/lib/notifications/comebackJob";
+import { runDailyPushReminders } from "@/lib/notifications/dailyPushJob";
+import { requiresParentalConsent } from "@/lib/auth/consentGate";
 
 // Daily job (see vercel.json) — reminds anyone with an active streak who
 // hasn't practiced yet today, at most once per day. Runs with the
@@ -28,12 +30,13 @@ export async function GET(request: Request) {
   );
 
   let remindedEmail = 0;
+  const pushedByStreak = new Set<string>();
   let remindedPush = 0;
 
   for (const streak of candidates) {
     const { data: profile } = await supabaseAdmin
       .from("profiles")
-      .select("display_name, email_reminders_enabled, push_reminders_enabled")
+      .select("display_name, age_band, parental_consent_status, email_reminders_enabled, push_reminders_enabled")
       .eq("id", streak.profile_id)
       .maybeSingle();
     if (!profile) continue;
@@ -46,7 +49,9 @@ export async function GET(request: Request) {
       }
     }
 
-    if (profile.push_reminders_enabled) {
+    // A minor's phone gets no push from us until a guardian has consented.
+    if (profile.push_reminders_enabled && !requiresParentalConsent(profile)) {
+      pushedByStreak.add(streak.profile_id);
       const pushPayload = {
         title: "הרצף שלכם מחכה להיום",
         body: `${streak.current_streak} ימים ברצף. 5 דקות היום, והרצף נשמר.`,
@@ -92,5 +97,9 @@ export async function GET(request: Request) {
   // failure there never costs the streak reminders already sent above.
   const comeback = await runComebackEmails().catch(() => ({ sent: 0, checked: 0, skipped: "failed" }));
 
-  return NextResponse.json({ candidates: candidates.length, remindedEmail, remindedPush, comeback });
+  // The daily practice push for learners who turned it on and have no
+  // streak at risk (those were pushed above).
+  const dailyPush = await runDailyPushReminders(pushedByStreak).catch(() => ({ sent: 0, targets: 0, skipped: "failed" }));
+
+  return NextResponse.json({ candidates: candidates.length, remindedEmail, remindedPush, comeback, dailyPush });
 }
