@@ -29,7 +29,8 @@ function account(overrides: { subscription?: Record<string, unknown>; [key: stri
       has_premium_features_now: true,
       has_ai_teacher_conversation_now: true,
     },
-    hearts: "unlimited (subscription or trial active)",
+    needs_guardian_consent_to_use_app: false,
+    can_practise_now: true,
     streak: null,
     fair_use_last_24h: {
       ai_teacher_conversations_started: 1,
@@ -77,7 +78,7 @@ describe("quick replies", () => {
   });
 
   it("asks visitors to sign in for account questions", () => {
-    for (const id of ["my_subscription", "no_hearts", "teacher_unavailable"] as const) {
+    for (const id of ["my_subscription", "cant_practice", "teacher_unavailable"] as const) {
       expect(buildQuickAnswer(id, anon)).toContain("/login");
     }
   });
@@ -99,13 +100,17 @@ describe("quick replies", () => {
     ).toContain("אין בחשבון מנוי פעיל");
   });
 
-  it("explains hearts and the AI teacher from the real reason", () => {
+  it("explains closed practice and the AI teacher from the real reason", () => {
     const signed = (a: AccountStatus) => ({ signedIn: true, isNativeApp: false, account: a });
     const free = account({
       subscription: { status: "expired", has_premium_features_now: false, has_ai_teacher_conversation_now: false },
-      hearts: { current: 2, max: 5 } as AccountStatus["hearts"],
+      can_practise_now: false,
     });
-    expect(buildQuickAnswer("no_hearts", signed(free))).toContain("2 מתוך 5");
+    expect(buildQuickAnswer("cant_practice", signed(free))).toContain("תקופת הניסיון הסתיימה");
+    expect(buildQuickAnswer("cant_practice", signed(account()))).toContain("התרגול פתוח");
+    expect(
+      buildQuickAnswer("cant_practice", signed(account({ age_band: "teen", needs_guardian_consent_to_use_app: true }))),
+    ).toContain("הורה או אפוטרופוס");
     expect(buildQuickAnswer("teacher_unavailable", signed(free))).toContain("מנוי בתשלום");
     expect(buildQuickAnswer("teacher_unavailable", signed(account({ age_band: "teen", parental_consent_status: "pending" })))).toContain(
       "אישור של הורה"

@@ -8,7 +8,7 @@ import { supabase } from "@/lib/supabase/browserClient";
 import { getDefinitionGameWords, type DefinitionGameItem } from "@/lib/games/definitionWords";
 import { recordGameAnswer } from "@/lib/games/recordGameAnswer";
 import { playCorrectSound, playIncorrectSound, playCompleteSound } from "@/lib/sound/effects";
-import HeartsGate from "@/components/HeartsGate";
+import PracticeGate from "@/components/PracticeGate";
 import IconBadge from "@/components/IconBadge";
 import EnglishText from "@/components/EnglishText";
 import { ChoiceGrid, GameHud, GameStage, WordReveal, type RoundResult } from "@/components/games/GameKit";
@@ -117,7 +117,7 @@ function DefinitionGamePage({ onReplay }: { onReplay: () => void }) {
   const item = items[index];
 
   return (
-    <HeartsGate>
+    <PracticeGate>
       <div className="game-shell">
         <GameHud title="זיהוי לפי הגדרה" results={results} current={index} score={correctCount} scoreLabel="תשובות נכונות" scoreIcon={Star} />
 
@@ -142,7 +142,7 @@ function DefinitionGamePage({ onReplay }: { onReplay: () => void }) {
           )}
         </GameStage>
       </div>
-    </HeartsGate>
+    </PracticeGate>
   );
 }
 

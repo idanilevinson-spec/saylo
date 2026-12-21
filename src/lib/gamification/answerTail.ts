@@ -2,14 +2,12 @@ import { supabase } from "@/lib/supabase/browserClient";
 import { awardXp } from "@/lib/gamification/xp";
 import { touchStreak } from "@/lib/gamification/streaks";
 import { checkAndAwardBadges } from "@/lib/gamification/badges";
-import { isUserPremium } from "@/lib/subscriptions/subscriptionService";
-import { spendHeartOnMistake } from "@/lib/subscriptions/heartsService";
 import type { Badge } from "@/types/database";
 
 export const XP_CORRECT = 10;
 export const XP_ATTEMPT = 2;
 
-// Answer bookkeeping (XP, streak, hearts, SRS) is a read-modify-write on a
+// Answer bookkeeping (XP, streak, SRS) is a read-modify-write on a
 // handful of rows. Screens now show the verdict before this finishes, so the
 // next answer can arrive while the previous one is still saving — two
 // overlapping read-modify-writes would silently lose XP. Running every
@@ -28,7 +26,6 @@ export interface AnswerTailResult {
   level: number;
   currentStreak: number;
   newBadges: Badge[];
-  heartsRemaining: number | null;
 }
 
 interface SettleOptions {
@@ -40,7 +37,7 @@ interface SettleOptions {
   attemptWritten?: Promise<unknown>;
 }
 
-// The XP / streak / badge / heart side-effects shared by every kind of
+// The XP / streak / badge side-effects shared by every kind of
 // answered question. Everything that doesn't depend on another step runs in
 // one round trip instead of a chain of them.
 export async function settleAnswer(profileId: string, options: SettleOptions): Promise<AnswerTailResult> {
@@ -56,24 +53,19 @@ export async function settleAnswer(profileId: string, options: SettleOptions): P
     return count ?? 0;
   });
 
-  // Only a wrong answer can cost a heart, and only for non-premium users.
-  const isPremiumPromise = isCorrect ? Promise.resolve(true) : isUserPremium(profileId);
-
-  const [{ totalXp, level }, streak, correctAttemptsCount, premium] = await Promise.all([
+  // No hearts any more: practice is open only during the trial or with a
+  // subscription (lib/access/appAccess.ts), so a wrong answer costs nothing.
+  const [{ totalXp, level }, streak, correctAttemptsCount] = await Promise.all([
     awardXp(profileId, xpSource, xpAwarded),
     touchStreak(profileId),
     correctCountPromise,
-    isPremiumPromise,
   ]);
 
-  const [newBadges, hearts] = await Promise.all([
-    checkAndAwardBadges(profileId, {
-      totalXp,
-      currentStreak: streak.current_streak,
-      correctAttemptsCount,
-    }),
-    !isCorrect && !premium ? spendHeartOnMistake(profileId) : Promise.resolve(null),
-  ]);
+  const newBadges = await checkAndAwardBadges(profileId, {
+    totalXp,
+    currentStreak: streak.current_streak,
+    correctAttemptsCount,
+  });
 
   return {
     xpAwarded,
@@ -81,6 +73,5 @@ export async function settleAnswer(profileId: string, options: SettleOptions): P
     level,
     currentStreak: streak.current_streak,
     newBadges,
-    heartsRemaining: hearts ? hearts.current : null,
   };
 }

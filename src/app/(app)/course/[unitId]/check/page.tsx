@@ -8,7 +8,7 @@ import { CheckCircle2, ChevronLeft, CornerDownLeft, RotateCcw, Trophy, XCircle }
 import { useAuth } from "@/context/AuthProvider";
 import { useCourseProgress } from "@/components/course/useCourseProgress";
 import { GameHud, GameStage, type RoundResult } from "@/components/games/GameKit";
-import HeartsGate from "@/components/HeartsGate";
+import PracticeGate from "@/components/PracticeGate";
 import QuestionHeading from "@/components/a11y/QuestionHeading";
 import McqQuestion from "@/components/McqQuestion";
 import FillBlankQuestion from "@/components/FillBlankQuestion";
@@ -211,7 +211,7 @@ export default function UnitCheckPage() {
   }
 
   return (
-    <HeartsGate>
+    <PracticeGate>
       <div className="game-shell">
         <GameHud
           title={`בדיקת יחידה · ${progress.unit.titleHe}`}
@@ -267,6 +267,6 @@ export default function UnitCheckPage() {
           )}
         </GameStage>
       </div>
-    </HeartsGate>
+    </PracticeGate>
   );
 }

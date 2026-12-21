@@ -18,7 +18,7 @@ const TONES = {
 };
 
 // Shared "big icon in a soft-tinted circle" treatment for empty/blocked/
-// success states (HeartsGate, PremiumGate, review completion, etc.) —
+// success states (PracticeGate, PremiumGate, review completion, etc.) —
 // keeps that pattern consistent instead of ad-hoc emoji per screen. A
 // single spring entrance here upgrades every one of those screens at once.
 export default function IconBadge({ icon: Icon, tone = "primary", className = "" }: IconBadgeProps) {

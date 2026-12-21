@@ -57,6 +57,8 @@ export default function robots(): MetadataRoute.Robots {
           "/mistakes",
           "/patterns",
           "/practice",
+          "/parental-consent",
+          "/upgrade",
         ],
       },
     ],

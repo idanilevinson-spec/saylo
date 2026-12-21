@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { CheckCircle2, XCircle, Heart, PartyPopper, Flame, CornerDownLeft } from "lucide-react";
+import { CheckCircle2, XCircle, PartyPopper, Flame, CornerDownLeft } from "lucide-react";
 import { useAuth } from "@/context/AuthProvider";
 import { startAttempt, type AttemptResult } from "@/lib/exercises/recordAttempt";
 import { correctAnswerLabel } from "@/lib/exercises/correctAnswerLabel";
@@ -19,7 +19,7 @@ import FillBlankQuestion from "@/components/FillBlankQuestion";
 import MatchQuestion from "@/components/MatchQuestion";
 import ReorderQuestion from "@/components/ReorderQuestion";
 import DictationQuestion from "@/components/DictationQuestion";
-import HeartsGate from "@/components/HeartsGate";
+import PracticeGate from "@/components/PracticeGate";
 import MotionLink from "@/components/MotionLink";
 import ReportContentError from "@/components/ReportContentError";
 import EnglishText from "@/components/EnglishText";
@@ -77,7 +77,7 @@ export default function ExercisePlayer({
   const { profile } = useAuth();
   const router = useRouter();
   // The verdict is graded locally, so it shows the instant the learner
-  // answers. Streak, hearts and badges need the server and fill in a moment
+  // answers. Streak and badges need the server and fill in a moment
   // later (`details`) — the learner never waits on them to see right/wrong.
   const [result, setResult] = useState<{ isCorrect: boolean; xpAwarded: number } | null>(null);
   const [details, setDetails] = useState<AttemptResult | null>(null);
@@ -189,7 +189,7 @@ export default function ExercisePlayer({
   ) : undefined;
 
   return (
-    <HeartsGate>
+    <PracticeGate>
       <div className="game-shell">
         <GameHud
           title={backLabel}
@@ -284,11 +284,6 @@ export default function ExercisePlayer({
                   <Flame size={14} aria-hidden="true" className="text-accent-hover" /> {streakLabel(details.currentStreak)}
                 </span>
               )}
-              {details && details.heartsRemaining !== null && (
-                <span className="inline-flex items-center gap-1 text-danger tabular-nums">
-                  <Heart size={14} aria-hidden="true" className="fill-current" /> נשארו {details.heartsRemaining} לבבות
-                </span>
-              )}
             </p>
           )}
           {details && details.newBadges.length > 0 && (
@@ -323,6 +318,6 @@ export default function ExercisePlayer({
           <ReportContentError targetType="exercise" targetId={exercise.id} />
         </div>
       </div>
-    </HeartsGate>
+    </PracticeGate>
   );
 }

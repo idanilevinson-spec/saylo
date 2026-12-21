@@ -10,7 +10,7 @@ import { normalizeSpokenWord, type SpeakingTestStep } from "@/lib/games/speaking
 import { useSingleShotRecognition } from "@/lib/speech/useSingleShotRecognition";
 import { playCorrectSound, playIncorrectSound, playCompleteSound } from "@/lib/sound/effects";
 import { supabase } from "@/lib/supabase/browserClient";
-import HeartsGate from "@/components/HeartsGate";
+import PracticeGate from "@/components/PracticeGate";
 import IconBadge from "@/components/IconBadge";
 import EnglishText from "@/components/EnglishText";
 import MotionLink from "@/components/MotionLink";
@@ -304,7 +304,7 @@ export default function SpeakingTest({ steps }: SpeakingTestProps) {
 
   // phase === "exam"
   return (
-    <HeartsGate>
+    <PracticeGate>
       <div className="max-w-2xl mx-auto px-4 py-10">
         <h1 className="sr-only">מבחן דיבור</h1>
         <div className="flex items-center justify-between mb-6">
@@ -465,6 +465,6 @@ export default function SpeakingTest({ steps }: SpeakingTestProps) {
           </motion.div>
         </AnimatePresence>
       </div>
-    </HeartsGate>
+    </PracticeGate>
   );
 }

@@ -13,11 +13,10 @@ const bannerMotion = {
   transition: { duration: 0.35, ease: "easeOut" as const },
 };
 
-// What stays open without a subscription (answerTail: only a wrong answer
-// costs a heart, PremiumGate: only speaking, writing feedback and teacher
-// suggestions close). Learners who believed everything locks on day 3 left
-// on day 3; saying so is the cheapest reason to stay.
-const FREE_AFTER_TRIAL = "התרגול, החזרה החכמה, מחברת הטעויות והמסלול נשארים פתוחים בחינם.";
+// After the trial, practice continues only with a subscription (the proxy
+// sends everyone else to /upgrade, see lib/access/appAccess.ts). The banner
+// says so plainly instead of promising anything stays free.
+const AFTER_TRIAL = "בסוף הניסיון ממשיכים לתרגל במנוי, וכל ההתקדמות נשמרת.";
 
 interface SubscriptionBannerProps {
   subscription: Subscription | null;
@@ -40,8 +39,8 @@ export default function SubscriptionBanner({ subscription }: SubscriptionBannerP
         {...bannerMotion}
         className="mt-4 flex items-center justify-between gap-3 flex-wrap px-4 py-3 rounded-lg bg-danger-ink border border-danger/20"
       >
-        <p className="text-sm font-medium">דיבור, כתיבה והמלצות AI זמינים רק לפרימיום</p>
-        <Link href="/pricing" className="text-sm font-bold text-primary">
+        <p className="text-sm font-medium">התרגול זמין במנוי</p>
+        <Link href="/upgrade" className="text-sm font-bold text-primary">
           שדרגו עכשיו ←
         </Link>
       </motion.div>
@@ -59,8 +58,7 @@ export default function SubscriptionBanner({ subscription }: SubscriptionBannerP
           className="mt-4 flex items-center justify-between gap-3 flex-wrap px-4 py-3 rounded-lg bg-primary"
         >
           <p className="flex items-center gap-1.5 text-sm font-bold text-primary-ink">
-            <Clock size={16} className="shrink-0" /> היום היום האחרון בניסיון החינמי. מחר נסגרים הדיבור, הכתיבה
-            וההמלצות של ה-AI. {FREE_AFTER_TRIAL}
+            <Clock size={16} className="shrink-0" /> היום היום האחרון בניסיון החינמי. {AFTER_TRIAL}
           </p>
           <Link href="/pricing" className="text-sm font-bold text-primary-ink underline underline-offset-2">
             שדרגו עכשיו ←
@@ -76,7 +74,7 @@ export default function SubscriptionBanner({ subscription }: SubscriptionBannerP
       >
         <p className="flex items-center gap-1.5 text-sm font-medium">
           <Gift size={16} className="shrink-0" /> נשארו לכם <strong>{daysLeft}</strong> ימים בניסיון החינמי, עם כל התכונות
-          פתוחות. גם אחריו התרגול נשאר בחינם.
+          פתוחות. {AFTER_TRIAL}
         </p>
         <Link href="/pricing" className="text-sm font-bold text-primary">
           שדרגו עכשיו ←
@@ -91,10 +89,8 @@ export default function SubscriptionBanner({ subscription }: SubscriptionBannerP
         {...bannerMotion}
         className="mt-4 flex items-center justify-between gap-3 flex-wrap px-4 py-3 rounded-lg bg-danger-ink border border-danger/20"
       >
-        <p className="text-sm font-medium">
-          {FREE_AFTER_TRIAL} כל טעות עולה לב: יש 5, ולב חוזר כל 4 שעות. דיבור, כתיבה והמלצות המורה זמינים במנוי.
-        </p>
-        <Link href="/pricing" className="text-sm font-bold text-primary">
+        <p className="text-sm font-medium">תקופת הניסיון הסתיימה. כדי להמשיך לתרגל, בחרו מסלול.</p>
+        <Link href="/upgrade" className="text-sm font-bold text-primary">
           שדרגו עכשיו ←
         </Link>
       </motion.div>

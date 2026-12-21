@@ -11,7 +11,7 @@ import { getMatchPairs, type MatchPair, type MatchRoundType } from "@/lib/games/
 import { playCorrectSound, playIncorrectSound, playCompleteSound } from "@/lib/sound/effects";
 import { supabase } from "@/lib/supabase/browserClient";
 import { shuffle } from "@/lib/utils/shuffle";
-import HeartsGate from "@/components/HeartsGate";
+import PracticeGate from "@/components/PracticeGate";
 import IconBadge from "@/components/IconBadge";
 import EnglishText from "@/components/EnglishText";
 
@@ -343,7 +343,7 @@ function MatchGamePage({ onReplay }: { onReplay: () => void }) {
   }
 
   return (
-    <HeartsGate>
+    <PracticeGate>
       <div className="game-shell game-shell--wide">
         <p role="status" className="sr-only">
           {announcement}
@@ -488,7 +488,7 @@ function MatchGamePage({ onReplay }: { onReplay: () => void }) {
           </div>
         </div>
       </div>
-    </HeartsGate>
+    </PracticeGate>
   );
 }
 

@@ -18,7 +18,6 @@ import {
   Phone,
   Flame,
   Star,
-  Heart,
   Route,
   Gamepad2,
   Mic,
@@ -38,8 +37,6 @@ import { showFirstStepsOnly } from "@/components/dashboard/firstSteps";
 import { useCourseProgress } from "@/components/course/useCourseProgress";
 import { getLevelPlan, type LevelPlan, type PlanKind } from "@/lib/content/levelPlan";
 import SubscriptionBanner from "@/components/SubscriptionBanner";
-import { isPremiumActive } from "@/lib/subscriptions/entitlements";
-import { getCurrentHearts } from "@/lib/subscriptions/heartsService";
 import type { Subscription } from "@/types/database";
 
 interface ModuleItem {
@@ -131,7 +128,6 @@ export default function DashboardPage() {
     { totalXp: number; level: number; currentStreak: number; freezeCount: number; todayXp: number } | null
   >(null);
   const [subscription, setSubscription] = useState<Subscription | null>(null);
-  const [hearts, setHearts] = useState<{ current: number; max: number } | null>(null);
   const [placementDone, setPlacementDone] = useState<boolean | null>(null);
   const [plan, setPlan] = useState<LevelPlan | null>(null);
   const course = useCourseProgress();
@@ -181,13 +177,6 @@ export default function DashboardPage() {
     if (!profile) return;
     getLevelPlan(profile.id).then(setPlan);
   }, [profile]);
-
-  useEffect(() => {
-    if (!profile || stats === null) return; // wait until the initial fetch above completes
-    const premium = subscription ? isPremiumActive(subscription) : false;
-    if (premium) return;
-    getCurrentHearts(profile.id).then(setHearts);
-  }, [profile, subscription, stats]);
 
   if (loading || !profile) {
     return (
@@ -329,9 +318,6 @@ export default function DashboardPage() {
               }
             />
             <StatField icon={Star} tone="primary" value={String(stats.totalXp)} label={`XP · שלב ${stats.level}`} />
-            {hearts && (
-              <StatField icon={Heart} tone="danger" value={`${hearts.current}/${hearts.max}`} label="לבבות" />
-            )}
           </div>
         )}
       </div>

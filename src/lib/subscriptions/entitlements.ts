@@ -6,8 +6,10 @@ export interface EntitlementCheckInput {
   current_period_end: string | null;
 }
 
-// Gates Writing Coach and AI Teacher suggestions — the AI-cost features —
-// plus lifts the hearts limit on regular exercises. Includes the 3-day trial.
+// Gates all practice (see lib/access/appAccess.ts) plus the AI-cost features
+// such as Writing Coach and AI Teacher suggestions. Includes the 3-day trial.
+// An owner-approved account gets an "active" row with no period end, which
+// passes here for as long as it stays that way.
 export function isPremiumActive(sub: EntitlementCheckInput, now = new Date()): boolean {
   if (sub.status === "trialing") {
     return !!sub.trial_ends_at && new Date(sub.trial_ends_at) > now;

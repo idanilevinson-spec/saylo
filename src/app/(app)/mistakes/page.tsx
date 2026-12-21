@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { PartyPopper, CheckCircle2, ChevronRight, XCircle, Heart, ArrowLeft } from "lucide-react";
+import { PartyPopper, CheckCircle2, ChevronRight, XCircle, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/context/AuthProvider";
 import { getDailyReview, type DueReviewItem } from "@/lib/srs/queue";
 import { getDueMistakeItems, type DueMistakeItem } from "@/lib/mistakes/mistakeQueue";
@@ -15,7 +15,7 @@ import FillBlankQuestion from "@/components/FillBlankQuestion";
 import MatchQuestion from "@/components/MatchQuestion";
 import ReorderQuestion from "@/components/ReorderQuestion";
 import DictationQuestion from "@/components/DictationQuestion";
-import HeartsGate from "@/components/HeartsGate";
+import PracticeGate from "@/components/PracticeGate";
 import IconBadge from "@/components/IconBadge";
 import EnglishText from "@/components/EnglishText";
 import DictationExplanation from "@/components/DictationExplanation";
@@ -147,7 +147,7 @@ export default function MistakesPage() {
   const label = labelOf(current);
 
   return (
-    <HeartsGate>
+    <PracticeGate>
       <div className="max-w-xl mx-auto px-4 py-12">
         <h1 className="sr-only">חזרה: פריט {index + 1} מתוך {items.length}</h1>
         <div className="flex items-center justify-between gap-3">
@@ -207,11 +207,6 @@ export default function MistakesPage() {
               <p className="mt-1 text-sm text-muted">
                 <span dir="ltr">+{result.xpAwarded} XP</span>{details ? ` · רצף ${details.data.currentStreak} ימים` : ""}
               </p>
-              {details && details.data.heartsRemaining !== null && (
-                <p className="mt-1 flex items-center gap-1.5 text-sm text-danger">
-                  <Heart size={14} className="fill-current" /> נשארו לכם {details.data.heartsRemaining} לבבות
-                </p>
-              )}
             </motion.div>
           )}
 
@@ -234,6 +229,6 @@ export default function MistakesPage() {
           )}
         </motion.div>
       </div>
-    </HeartsGate>
+    </PracticeGate>
   );
 }

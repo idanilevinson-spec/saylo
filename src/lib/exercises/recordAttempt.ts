@@ -13,15 +13,14 @@ export interface AttemptResult {
   level: number;
   currentStreak: number;
   newBadges: Badge[];
-  heartsRemaining: number | null;
 }
 
 export interface AttemptStart {
   // Known the instant the learner answers: grading is a pure local check.
   isCorrect: boolean;
   xpAwarded: number;
-  // Everything that needs the network (attempt row, SRS, XP, streak, badges,
-  // hearts). Screens should show the verdict from the fields above right away
+  // Everything that needs the network (attempt row, SRS, XP, streak,
+  // badges). Screens should show the verdict from the fields above right away
   // and fill in the rest from this when it settles — never make the learner
   // wait on it to see whether they were right.
   done: Promise<AttemptResult>;

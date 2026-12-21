@@ -3,15 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { PartyPopper, CheckCircle2, XCircle, Heart, ArrowLeft } from "lucide-react";
+import { PartyPopper, CheckCircle2, XCircle, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/context/AuthProvider";
 import { getDailyReview, type DueReviewItem } from "@/lib/srs/queue";
-import { startAttempt, type AttemptResult } from "@/lib/exercises/recordAttempt";
+import { startAttempt } from "@/lib/exercises/recordAttempt";
 import { correctAnswerLabel } from "@/lib/exercises/correctAnswerLabel";
 import { playCorrectSound, playIncorrectSound, playCompleteSound } from "@/lib/sound/effects";
 import McqQuestion from "@/components/McqQuestion";
 import EnglishText from "@/components/EnglishText";
-import HeartsGate from "@/components/HeartsGate";
+import PracticeGate from "@/components/PracticeGate";
 import IconBadge from "@/components/IconBadge";
 import SpeakButton from "@/components/SpeakButton";
 import { reviewCountLine } from "@/lib/srs/reviewCount";
@@ -24,14 +24,12 @@ export default function ReviewPage() {
   const { profile, loading: authLoading } = useAuth();
   const [items, setItems] = useState<DueReviewItem[] | null>(null);
   const [index, setIndex] = useState(0);
-  // Verdict is graded locally and shown at once; streak/hearts come from the
-  // server a moment later. Details are tagged with their exercise so a slow
-  // save for one word can never show up under the next word.
+  // Verdict is graded locally and shown at once; the save finishes in the
+  // background.
   const [result, setResult] = useState<{ isCorrect: boolean; xpAwarded: number } | null>(null);
-  const [details, setDetails] = useState<{ exerciseId: string; data: AttemptResult } | null>(null);
   // A new word is shown once (word, speaker, meaning, example; no IPA, see
   // #261) before it is
-  // asked: testing a word never seen, at the price of a heart, is guessing.
+  // asked: testing a word never seen is guessing.
   const [introduced, setIntroduced] = useState<number | null>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   useRevealNext(!!result && !result.isCorrect, nextRef);
@@ -96,18 +94,15 @@ export default function ReviewPage() {
 
   function handleSubmit(response: McqResponse) {
     if (!profile || result) return;
-    const exerciseId = current.exercise.id;
     const attempt = startAttempt(profile.id, current.exercise, response);
     setResult({ isCorrect: attempt.isCorrect, xpAwarded: attempt.xpAwarded });
     if (attempt.isCorrect) playCorrectSound();
     else playIncorrectSound();
-    attempt.done.then((data) => setDetails({ exerciseId, data })).catch(() => undefined);
+    attempt.done.catch(() => undefined);
   }
 
-  const heartsRemaining = details?.exerciseId === current.exercise.id ? details.data.heartsRemaining : null;
-
   return (
-    <HeartsGate>
+    <PracticeGate>
       <div className="max-w-xl mx-auto px-4 py-12">
         <h1 className="sr-only">חזרה חכמה</h1>
         <p className="text-sm text-muted mb-4">
@@ -174,11 +169,6 @@ export default function ReviewPage() {
                 <p className="mt-1 text-sm text-muted">
                   <span dir="ltr">+{result.xpAwarded} XP</span>
                 </p>
-                {heartsRemaining !== null && (
-                  <p className="mt-1 flex items-center gap-1.5 text-sm text-danger">
-                    <Heart size={14} className="fill-current" /> נשארו לכם {heartsRemaining} לבבות
-                  </p>
-                )}
               </motion.div>
               <motion.button
                 ref={nextRef}
@@ -199,6 +189,6 @@ export default function ReviewPage() {
           )}
         </motion.div>
       </div>
-    </HeartsGate>
+    </PracticeGate>
   );
 }

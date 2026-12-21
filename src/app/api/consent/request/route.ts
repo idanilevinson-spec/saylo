@@ -25,6 +25,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "invalid guardianEmail" }, { status: 400 });
   }
 
+  // The learner's own sign-in address would let them approve themselves.
+  if (user.email && guardianEmail.toLowerCase() === user.email.trim().toLowerCase()) {
+    return NextResponse.json({ error: "guardian is self" }, { status: 400 });
+  }
+
   const { data: profile } = await supabase
     .from("profiles")
     .select("display_name, age_band, parental_consent_status")

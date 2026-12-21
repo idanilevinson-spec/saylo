@@ -13,7 +13,7 @@ import { recordGameAnswer } from "@/lib/games/recordGameAnswer";
 import { maskWord, checkSpelling } from "@/lib/games/spelling";
 import { awardXp } from "@/lib/gamification/xp";
 import { playCorrectSound, playIncorrectSound, playCompleteSound } from "@/lib/sound/effects";
-import HeartsGate from "@/components/HeartsGate";
+import PracticeGate from "@/components/PracticeGate";
 import IconBadge from "@/components/IconBadge";
 import { PromptText, ChoiceGrid, GameHud, GameStage, LetterTiles, SpeakButton, WordReveal, type RoundResult } from "@/components/games/GameKit";
 import type { McqContent } from "@/types/exercises";
@@ -190,7 +190,7 @@ function DailyChallengePage({ onReplay }: { onReplay: () => void }) {
   const mcqContent = mode === "mcq" ? (item.exercise.content as unknown as McqContent) : null;
 
   return (
-    <HeartsGate>
+    <PracticeGate>
       <div className="game-shell">
         <GameHud
           title="האתגר היומי"
@@ -275,7 +275,7 @@ function DailyChallengePage({ onReplay }: { onReplay: () => void }) {
           )}
         </GameStage>
       </div>
-    </HeartsGate>
+    </PracticeGate>
   );
 }
 

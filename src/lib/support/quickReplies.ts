@@ -23,7 +23,7 @@ export const QUICK_REPLIES = {
   price: "כמה זה עולה?",
   kids: "זה מתאים גם לילדים?",
   my_subscription: "מה מצב המנוי שלי?",
-  no_hearts: "למה אין לי לבבות?",
+  cant_practice: "למה אי אפשר לתרגל?",
   // Not answered at all: the widget opens the contact form straight away.
   talk_to_person: "אפשר לדבר עם מישהו מהצוות?",
 } as const;
@@ -43,5 +43,5 @@ export function suggestionsFor(pathname: string, signedIn: boolean): QuickReplyI
   if (pathname.startsWith("/profile")) return ["how_to_cancel", "emails_off", "delete_account"];
   if (pathname.startsWith("/speaking")) return ["teacher_unavailable", "microphone", "conversation_limit"];
   if (!signedIn) return ["what_is_saylo", "price", "kids"];
-  return ["my_subscription", "no_hearts", "talk_to_person"];
+  return ["my_subscription", "cant_practice", "talk_to_person"];
 }

@@ -9,8 +9,10 @@ import { subscriptionLabel } from "@/lib/admin/metricRules";
 import type { AgeBand, GuardianLinkPublic, Profile, Streak, Subscription, UserXp } from "@/types/database";
 
 const AGE_BAND_LABELS: Record<AgeBand, string> = { child: "ילד/ה", teen: "נוער", adult: "מבוגר/ת" };
+// This section is shown for minors only, where "not_required" means no
+// guardian has been asked yet (the database starts every profile there).
 const CONSENT_LABELS: Record<string, string> = {
-  not_required: "לא נדרש",
+  not_required: "טרם התבקש",
   pending: "ממתין",
   granted: "אושר",
   denied: "נדחה",
@@ -168,6 +170,11 @@ export default function AdminUserDetail({ profileId }: { profileId: string }) {
           <p className="mt-1 text-sm text-muted">
             סטטוס נוכחי: {CONSENT_LABELS[profile.parental_consent_status] ?? profile.parental_consent_status}
           </p>
+          {profile.guardian_consent_waived_at && profile.parental_consent_status !== "granted" && (
+            <p className="mt-1 text-sm text-muted">
+              חריגה באישורך: החשבון פתוח לשימוש בלי אישור הורה (לא כולל הקלטת קול ושיחה עם המורה).
+            </p>
+          )}
           {guardianLinks.length > 0 && (
             <ul className="mt-3 space-y-1 text-sm">
               {guardianLinks.map((link) => (
