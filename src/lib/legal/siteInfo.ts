@@ -6,7 +6,7 @@
 // s.14C); the email is the channel for cancellations and requests. No phone
 // number is published anywhere: neither of those rules requires one.
 
-export const LEGAL_UPDATED = "16.12.2026";
+export const LEGAL_UPDATED = "21.12.2026";
 
 // Bump when the terms or privacy policy change in substance. Saved next to
 // each email sign-up so we can show which version someone accepted.
