@@ -44,6 +44,11 @@ export default function FirstMinute() {
   const abortRef = useRef<AbortController | null>(null);
   const tryRef = useRef<HTMLDivElement>(null);
   const winRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const backToInput = useRef(false);
+  // Set at once, before React re-renders, so a second press in the same
+  // moment can't send the sentence twice.
+  const sendingRef = useRef(false);
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
@@ -51,6 +56,11 @@ export default function FirstMinute() {
   useEffect(() => {
     if (step === "try") tryRef.current?.focus();
     if (step === "win") winRef.current?.focus();
+    // "עוד משפט" unmounts itself; put the learner back in the text box.
+    if (step === "ask" && backToInput.current) {
+      backToInput.current = false;
+      inputRef.current?.focus();
+    }
   }, [step]);
 
   const fixed = step === "fix" || step === "try" || step === "win";
@@ -77,7 +87,8 @@ export default function FirstMinute() {
   async function send(event: React.FormEvent) {
     event.preventDefault();
     const sentence = input.replace(/\s+/g, " ").trim();
-    if (step !== "ask" || sentence.length < 3) return;
+    if (step !== "ask" || sentence.length < 3 || sendingRef.current) return;
+    sendingRef.current = true;
     trackStep("try_start", "sentence");
     setSaid(sentence);
     setNote(null);
@@ -103,6 +114,8 @@ export default function FirstMinute() {
       if (controller.signal.aborted) return;
       setNote(NOTES.failed);
       setStep("ask");
+    } finally {
+      sendingRef.current = false;
     }
   }
 
@@ -120,6 +133,7 @@ export default function FirstMinute() {
   }
 
   function restart() {
+    backToInput.current = true;
     setStep("ask");
     setResult(null);
     setSaid("");
@@ -240,10 +254,15 @@ export default function FirstMinute() {
               </label>
               <input
                 id={`${id}-input`}
+                ref={inputRef}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 maxLength={FIRST_SENTENCE_MAX_LENGTH}
-                disabled={step === "think"}
+                // Read-only, not disabled, while the teacher thinks: a disabled
+                // field drops keyboard focus to the page, and after an error the
+                // learner would have to find the box again. send() ignores
+                // Enter until the answer is back.
+                readOnly={step === "think"}
                 dir="ltr"
                 lang="en"
                 autoComplete="off"
@@ -255,7 +274,8 @@ export default function FirstMinute() {
               />
               <button
                 type="submit"
-                disabled={step === "think" || input.trim().length < 3}
+                disabled={step !== "think" && input.trim().length < 3}
+                aria-disabled={step === "think" || undefined}
                 aria-label="לשלוח למורה"
                 className="fm-btn flex min-h-13 w-14 shrink-0 items-center justify-center rounded-[14px]"
               >
