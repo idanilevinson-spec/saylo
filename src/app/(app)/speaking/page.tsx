@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ComponentType } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 import { streakLabel } from "@/lib/format/streak";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -157,6 +157,10 @@ export default function SpeakingPage() {
   const [streak, setStreak] = useState<number | null>(null);
   const [starting, setStarting] = useState(false);
   const [limitReached, setLimitReached] = useState(false);
+  const [startFailed, setStartFailed] = useState(false);
+  // Set at once, before React re-renders, so two quick presses can't open two
+  // conversations (each one counts toward the daily limit).
+  const startingRef = useRef(false);
   // Trial learners get a taste of the teacher (lib/subscriptions/teacherTrial).
   const teacherAccess = useTeacherAccess();
 
@@ -216,11 +220,13 @@ export default function SpeakingPage() {
   }
 
   async function startConversation(scenarioId: string | null, opts: { voice?: boolean; starter?: string } = {}) {
-    if (!profile || starting) return;
+    if (!profile || startingRef.current) return;
     // The trial's conversations are used up: the strip above says so.
     if (teacherAccess.mode === "trial" && trialConversationsLeft(teacherAccess) === 0) return;
+    startingRef.current = true;
     setStarting(true);
     setLimitReached(false);
+    setStartFailed(false);
     const { data, error } = await supabase
       .from("conversations")
       .insert({ profile_id: profile.id, scenario_id: scenarioId })
@@ -235,6 +241,8 @@ export default function SpeakingPage() {
       return;
     }
     if (error?.message.includes("daily_conversation_limit_reached")) setLimitReached(true);
+    else setStartFailed(true);
+    startingRef.current = false;
     setStarting(false);
   }
 
@@ -242,7 +250,8 @@ export default function SpeakingPage() {
   // so what they already said is kept and no new conversation (and teacher
   // opener) is spent; only when there is none does it start a new one.
   async function continueOrStart(scenarioId: string) {
-    if (!profile || starting) return;
+    if (!profile || startingRef.current) return;
+    startingRef.current = true;
     setStarting(true);
     const { data: open } = await supabase
       .from("conversations")
@@ -257,6 +266,7 @@ export default function SpeakingPage() {
       router.push(`/speaking/chat/${open.id}`);
       return;
     }
+    startingRef.current = false;
     setStarting(false);
     await startConversation(scenarioId);
   }
@@ -302,6 +312,11 @@ export default function SpeakingPage() {
 
           <TrialTeacherStrip access={teacherAccess} />
 
+          {startFailed && (
+            <div role="alert" className="mt-5 p-4 rounded-lg bg-danger-ink text-danger text-sm">
+              לא הצלחנו להתחיל את השיחה. בדקו את החיבור לאינטרנט ונסו שוב.
+            </div>
+          )}
           {limitReached && (
             <div role="alert" className="mt-5 p-4 rounded-lg bg-danger-ink text-danger text-sm">
               הגעתם למגבלה של {DAILY_CONVERSATION_LIMIT} שיחות ליום. אפשר להתחיל שיחה חדשה בעוד עד 24 שעות, והשיחות הקודמות עדיין זמינות.
@@ -339,17 +354,17 @@ export default function SpeakingPage() {
                 <div className="mt-6 flex flex-col sm:flex-row gap-2.5">
                   <button
                     type="button"
-                    onClick={() => router.push("/speaking/voice")}
-                    disabled={starting}
-                    className="game-press inline-flex items-center justify-center gap-2 min-h-13 px-6 rounded-lg bg-background text-foreground font-bold shadow-[0_8px_20px_-10px_rgb(0_0_0/0.6)] transition-transform duration-150 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary-ink focus-visible:outline-offset-2"
+                    onClick={() => !starting && router.push("/speaking/voice")}
+                    aria-disabled={starting || undefined}
+                    className="game-press inline-flex items-center justify-center gap-2 min-h-13 px-6 rounded-lg bg-background text-foreground font-bold shadow-[0_8px_20px_-10px_rgb(0_0_0/0.6)] transition-transform duration-150 aria-disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary-ink focus-visible:outline-offset-2"
                   >
                     <Phone size={18} aria-hidden="true" /> שיחה קולית
                   </button>
                   <button
                     type="button"
                     onClick={() => startConversation(null)}
-                    disabled={starting}
-                    className="game-press inline-flex items-center justify-center gap-2 min-h-13 px-6 rounded-lg border-2 border-primary-ink/35 font-bold hover:bg-primary-ink/10 transition-[background-color,transform] duration-150 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary-ink focus-visible:outline-offset-2"
+                    aria-disabled={starting || undefined}
+                    className="game-press inline-flex items-center justify-center gap-2 min-h-13 px-6 rounded-lg border-2 border-primary-ink/35 font-bold hover:bg-primary-ink/10 transition-[background-color,transform] duration-150 aria-disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary-ink focus-visible:outline-offset-2"
                   >
                     <MessageSquareText size={18} aria-hidden="true" /> צ׳אט בכתב
                   </button>
@@ -407,8 +422,8 @@ export default function SpeakingPage() {
                   <button
                     type="button"
                     onClick={() => startConversation(null, { starter: s.en })}
-                    disabled={starting}
-                    className="lit-plate lit-hover game-press group flex w-full items-center gap-3.5 rounded-lg border border-card-border bg-card p-4 text-start duration-150 hover:border-primary/50 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                    aria-disabled={starting || undefined}
+                    className="lit-plate lit-hover game-press group flex w-full items-center gap-3.5 rounded-lg border border-card-border bg-card p-4 text-start duration-150 hover:border-primary/50 aria-disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                   >
                     <span
                       className={`inline-flex w-11 h-11 shrink-0 items-center justify-center rounded-lg ${
@@ -458,8 +473,8 @@ export default function SpeakingPage() {
                             <button
                               type="button"
                               onClick={() => startConversation(s.id)}
-                              disabled={starting}
-                              className="lit-plate lit-hover game-press relative flex h-full w-full flex-col overflow-hidden rounded-lg border border-card-border bg-card p-4 text-start duration-150 hover:border-primary/50 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                              aria-disabled={starting || undefined}
+                              className="lit-plate lit-hover game-press relative flex h-full w-full flex-col overflow-hidden rounded-lg border border-card-border bg-card p-4 text-start duration-150 hover:border-primary/50 aria-disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                             >
                               <span className="flex items-start justify-between gap-2">
                                 <span className="font-bold leading-snug">{s.title_he}</span>
