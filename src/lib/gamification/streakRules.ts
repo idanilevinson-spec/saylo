@@ -3,3 +3,16 @@
 // base — can state the rules without pulling that client in.
 export const MAX_FREEZES = 2;
 export const FREEZE_EARN_INTERVAL_DAYS = 7;
+
+// Whether a streak can still be saved today. The stored current_streak is
+// only reset on the learner's next practice (computeNextStreak), so a
+// streak broken weeks ago still reads as, say, 2. It is only alive if the
+// last practice was yesterday, or the day before with a freeze to spend.
+export function isStreakAtRisk(
+  streak: { current_streak: number; last_active_date: string | null; freeze_count?: number | null },
+  today: string,
+): boolean {
+  if (streak.current_streak <= 0 || !streak.last_active_date) return false;
+  const gap = Math.round((new Date(today).getTime() - new Date(streak.last_active_date).getTime()) / 86_400_000);
+  return gap === 1 || (gap === 2 && (streak.freeze_count ?? 0) > 0);
+}
