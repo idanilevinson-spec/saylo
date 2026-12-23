@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { isValidEmail, normalizePhone } from "@/lib/support/contact";
@@ -64,10 +64,23 @@ export default function SupportCallbackForm({
   const [errors, setErrors] = useState<Errors>({});
   const [submitting, setSubmitting] = useState(false);
   const [reference, setReference] = useState<string | null>(null);
+  // `submitting` only changes after a re-render, so Enter pressed twice in a
+  // field could otherwise send the request twice.
+  const submittingRef = useRef(false);
+  const doneRef = useRef<HTMLDivElement>(null);
+
+  // The form (and the button that had focus) is gone once the request is
+  // in; keyboard and screen-reader users land on the confirmation instead
+  // of the top of the page.
+  useEffect(() => {
+    if (reference && (!document.activeElement || document.activeElement === document.body)) {
+      doneRef.current?.focus();
+    }
+  }, [reference]);
 
   if (reference) {
     return (
-      <div role="status" className="mt-2 rounded-lg border border-card-border bg-background p-3.5 text-sm">
+      <div ref={doneRef} tabIndex={-1} role="status" className="mt-2 outline-none rounded-lg border border-card-border bg-background p-3.5 text-sm">
         <p className="flex items-center gap-2 font-bold">
           <CheckCircle2 size={18} className="text-success shrink-0" aria-hidden="true" />
           הפנייה התקבלה
@@ -94,6 +107,7 @@ export default function SupportCallbackForm({
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
+    if (submittingRef.current) return;
     const found = validate();
     setErrors(found);
     if (Object.keys(found).length > 0) {
@@ -104,6 +118,7 @@ export default function SupportCallbackForm({
       return;
     }
 
+    submittingRef.current = true;
     setSubmitting(true);
     try {
       const res = await fetch("/api/support/request", {
@@ -132,6 +147,7 @@ export default function SupportCallbackForm({
     } catch {
       setErrors({ form: "אין חיבור לאינטרנט כרגע. בדקו את החיבור ונסו שוב." });
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   }
@@ -310,8 +326,8 @@ export default function SupportCallbackForm({
       <div className="mt-3.5 flex items-center gap-3">
         <button
           type="submit"
-          disabled={submitting}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-primary-ink text-sm font-medium hover:bg-primary-hover disabled:opacity-60 transition-colors"
+          aria-disabled={submitting || undefined}
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-primary-ink text-sm font-medium hover:bg-primary-hover aria-disabled:opacity-60 transition-colors"
         >
           {submitting && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
           {submitting ? "שולח…" : "שליחה"}
