@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -49,6 +49,7 @@ export default function PricingCards() {
   const router = useRouter();
   const { session, profile } = useAuth();
   const [loadingCode, setLoadingCode] = useState<string | null>(null);
+  const checkoutRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [nativePackages, setNativePackages] = useState<NativePlanPackage[]>([]);
   const [restoring, setRestoring] = useState(false);
@@ -105,19 +106,27 @@ export default function PricingCards() {
   }, [profile]);
 
   async function handleCheckout(planCode: string) {
+    // `loadingCode` only changes after a re-render; without this a fast
+    // double click could open two payment pages.
+    if (checkoutRef.current) return;
+    checkoutRef.current = true;
     setLoadingCode(planCode);
     setError(null);
+    const stop = () => {
+      checkoutRef.current = false;
+      setLoadingCode(null);
+    };
 
     if (isNative) {
       const match = nativePackages.find((p) => p.planCode === planCode);
       if (!match) {
         setError("המסלול הזה עדיין לא זמין דרך האפליקציה. נסו שוב בעוד רגע.");
-        setLoadingCode(null);
+        stop();
         return;
       }
       const ok = await purchaseNativePlan(match.pkg);
       if (ok) router.push("/dashboard?upgraded=1");
-      else setLoadingCode(null);
+      else stop();
       return;
     }
 
@@ -129,10 +138,12 @@ export default function PricingCards() {
       });
       if (!res.ok) throw new Error("checkout failed");
       const data = await res.json();
-      if (data.url) window.location.assign(data.url);
+      // Without a link the button would stay on "פותח תשלום..." for good.
+      if (!data.url) throw new Error("no checkout url");
+      window.location.assign(data.url);
     } catch {
       setError("אירעה שגיאה בפתיחת התשלום. נסו שוב.");
-      setLoadingCode(null);
+      stop();
     }
   }
 
@@ -240,8 +251,8 @@ export default function PricingCards() {
             <button
               type="button"
               onClick={() => handleCheckout(selected.code)}
-              disabled={loadingCode !== null}
-              className="game-press mt-6 w-full min-h-12 rounded-lg bg-primary text-primary-ink text-lg font-bold hover:bg-primary-hover transition-[background-color,opacity,transform] duration-150 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+              aria-disabled={loadingCode !== null || undefined}
+              className="game-press mt-6 w-full min-h-12 rounded-lg bg-primary text-primary-ink text-lg font-bold hover:bg-primary-hover transition-[background-color,opacity,transform] duration-150 aria-disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
               {loadingCode === selected.code ? "פותח תשלום..." : "להמשיך לתשלום"}
             </button>
