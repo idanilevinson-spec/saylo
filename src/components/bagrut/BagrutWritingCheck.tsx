@@ -60,6 +60,9 @@ export default function BagrutWritingCheck({
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [result, setResult] = useState<{ data: CheckResult; text: string } | null>(null);
   const resultRef = useRef<HTMLHeadingElement>(null);
+  // `status` only changes after a re-render; this stops a same-tick double
+  // click from sending the text to be checked twice.
+  const checkingRef = useRef(false);
 
   const rules = writingRulesFor(moduleCode);
   const words = countWords(text);
@@ -77,12 +80,13 @@ export default function BagrutWritingCheck({
   if (!rules) return null;
 
   async function check() {
-    if (loading || words < floor) return;
+    if (checkingRef.current || words < floor) return;
     if (!consented) {
       setAskConsent(true);
       return;
     }
     const sent = text.trim();
+    checkingRef.current = true;
     setStatus({ kind: "loading" });
     try {
       const res = await fetch("/api/ai/bagrut-writing-check", {
@@ -106,6 +110,8 @@ export default function BagrutWritingCheck({
       setStatus({ kind: "idle" });
     } catch {
       setStatus({ kind: "error" });
+    } finally {
+      checkingRef.current = false;
     }
   }
 
@@ -119,8 +125,9 @@ export default function BagrutWritingCheck({
         <button
           type="button"
           onClick={check}
-          disabled={loading || words < floor}
-          className="game-press inline-flex min-h-12 items-center gap-2 rounded-lg bg-primary px-6 font-bold text-primary-ink transition-colors hover:bg-primary-hover disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+          disabled={words < floor}
+          aria-disabled={loading || undefined}
+          className="game-press inline-flex min-h-12 items-center gap-2 rounded-lg bg-primary px-6 font-bold text-primary-ink transition-colors hover:bg-primary-hover disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
         >
           {result ? <RotateCcw size={16} aria-hidden="true" /> : <ClipboardCheck size={17} aria-hidden="true" />}
           {loading ? "בודקים..." : result ? "לבדוק שוב" : "בדקו לי"}
