@@ -203,9 +203,9 @@ export default function TeacherNotebook({
                   </ul>
                   <button
                     type="button"
-                    disabled={disabled}
-                    onClick={() => onPractice(`Can we practice using these words: ${words.join(", ")}?`)}
-                    className="game-press mt-3 inline-flex items-center gap-1.5 min-h-10 px-3.5 rounded-lg bg-primary text-primary-ink text-sm font-bold hover:bg-primary-hover transition-[background-color,transform] duration-150 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                    aria-disabled={disabled || undefined}
+                    onClick={() => !disabled && onPractice(`Can we practice using these words: ${words.join(", ")}?`)}
+                    className="game-press mt-3 inline-flex items-center gap-1.5 min-h-10 px-3.5 rounded-lg bg-primary text-primary-ink text-sm font-bold hover:bg-primary-hover transition-[background-color,transform] duration-150 aria-disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                   >
                     <MessageCircle size={15} aria-hidden="true" /> לתרגל אותן בשיחה
                   </button>

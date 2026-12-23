@@ -386,6 +386,14 @@ function WordCatchPage({ onReplay }: { onReplay: () => void }) {
           <div aria-hidden="true" className="absolute bottom-0 inset-x-0 h-1 bg-danger/50" />
         </div>
 
+        {/* The falling word is only drawn, so a screen reader would never
+            hear it: read out each new word, then the verdict. */}
+        <p role="status" className="sr-only">
+          {result ? (result === "caught" ? "נכון! " : "לא נכון. ") : "המילה שנופלת: "}
+          <span lang="en" dir="ltr">{item.headword}</span>
+          {result ? ` = ${item.translationHe}` : null}
+        </p>
+
         <div className="mt-3 grid grid-cols-4 gap-2 sm:gap-3">
           {options.map((opt, i) => {
             const isPicked = pickedOption === opt;

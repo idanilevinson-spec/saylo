@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import type { ComponentType } from "react";
@@ -61,6 +61,9 @@ export default function VoiceConversationHubPage() {
   const [scenarios, setScenarios] = useState<ConversationScenario[] | null>(null);
   const [starting, setStarting] = useState(false);
   const [limitReached, setLimitReached] = useState(false);
+  const [startFailed, setStartFailed] = useState(false);
+  // Guards a second click in the same tick, before `starting` re-renders.
+  const startingRef = useRef(false);
   // Trial learners get a taste of the teacher (lib/subscriptions/teacherTrial).
   const teacherAccess = useTeacherAccess();
 
@@ -97,10 +100,12 @@ export default function VoiceConversationHubPage() {
   }
 
   async function startConversation(scenarioId: string | null) {
-    if (!profile || starting) return;
+    if (!profile || startingRef.current) return;
     if (teacherAccess.mode === "trial" && trialConversationsLeft(teacherAccess) === 0) return;
+    startingRef.current = true;
     setStarting(true);
     setLimitReached(false);
+    setStartFailed(false);
     const { data, error } = await supabase
       .from("conversations")
       .insert({ profile_id: profile.id, scenario_id: scenarioId })
@@ -110,7 +115,10 @@ export default function VoiceConversationHubPage() {
       router.push(`/speaking/chat/${data.id}?mode=voice`);
     } else if (error?.message.includes("daily_conversation_limit_reached")) {
       setLimitReached(true);
+    } else {
+      setStartFailed(true);
     }
+    startingRef.current = false;
     setStarting(false);
   }
 
@@ -132,8 +140,14 @@ export default function VoiceConversationHubPage() {
 
           <TrialTeacherStrip access={teacherAccess} />
 
+          {startFailed && (
+            <div role="alert" className="mt-6 p-4 rounded-lg bg-danger-ink text-danger text-sm">
+              לא הצלחנו להתחיל את השיחה. בדקו את החיבור לאינטרנט ונסו שוב.
+            </div>
+          )}
+
           {limitReached && (
-            <div className="mt-6 p-4 rounded-lg bg-danger-ink text-danger text-sm">
+            <div role="alert" className="mt-6 p-4 rounded-lg bg-danger-ink text-danger text-sm">
               הגעתם למגבלת 5 שיחות ליום. אפשר להתחיל שיחה חדשה בעוד עד 24 שעות, והשיחות הקודמות עדיין זמינות לצפייה.
             </div>
           )}
@@ -145,8 +159,8 @@ export default function VoiceConversationHubPage() {
             whileHover={{ y: -2 }}
             whileTap={{ scale: 0.98 }}
             onClick={() => startConversation(null)}
-            disabled={starting}
-            className="mt-8 w-full text-right bg-primary/5 border border-primary/20 rounded-lg p-5 hover:border-primary/40 transition-[border-color] disabled:opacity-60"
+            aria-disabled={starting || undefined}
+            className="mt-8 w-full text-right bg-primary/5 border border-primary/20 rounded-lg p-5 hover:border-primary/40 transition-[border-color] aria-disabled:opacity-60"
           >
             <span className="inline-flex w-10 h-10 items-center justify-center rounded-xl bg-primary/10 text-primary-hover">
               <Phone size={20} />
@@ -181,8 +195,8 @@ export default function VoiceConversationHubPage() {
                       whileHover={{ y: -3 }}
                       whileTap={{ scale: 0.98 }}
                       onClick={() => startConversation(s.id)}
-                      disabled={starting}
-                      className="lit-plate lit-hover text-right bg-card border border-card-border rounded-lg p-4 hover:border-primary/40 disabled:opacity-60"
+                      aria-disabled={starting || undefined}
+                      className="lit-plate lit-hover text-right bg-card border border-card-border rounded-lg p-4 hover:border-primary/40 aria-disabled:opacity-60"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <h3 className="font-bold text-sm">{s.title_he}</h3>

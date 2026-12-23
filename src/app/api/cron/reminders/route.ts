@@ -4,6 +4,9 @@ import { sendStreakReminderEmail } from "@/lib/notifications/resend";
 import { sendPushNotification } from "@/lib/notifications/webpush";
 import { sendApnsPush } from "@/lib/notifications/apns";
 import { runComebackEmails } from "@/lib/notifications/comebackJob";
+import { runDailyPushReminders } from "@/lib/notifications/dailyPushJob";
+import { requiresParentalConsent } from "@/lib/auth/consentGate";
+import { isStreakAtRisk } from "@/lib/gamification/streakRules";
 
 // Daily job (see vercel.json) — reminds anyone with an active streak who
 // hasn't practiced yet today, at most once per day. Runs with the
@@ -17,23 +20,27 @@ export async function GET(request: Request) {
 
   const today = new Date().toISOString().slice(0, 10);
 
-  const { data: atRiskStreaks } = await supabaseAdmin
+  const { data: streakRows } = await supabaseAdmin
     .from("streaks")
-    .select("profile_id, current_streak, last_active_date, last_reminder_sent_at")
+    .select("profile_id, current_streak, last_active_date, last_reminder_sent_at, freeze_count")
     .gt("current_streak", 0)
     .neq("last_active_date", today);
 
-  const candidates = (atRiskStreaks ?? []).filter(
-    (s) => !s.last_reminder_sent_at || s.last_reminder_sent_at.slice(0, 10) !== today
+  // Only streaks that can still be saved today. A stale count from a streak
+  // broken long ago used to qualify too, so those learners got "N days in a
+  // row" every evening instead of the daily practice push.
+  const candidates = (streakRows ?? []).filter(
+    (s) => isStreakAtRisk(s, today) && (!s.last_reminder_sent_at || s.last_reminder_sent_at.slice(0, 10) !== today)
   );
 
   let remindedEmail = 0;
+  const pushedByStreak = new Set<string>();
   let remindedPush = 0;
 
   for (const streak of candidates) {
     const { data: profile } = await supabaseAdmin
       .from("profiles")
-      .select("display_name, email_reminders_enabled, push_reminders_enabled")
+      .select("display_name, age_band, parental_consent_status, email_reminders_enabled, push_reminders_enabled")
       .eq("id", streak.profile_id)
       .maybeSingle();
     if (!profile) continue;
@@ -46,7 +53,9 @@ export async function GET(request: Request) {
       }
     }
 
-    if (profile.push_reminders_enabled) {
+    // A minor's phone gets no push from us until a guardian has consented.
+    if (profile.push_reminders_enabled && !requiresParentalConsent(profile)) {
+      pushedByStreak.add(streak.profile_id);
       const pushPayload = {
         title: "הרצף שלכם מחכה להיום",
         body: `${streak.current_streak} ימים ברצף. 5 דקות היום, והרצף נשמר.`,
@@ -92,5 +101,12 @@ export async function GET(request: Request) {
   // failure there never costs the streak reminders already sent above.
   const comeback = await runComebackEmails().catch(() => ({ sent: 0, checked: 0, skipped: "failed" }));
 
-  return NextResponse.json({ candidates: candidates.length, remindedEmail, remindedPush, comeback });
+  // The daily practice push for learners who turned it on and have no
+  // streak at risk (those were pushed above).
+  const dailyPush = await runDailyPushReminders(pushedByStreak).catch(() => ({ sent: 0, targets: 0, skipped: "failed" }));
+
+  const summary = { candidates: candidates.length, remindedEmail, remindedPush, comeback, dailyPush };
+  // Counts only, no personal details: the run's outcome in the Vercel logs.
+  console.info("[cron/reminders]", JSON.stringify(summary));
+  return NextResponse.json(summary);
 }

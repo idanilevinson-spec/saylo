@@ -23,6 +23,9 @@ export interface Profile {
   // migration 049 has run.
   last_comeback_email_at?: string | null;
   push_reminders_enabled: boolean;
+  // When the daily job last sent a practice push. Optional until migration
+  // 057 has run.
+  last_push_reminder_at?: string | null;
   weekly_report_enabled: boolean;
   monthly_report_enabled: boolean;
   bagrut_units: 3 | 4 | 5 | null;
