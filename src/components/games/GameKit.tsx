@@ -126,13 +126,26 @@ export function GameHud({
 // ---------- The stage (question plate) ----------
 
 export function GameStage({ children, className = "", stageKey }: { children: ReactNode; className?: string; stageKey?: string | number }) {
+  // A new question remounts the stage, which removes whatever button had
+  // focus and drops a keyboard or screen-reader user to the top of the page.
+  // Only then (focus is on <body>) bring focus back to the new question.
+  const stageRef = useRef<HTMLElement>(null);
+  const firstKey = useRef(stageKey);
+  useEffect(() => {
+    if (stageKey === firstKey.current) return;
+    const active = document.activeElement;
+    if (!active || active === document.body) stageRef.current?.focus({ preventScroll: true });
+  }, [stageKey]);
+
   return (
     <motion.section
       key={stageKey}
+      ref={stageRef}
+      tabIndex={-1}
       initial={{ opacity: 0, transform: "translateY(8px)" }}
       animate={{ opacity: 1, transform: "translateY(0px)" }}
       transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-      className={`relative overflow-hidden game-stage bg-card border border-card-border rounded-lg ${className}`}
+      className={`relative overflow-hidden outline-none game-stage bg-card border border-card-border rounded-lg ${className}`}
     >
       <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-primary" />
       {children}
@@ -189,10 +202,14 @@ export function ChoiceGrid({ options, correctIndex, selected, locked, onChoose, 
           <button
             key={i}
             type="button"
-            disabled={locked}
-            onClick={() => onChoose(i)}
+            // aria-disabled, not disabled: a disabled button drops keyboard
+            // focus to the top of the page the moment the answer locks.
+            aria-disabled={locked || undefined}
+            onClick={() => {
+              if (!locked) onChoose(i);
+            }}
             aria-pressed={!locked && isSelected ? true : undefined}
-            className={`game-press game-choice group relative flex items-center gap-3 px-3.5 py-3 rounded-lg border text-start transition-[background-color,border-color,opacity,transform] duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:cursor-default ${
+            className={`game-press game-choice group relative flex items-center gap-3 px-3.5 py-3 rounded-lg border text-start transition-[background-color,border-color,opacity,transform] duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 aria-disabled:cursor-default ${
               showCorrect
                 ? `border-success bg-success/10 ${isSelected ? "game-win" : ""}`
                 : showWrong
