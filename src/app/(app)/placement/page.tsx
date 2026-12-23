@@ -86,6 +86,11 @@ export default function PlacementPage() {
   // The state above only reaches choose() after a re-render, so taps that
   // come before it (a fast double tap) would each pass a check on it.
   const savingRef = useRef(false);
+  // Same-tick guards for the start and goal buttons: `starting` and
+  // `savingGoal` only change after a re-render, so a fast double click
+  // could otherwise create two tests or save twice.
+  const startingRef = useRef(false);
+  const savingGoalRef = useRef(false);
   const [finishing, setFinishing] = useState(false);
   const [finishingWithWriting, setFinishingWithWriting] = useState(false);
   const [result, setResult] = useState<PlacementResult | null>(null);
@@ -169,9 +174,11 @@ export default function PlacementPage() {
   // is needed (2026-12-08). Of the tests started, most were left before the
   // first answer.
   async function handleStart() {
-    if (!profile || starting) return;
+    if (!profile || startingRef.current) return;
+    startingRef.current = true;
     setStarting(true);
     const { data: test } = await supabase.from("placement_tests").insert({ profile_id: profile.id }).select().single();
+    startingRef.current = false;
     setStarting(false);
     // Without a test to record into, answers and the skip button do nothing,
     // so the learner would be stuck on the first question.
@@ -198,13 +205,15 @@ export default function PlacementPage() {
   // After the last question: the goal, saved on the profile, then the
   // Bagrut passage for those preparing for it, then the writing step.
   async function handleGoalChosen() {
-    if (!profile || savingGoal || chosenGoal === null) return;
+    if (!profile || savingGoalRef.current || chosenGoal === null) return;
+    savingGoalRef.current = true;
     setSavingGoal(true);
     if ((profile.bagrut_units ?? null) !== bagrutUnits) {
       // Not saved is not a dead end: the units still travel with the
       // result request below, and the profile can be set again on /bagrut.
       await supabase.from("profiles").update({ bagrut_units: bagrutUnits }).eq("id", profile.id);
     }
+    savingGoalRef.current = false;
     setSavingGoal(false);
     setBagrutAnswers(bagrutSection ? bagrutSection.questions.map(() => null) : []);
     setShowGoalStep(false);
@@ -259,8 +268,8 @@ export default function PlacementPage() {
             <button
               type="button"
               onClick={handleStart}
-              disabled={starting}
-              className="game-press inline-flex items-center justify-center gap-2 min-h-13 px-8 rounded-lg bg-primary text-primary-ink text-lg font-bold hover:bg-primary-hover transition-[background-color,opacity,transform] duration-150 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+              aria-disabled={starting || undefined}
+              className="game-press inline-flex items-center justify-center gap-2 min-h-13 px-8 rounded-lg bg-primary text-primary-ink text-lg font-bold hover:bg-primary-hover transition-[background-color,opacity,transform] duration-150 aria-disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
             >
               {starting ? "מתחילים..." : resumable ? "להתחיל מבחן חדש" : "להתחיל"}
             </button>
@@ -433,8 +442,9 @@ export default function PlacementPage() {
           <button
             type="button"
             onClick={handleGoalChosen}
-            disabled={savingGoal || chosenGoal === null}
-            className="game-press mt-6 w-full min-h-12 px-4 rounded-lg bg-primary text-primary-ink font-bold hover:bg-primary-hover transition-[background-color,opacity,transform] duration-150 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+            disabled={chosenGoal === null}
+            aria-disabled={savingGoal || undefined}
+            className="game-press mt-6 w-full min-h-12 px-4 rounded-lg bg-primary text-primary-ink font-bold hover:bg-primary-hover transition-[background-color,opacity,transform] duration-150 disabled:opacity-50 aria-disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
           >
             {chosenGoal === null ? "בחרו אחת כדי להמשיך" : "המשך"}
           </button>
