@@ -547,6 +547,18 @@ export interface ContentReport {
   resolved_at: string | null;
 }
 
+// A learner's own review of Saylo (migration 062). Readable by its writer and
+// by an admin only; publish_consent_at is set by the database.
+export interface LearnerReview {
+  profile_id: string;
+  rating: number;
+  body: string | null;
+  may_publish: boolean;
+  publish_consent_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface BillingDocument {
   id: string;
   profile_id: string | null;
@@ -784,6 +796,11 @@ export interface Database {
         Row: ContentReport;
         Insert: Partial<ContentReport> & Pick<ContentReport, "target_type" | "target_id" | "reason">;
         Update: Partial<ContentReport>;
+      };
+      learner_reviews: {
+        Row: LearnerReview;
+        Insert: Partial<LearnerReview> & Pick<LearnerReview, "profile_id" | "rating">;
+        Update: Partial<LearnerReview>;
       };
       billing_documents: {
         Row: BillingDocument;

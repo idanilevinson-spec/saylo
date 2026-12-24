@@ -20,6 +20,7 @@ import {
   LogOut,
   ShieldCheck,
   ChevronLeft,
+  Star,
   type LucideIcon,
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
@@ -259,7 +260,17 @@ export default function Navbar() {
                   href="/profile"
                   label={profile?.display_name ?? "פרופיל"}
                   icon={User}
-                  active={isActive("/profile")}
+                  active={isActive("/profile") && !isActive("/profile/review")}
+                  onClick={() => setMenuOpen(false)}
+                />
+                {/* A fixed menu row, never a pop-up asking for a review: the
+                    learner decides if and when (App Store rule 5.6.1 also
+                    bars custom review prompts in the iPhone app). */}
+                <MobileNavRow
+                  href="/profile/review"
+                  label="כתיבת ביקורת"
+                  icon={Star}
+                  active={isActive("/profile/review")}
                   onClick={() => setMenuOpen(false)}
                 />
                 <button
