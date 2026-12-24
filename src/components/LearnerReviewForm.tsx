@@ -8,17 +8,24 @@ import type { LearnerReview } from "@/types/database";
 
 type SavedReview = Pick<LearnerReview, "rating" | "body" | "may_publish">;
 
+// The star tapped in the invite window (ReviewInvite), so it isn't asked twice.
+export function ratingFromSearch(search: string): number | null {
+  const value = Number(new URLSearchParams(search).get("rating"));
+  return RATINGS.find((r) => r === value) ?? null;
+}
+
 interface ReviewFieldsProps {
   // null when the learner hasn't written one yet.
   saved: SavedReview | null;
+  suggestedRating?: number | null;
   isAdult: boolean;
   onSave: (review: SavedReview) => Promise<boolean>;
   onDelete: () => Promise<boolean>;
 }
 
 // The form itself, without any loading, so it can be rendered on its own.
-export function ReviewFields({ saved, isAdult, onSave, onDelete }: ReviewFieldsProps) {
-  const [rating, setRating] = useState<number | null>(saved?.rating ?? null);
+export function ReviewFields({ saved, suggestedRating = null, isAdult, onSave, onDelete }: ReviewFieldsProps) {
+  const [rating, setRating] = useState<number | null>(saved?.rating ?? suggestedRating);
   const [body, setBody] = useState(saved?.body ?? "");
   // Never ticked in advance: publishing is the learner's own choice.
   const [mayPublish, setMayPublish] = useState(saved?.may_publish ?? false);
@@ -232,6 +239,8 @@ export default function LearnerReviewForm({ profileId, isAdult }: { profileId: s
   return (
     <ReviewFields
       saved={saved}
+      // Only read once the form shows, which is always in the browser.
+      suggestedRating={ratingFromSearch(window.location.search)}
       isAdult={isAdult}
       onSave={async (review) => {
         const { error } = await supabase

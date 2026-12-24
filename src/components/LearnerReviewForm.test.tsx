@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 vi.mock("@/lib/supabase/browserClient", () => ({ supabase: {} }));
 
-import { ReviewFields } from "./LearnerReviewForm";
+import { ratingFromSearch, ReviewFields } from "./LearnerReviewForm";
 
 const render = (props: Partial<React.ComponentProps<typeof ReviewFields>> = {}) =>
   renderToStaticMarkup(
@@ -18,6 +18,15 @@ describe("ReviewFields", () => {
     expect(html).not.toContain("checked");
     expect(html).toContain("שליחת הביקורת");
     expect(html).not.toContain("מחיקת הביקורת");
+  });
+
+  it("keeps the star tapped in the invite window, but not over a saved review", () => {
+    expect(ratingFromSearch("?rating=3")).toBe(3);
+    for (const bad of ["", "?rating=0", "?rating=6", "?rating=2.5", "?rating=abc"]) expect(ratingFromSearch(bad)).toBeNull();
+    const chosen = /value="(\d)"[^>]*checked=""|checked=""[^>]*value="(\d)"/;
+    const pick = (html: string) => html.match(chosen)?.slice(1).find(Boolean);
+    expect(pick(render({ suggestedRating: 3 }))).toBe("3");
+    expect(pick(render({ suggestedRating: 3, saved: { rating: 5, body: null, may_publish: false } }))).toBe("5");
   });
 
   it("never offers a minor to publish", () => {

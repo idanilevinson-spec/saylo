@@ -263,9 +263,6 @@ export default function Navbar() {
                   active={isActive("/profile") && !isActive("/profile/review")}
                   onClick={() => setMenuOpen(false)}
                 />
-                {/* A fixed menu row, never a pop-up asking for a review: the
-                    learner decides if and when (App Store rule 5.6.1 also
-                    bars custom review prompts in the iPhone app). */}
                 <MobileNavRow
                   href="/profile/review"
                   label="כתיבת ביקורת"
