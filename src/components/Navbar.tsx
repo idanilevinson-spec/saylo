@@ -20,6 +20,7 @@ import {
   LogOut,
   ShieldCheck,
   ChevronLeft,
+  Star,
   type LucideIcon,
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
@@ -259,7 +260,14 @@ export default function Navbar() {
                   href="/profile"
                   label={profile?.display_name ?? "פרופיל"}
                   icon={User}
-                  active={isActive("/profile")}
+                  active={isActive("/profile") && !isActive("/profile/review")}
+                  onClick={() => setMenuOpen(false)}
+                />
+                <MobileNavRow
+                  href="/profile/review"
+                  label="כתיבת ביקורת"
+                  icon={Star}
+                  active={isActive("/profile/review")}
                   onClick={() => setMenuOpen(false)}
                 />
                 <button

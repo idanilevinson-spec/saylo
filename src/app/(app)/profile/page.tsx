@@ -410,6 +410,18 @@ export default function ProfilePage() {
         <GuardianReportRequestForm />
       </div>
 
+      <div className="lit-plate mt-4 bg-card border border-card-border rounded-lg p-6">
+        <h2 className="font-bold text-sm text-muted">ביקורת על Saylo</h2>
+        <MotionLink
+          whileHover={{ scale: 1.01 }}
+          whileTap={{ scale: 0.99 }}
+          href="/profile/review"
+          className="inline-block py-3 -mb-3 text-sm text-primary font-medium hover:underline"
+        >
+          כתיבה או עריכה של ביקורת ←
+        </MotionLink>
+      </div>
+
       <motion.button
         whileHover={{ scale: 1.02 }}
         whileTap={{ scale: 0.97 }}
