@@ -14,6 +14,7 @@ import CookieNotice from "@/components/CookieNotice";
 import AppIntro from "@/components/AppIntro";
 import { appIntroScript } from "@/lib/intro/appIntroScript";
 import SupportChat from "@/components/support/SupportChatLazy";
+import ReviewInvite from "@/components/ReviewInvite";
 import SiteAnalytics from "@/components/SiteAnalytics";
 import MarketingVisitBeacon from "@/components/MarketingVisitBeacon";
 import CourseReturnBar from "@/components/course/CourseReturnBar";
@@ -137,6 +138,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <PageTransition>{children}</PageTransition>
             </main>
             <SupportChat />
+            <ReviewInvite />
             <ClassJoinClaimer />
             <PointerLight />
           </AuthProvider>
