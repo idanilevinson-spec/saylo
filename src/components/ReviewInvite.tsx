@@ -13,7 +13,8 @@ import { RATINGS, RATING_LABELS } from "@/lib/reviews";
 import { useBodyScrollLock } from "@/lib/utils/scrollLock";
 
 const SHOWN_KEY = "saylo:review-invite-shown";
-const CHECK_EVERY_MS = 5_000;
+// Also the least time on a page before the window may open there.
+const CHECK_EVERY_MS = 3_000;
 
 // Storage can be blocked; then only this page load remembers.
 function readTime(storage: () => Storage): number | null {

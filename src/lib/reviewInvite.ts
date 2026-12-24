@@ -5,8 +5,10 @@
 // this many days. 0 would mean once in every stay.
 export const REST_DAYS_AFTER_CLOSING = 7;
 
-// Long enough to have an opinion, and never the first thing a learner sees.
-export const MIN_TIME_IN_STAY_MS = 60_000;
+// Never the first thing a learner sees, but soon enough that a short visit
+// still reaches it: with a full minute, the owner's own first visit to the
+// iPhone app ended up in the review form before the window was due.
+export const MIN_TIME_IN_STAY_MS = 15_000;
 
 // A stay ends when the tab or app is closed. The iPhone app can sit in memory
 // for days, so there a stay also ends this long after the window was shown.

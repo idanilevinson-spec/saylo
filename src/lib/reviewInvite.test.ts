@@ -21,7 +21,7 @@ describe("isChoosingPage", () => {
 });
 
 describe("isInviteDue", () => {
-  it("waits a minute, then opens", () => {
+  it("waits a little, then opens", () => {
     expect(isInviteDue({ ...base, stayStartedAt: now - MIN_TIME_IN_STAY_MS + 1 })).toBe(false);
     expect(isInviteDue(base)).toBe(true);
   });
