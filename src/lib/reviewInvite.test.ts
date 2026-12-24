@@ -26,11 +26,11 @@ describe("isInviteDue", () => {
     expect(isInviteDue(base)).toBe(true);
   });
 
-  it("opens once in a stay, and again in the next one", () => {
+  it("without rest days, opens once in a stay and again in the next one", () => {
     expect(isInviteDue({ ...base, shownThisStayAt: now - 1000, shownEverAt: now - 1000 })).toBe(false);
-    expect(isInviteDue({ ...base, shownThisStayAt: null, shownEverAt: now - 1000 })).toBe(true);
+    expect(isInviteDue({ ...base, shownThisStayAt: null, shownEverAt: now - 1000, restDays: 0 })).toBe(true);
     const long = now - STAY_ENDS_AFTER_MS;
-    expect(isInviteDue({ ...base, shownThisStayAt: long, shownEverAt: long })).toBe(true);
+    expect(isInviteDue({ ...base, shownThisStayAt: long, shownEverAt: long, restDays: 0 })).toBe(true);
   });
 
   it("rests for the days it is told to", () => {

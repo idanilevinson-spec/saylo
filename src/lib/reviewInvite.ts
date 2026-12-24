@@ -1,9 +1,9 @@
 // When the "how is Saylo for you" window may open. The rules live here,
 // apart from the component, so they can be tested and changed in one place.
 
-// The owner's request (24.12.2026): once in every stay. To let someone who
-// closed the window rest longer, raise this: 7 means at most once a week.
-export const REST_DAYS_AFTER_CLOSING = 0;
+// Someone who closed the window without reviewing sees it again only after
+// this many days. 0 would mean once in every stay.
+export const REST_DAYS_AFTER_CLOSING = 7;
 
 // Long enough to have an opinion, and never the first thing a learner sees.
 export const MIN_TIME_IN_STAY_MS = 60_000;
