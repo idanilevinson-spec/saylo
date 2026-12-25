@@ -1,0 +1,49 @@
+name: scratch phone check
+on:
+  push:
+    branches: [scratch/try-phone-check]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { label: before, ref: main }
+          - { label: after, ref: fix/try-answer-first-screen }
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://ci-placeholder.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
+      SUPABASE_SERVICE_ROLE_KEY: ci-placeholder
+      ANTHROPIC_API_KEY: ci-placeholder
+      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: pk_test_ci_placeholder
+      STRIPE_SECRET_KEY: sk_test_ci_placeholder
+      STRIPE_WEBHOOK_SECRET: ci-placeholder
+      AZURE_SPEECH_KEY: ci-placeholder
+      AZURE_SPEECH_REGION: ci-placeholder
+      RESEND_API_KEY: ci-placeholder
+      NEXT_PUBLIC_VAPID_PUBLIC_KEY: ci-placeholder
+      VAPID_PRIVATE_KEY: ci-placeholder
+      CRON_SECRET: ci-placeholder
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: tools }
+      - uses: actions/checkout@v4
+        with: { ref: "${{ matrix.ref }}", path: app }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
+      - run: npm ci && npm run build
+        working-directory: app
+      - run: |
+          (npx next start -p 3000 > server.log 2>&1 &)
+          for i in $(seq 1 40); do curl -sf -o /dev/null http://localhost:3000/try && break; sleep 1; done
+          timeout 150 node ../tools/scratch/shots.mjs ${{ matrix.label }}
+          cat out/${{ matrix.label }}-report.json
+        working-directory: app
+      - run: |
+          cd app/out && git init -q -b results && git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "phone check ${{ matrix.label }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:scratch/try-phone-check-${{ matrix.label }}
