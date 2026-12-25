@@ -1,0 +1,814 @@
+[
+ {
+  "label": "before",
+  "name": "390x664",
+  "step": "arrive",
+  "vh": 664,
+  "vw": 390,
+  "scrollW": 390,
+  "pageH": 1813,
+  "input": {
+   "top": 680,
+   "bottom": 732,
+   "left": 33,
+   "right": 293
+  },
+  "inputFree": [
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "sendFree": [
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "next": null,
+  "nextFree": null,
+  "notice": {
+   "top": 497,
+   "bottom": 600,
+   "left": 12,
+   "right": 378
+  },
+  "noticePos": "fixed"
+ },
+ {
+  "label": "before",
+  "name": "390x664",
+  "step": "answered",
+  "vh": 664,
+  "vw": 390,
+  "scrollW": 390,
+  "pageH": 1604,
+  "input": null,
+  "inputFree": null,
+  "sendFree": null,
+  "next": {
+   "top": 304,
+   "bottom": 360,
+   "left": 33,
+   "right": 357
+  },
+  "nextFree": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "notice": {
+   "top": 497,
+   "bottom": 600,
+   "left": 12,
+   "right": 378
+  },
+  "noticePos": "fixed"
+ },
+ {
+  "label": "before",
+  "name": "390x664",
+  "step": "played",
+  "miss": "כמעט. תסתכלו שוב על התיקון למעלה.",
+  "signup": "להמשיך עם המורה, בחינם",
+  "signupTop": 445,
+  "signupBottom": 501
+ },
+ {
+  "label": "before",
+  "name": "390x664",
+  "step": "end",
+  "vh": 664,
+  "vw": 390,
+  "scrollW": 390,
+  "pageH": 1803,
+  "input": null,
+  "inputFree": null,
+  "sendFree": null,
+  "next": null,
+  "nextFree": null,
+  "notice": {
+   "top": 497,
+   "bottom": 600,
+   "left": 12,
+   "right": 378
+  },
+  "noticePos": "fixed"
+ },
+ {
+  "label": "before",
+  "name": "390x664",
+  "step": "dismissed",
+  "noticeGone": true,
+  "remembered": "1"
+ },
+ {
+  "label": "before",
+  "name": "375x553",
+  "step": "arrive",
+  "vh": 553,
+  "vw": 375,
+  "scrollW": 375,
+  "pageH": 1865,
+  "input": {
+   "top": 680,
+   "bottom": 732,
+   "left": 33,
+   "right": 278
+  },
+  "inputFree": [
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "sendFree": [
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "next": null,
+  "nextFree": null,
+  "notice": {
+   "top": 386,
+   "bottom": 489,
+   "left": 12,
+   "right": 363
+  },
+  "noticePos": "fixed"
+ },
+ {
+  "label": "before",
+  "name": "375x553",
+  "step": "answered",
+  "vh": 553,
+  "vw": 375,
+  "scrollW": 375,
+  "pageH": 1656,
+  "input": null,
+  "inputFree": null,
+  "sendFree": null,
+  "next": {
+   "top": 248,
+   "bottom": 304,
+   "left": 33,
+   "right": 342
+  },
+  "nextFree": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "notice": {
+   "top": 386,
+   "bottom": 489,
+   "left": 12,
+   "right": 363
+  },
+  "noticePos": "fixed"
+ },
+ {
+  "label": "before",
+  "name": "375x553",
+  "step": "played",
+  "miss": "כמעט. תסתכלו שוב על התיקון למעלה.",
+  "signup": "להמשיך עם המורה, בחינם",
+  "signupTop": 441,
+  "signupBottom": 497
+ },
+ {
+  "label": "before",
+  "name": "375x553",
+  "step": "end",
+  "vh": 553,
+  "vw": 375,
+  "scrollW": 375,
+  "pageH": 1907,
+  "input": null,
+  "inputFree": null,
+  "sendFree": null,
+  "next": null,
+  "nextFree": null,
+  "notice": {
+   "top": 386,
+   "bottom": 489,
+   "left": 12,
+   "right": 363
+  },
+  "noticePos": "fixed"
+ },
+ {
+  "label": "before",
+  "name": "375x553",
+  "step": "dismissed",
+  "noticeGone": true,
+  "remembered": "1"
+ },
+ {
+  "label": "before",
+  "name": "360x640",
+  "step": "arrive",
+  "vh": 640,
+  "vw": 360,
+  "scrollW": 360,
+  "pageH": 1865,
+  "input": {
+   "top": 680,
+   "bottom": 732,
+   "left": 33,
+   "right": 263
+  },
+  "inputFree": [
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "sendFree": [
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "next": null,
+  "nextFree": null,
+  "notice": {
+   "top": 454,
+   "bottom": 576,
+   "left": 12,
+   "right": 348
+  },
+  "noticePos": "fixed"
+ },
+ {
+  "label": "before",
+  "name": "360x640",
+  "step": "answered",
+  "vh": 640,
+  "vw": 360,
+  "scrollW": 360,
+  "pageH": 1656,
+  "input": null,
+  "inputFree": null,
+  "sendFree": null,
+  "next": {
+   "top": 292,
+   "bottom": 348,
+   "left": 33,
+   "right": 327
+  },
+  "nextFree": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "notice": {
+   "top": 454,
+   "bottom": 576,
+   "left": 12,
+   "right": 348
+  },
+  "noticePos": "fixed"
+ },
+ {
+  "label": "before",
+  "name": "360x640",
+  "step": "played",
+  "miss": "כמעט. תסתכלו שוב על התיקון למעלה.",
+  "signup": "להמשיך עם המורה, בחינם",
+  "signupTop": 485,
+  "signupBottom": 541
+ },
+ {
+  "label": "before",
+  "name": "360x640",
+  "step": "end",
+  "vh": 640,
+  "vw": 360,
+  "scrollW": 360,
+  "pageH": 1907,
+  "input": null,
+  "inputFree": null,
+  "sendFree": null,
+  "next": null,
+  "nextFree": null,
+  "notice": {
+   "top": 454,
+   "bottom": 576,
+   "left": 12,
+   "right": 348
+  },
+  "noticePos": "fixed"
+ },
+ {
+  "label": "before",
+  "name": "360x640",
+  "step": "dismissed",
+  "noticeGone": true,
+  "remembered": "1"
+ },
+ {
+  "label": "before",
+  "name": "390x664-light",
+  "step": "arrive",
+  "vh": 664,
+  "vw": 390,
+  "scrollW": 390,
+  "pageH": 1813,
+  "input": {
+   "top": 680,
+   "bottom": 732,
+   "left": 33,
+   "right": 293
+  },
+  "inputFree": [
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "sendFree": [
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "next": null,
+  "nextFree": null,
+  "notice": {
+   "top": 497,
+   "bottom": 600,
+   "left": 12,
+   "right": 378
+  },
+  "noticePos": "fixed"
+ },
+ {
+  "label": "before",
+  "name": "390x664-light",
+  "step": "answered",
+  "vh": 664,
+  "vw": 390,
+  "scrollW": 390,
+  "pageH": 1604,
+  "input": null,
+  "inputFree": null,
+  "sendFree": null,
+  "next": {
+   "top": 304,
+   "bottom": 360,
+   "left": 33,
+   "right": 357
+  },
+  "nextFree": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "notice": {
+   "top": 497,
+   "bottom": 600,
+   "left": 12,
+   "right": 378
+  },
+  "noticePos": "fixed"
+ },
+ {
+  "label": "before",
+  "name": "390x664-light",
+  "step": "played",
+  "miss": "כמעט. תסתכלו שוב על התיקון למעלה.",
+  "signup": "להמשיך עם המורה, בחינם",
+  "signupTop": 445,
+  "signupBottom": 501
+ },
+ {
+  "label": "before",
+  "name": "390x664-light",
+  "step": "end",
+  "vh": 664,
+  "vw": 390,
+  "scrollW": 390,
+  "pageH": 1803,
+  "input": null,
+  "inputFree": null,
+  "sendFree": null,
+  "next": null,
+  "nextFree": null,
+  "notice": {
+   "top": 497,
+   "bottom": 600,
+   "left": 12,
+   "right": 378
+  },
+  "noticePos": "fixed"
+ },
+ {
+  "label": "before",
+  "name": "390x664-light",
+  "step": "dismissed",
+  "noticeGone": true,
+  "remembered": "1"
+ },
+ {
+  "label": "before",
+  "name": "412x780",
+  "step": "arrive",
+  "vh": 780,
+  "vw": 412,
+  "scrollW": 412,
+  "pageH": 1813,
+  "input": {
+   "top": 680,
+   "bottom": 732,
+   "left": 33,
+   "right": 315
+  },
+  "inputFree": [
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "sendFree": [
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "next": null,
+  "nextFree": null,
+  "notice": {
+   "top": 613,
+   "bottom": 716,
+   "left": 12,
+   "right": 400
+  },
+  "noticePos": "fixed"
+ },
+ {
+  "label": "before",
+  "name": "412x780",
+  "step": "answered",
+  "vh": 780,
+  "vw": 412,
+  "scrollW": 412,
+  "pageH": 1604,
+  "input": null,
+  "inputFree": null,
+  "sendFree": null,
+  "next": {
+   "top": 724,
+   "bottom": 780,
+   "left": 33,
+   "right": 379
+  },
+  "nextFree": [
+   false,
+   true,
+   true,
+   true,
+   true
+  ],
+  "notice": {
+   "top": 613,
+   "bottom": 716,
+   "left": 12,
+   "right": 400
+  },
+  "noticePos": "fixed"
+ },
+ {
+  "label": "before",
+  "name": "412x780",
+  "step": "played",
+  "miss": "כמעט. תסתכלו שוב על התיקון למעלה.",
+  "signup": "להמשיך עם המורה, בחינם",
+  "signupTop": 826,
+  "signupBottom": 882
+ },
+ {
+  "label": "before",
+  "name": "412x780",
+  "step": "end",
+  "vh": 780,
+  "vw": 412,
+  "scrollW": 412,
+  "pageH": 1803,
+  "input": null,
+  "inputFree": null,
+  "sendFree": null,
+  "next": null,
+  "nextFree": null,
+  "notice": {
+   "top": 613,
+   "bottom": 716,
+   "left": 12,
+   "right": 400
+  },
+  "noticePos": "fixed"
+ },
+ {
+  "label": "before",
+  "name": "412x780",
+  "step": "dismissed",
+  "noticeGone": true,
+  "remembered": "1"
+ },
+ {
+  "label": "before",
+  "name": "768x1024",
+  "step": "arrive",
+  "vh": 1024,
+  "vw": 768,
+  "scrollW": 768,
+  "pageH": 1714,
+  "input": {
+   "top": 686,
+   "bottom": 738,
+   "left": 85,
+   "right": 619
+  },
+  "inputFree": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "sendFree": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "next": null,
+  "nextFree": null,
+  "notice": {
+   "top": 858,
+   "bottom": 1008,
+   "left": 304,
+   "right": 752
+  },
+  "noticePos": "fixed"
+ },
+ {
+  "label": "before",
+  "name": "768x1024",
+  "step": "answered",
+  "vh": 1024,
+  "vw": 768,
+  "scrollW": 768,
+  "pageH": 1544,
+  "input": null,
+  "inputFree": null,
+  "sendFree": null,
+  "next": {
+   "top": 784,
+   "bottom": 840,
+   "left": 85,
+   "right": 683
+  },
+  "nextFree": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "notice": {
+   "top": 858,
+   "bottom": 1008,
+   "left": 304,
+   "right": 752
+  },
+  "noticePos": "fixed"
+ },
+ {
+  "label": "before",
+  "name": "768x1024",
+  "step": "played",
+  "miss": "כמעט. תסתכלו שוב על התיקון למעלה.",
+  "signup": "להמשיך עם המורה, בחינם",
+  "signupTop": 900,
+  "signupBottom": 956
+ },
+ {
+  "label": "before",
+  "name": "768x1024",
+  "step": "end",
+  "vh": 1024,
+  "vw": 768,
+  "scrollW": 768,
+  "pageH": 1718,
+  "input": null,
+  "inputFree": null,
+  "sendFree": null,
+  "next": null,
+  "nextFree": null,
+  "notice": {
+   "top": 858,
+   "bottom": 1008,
+   "left": 304,
+   "right": 752
+  },
+  "noticePos": "fixed"
+ },
+ {
+  "label": "before",
+  "name": "768x1024",
+  "step": "dismissed",
+  "noticeGone": true,
+  "remembered": "1"
+ },
+ {
+  "label": "before",
+  "name": "desktop",
+  "step": "arrive",
+  "vh": 800,
+  "vw": 1280,
+  "scrollW": 1280,
+  "pageH": 1714,
+  "input": {
+   "top": 686,
+   "bottom": 738,
+   "left": 341,
+   "right": 875
+  },
+  "inputFree": [
+   true,
+   true,
+   true,
+   true,
+   false
+  ],
+  "sendFree": [
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "next": null,
+  "nextFree": null,
+  "notice": {
+   "top": 634,
+   "bottom": 784,
+   "left": 816,
+   "right": 1264
+  },
+  "noticePos": "fixed"
+ },
+ {
+  "label": "before",
+  "name": "desktop",
+  "step": "answered",
+  "vh": 800,
+  "vw": 1280,
+  "scrollW": 1280,
+  "pageH": 1544,
+  "input": null,
+  "inputFree": null,
+  "sendFree": null,
+  "next": {
+   "top": 744,
+   "bottom": 800,
+   "left": 341,
+   "right": 939
+  },
+  "nextFree": [
+   true,
+   true,
+   true,
+   true,
+   false
+  ],
+  "notice": {
+   "top": 634,
+   "bottom": 784,
+   "left": 816,
+   "right": 1264
+  },
+  "noticePos": "fixed"
+ },
+ {
+  "label": "before",
+  "name": "desktop",
+  "step": "played",
+  "miss": "כמעט. תסתכלו שוב על התיקון למעלה.",
+  "signup": "להמשיך עם המורה, בחינם",
+  "signupTop": 844,
+  "signupBottom": 900
+ },
+ {
+  "label": "before",
+  "name": "desktop",
+  "step": "end",
+  "vh": 800,
+  "vw": 1280,
+  "scrollW": 1280,
+  "pageH": 1718,
+  "input": null,
+  "inputFree": null,
+  "sendFree": null,
+  "next": null,
+  "nextFree": null,
+  "notice": {
+   "top": 634,
+   "bottom": 784,
+   "left": 816,
+   "right": 1264
+  },
+  "noticePos": "fixed"
+ },
+ {
+  "label": "before",
+  "name": "desktop",
+  "step": "dismissed",
+  "noticeGone": true,
+  "remembered": "1"
+ },
+ {
+  "label": "before",
+  "name": "390x664-grammar",
+  "step": "arrive",
+  "vh": 664,
+  "vw": 390,
+  "scrollW": 390,
+  "pageH": 1052,
+  "input": null,
+  "inputFree": null,
+  "sendFree": null,
+  "next": null,
+  "nextFree": null,
+  "notice": {
+   "top": 497,
+   "bottom": 600,
+   "left": 12,
+   "right": 378
+  },
+  "noticePos": "fixed"
+ },
+ {
+  "label": "before",
+  "name": "desktop-grammar",
+  "step": "arrive",
+  "vh": 800,
+  "vw": 1280,
+  "scrollW": 1280,
+  "pageH": 994,
+  "input": null,
+  "inputFree": null,
+  "sendFree": null,
+  "next": null,
+  "nextFree": null,
+  "notice": {
+   "top": 634,
+   "bottom": 784,
+   "left": 816,
+   "right": 1264
+  },
+  "noticePos": "fixed"
+ },
+ {
+  "label": "before",
+  "name": "390x664-signup",
+  "step": "arrive",
+  "vh": 664,
+  "vw": 390,
+  "scrollW": 390,
+  "pageH": 1197,
+  "input": null,
+  "inputFree": null,
+  "sendFree": null,
+  "next": null,
+  "nextFree": null,
+  "notice": {
+   "top": 497,
+   "bottom": 600,
+   "left": 12,
+   "right": 378
+  },
+  "noticePos": "fixed"
+ }
+]
