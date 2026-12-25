@@ -44,6 +44,7 @@ export default function FirstMinute() {
   const abortRef = useRef<AbortController | null>(null);
   const tryRef = useRef<HTMLDivElement>(null);
   const winRef = useRef<HTMLDivElement>(null);
+  const dockRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const backToInput = useRef(false);
   // Set at once, before React re-renders, so a second press in the same
@@ -54,8 +55,12 @@ export default function FirstMinute() {
 
   // Keyboard and screen-reader users land on what just changed.
   useEffect(() => {
-    if (step === "try") tryRef.current?.focus();
-    if (step === "win") winRef.current?.focus();
+    if (step === "try") tryRef.current?.focus({ preventScroll: true });
+    if (step === "win") winRef.current?.focus({ preventScroll: true });
+    // Then bring this step's buttons (the answers, and at the end "create an
+    // account") onto the screen if they aren't there. The dock's scroll margin
+    // keeps them clear of the corner launchers.
+    if (step === "fix" || step === "try" || step === "win") dockRef.current?.scrollIntoView({ block: "nearest" });
     // "עוד משפט" unmounts itself; put the learner back in the text box.
     if (step === "ask" && backToInput.current) {
       backToInput.current = false;
@@ -245,7 +250,7 @@ export default function FirstMinute() {
         )}
       </div>
 
-      <div className="fm-dock flex flex-col gap-2.5 px-4 pb-5 pt-4 sm:px-5">
+      <div ref={dockRef} className="fm-dock scroll-mb-16 flex flex-col gap-2.5 px-4 pb-5 pt-4 sm:px-5">
         {(step === "ask" || step === "think") && (
           <>
             <form onSubmit={send} className="flex items-stretch gap-2" dir="ltr">
@@ -311,13 +316,7 @@ export default function FirstMinute() {
         )}
 
         {step === "fix" && (
-          // The scroll margin: focus brings it up clear of the corner launchers.
-          <button
-            type="button"
-            autoFocus
-            onClick={() => setStep("try")}
-            className="fm-btn min-h-14 scroll-mb-24 rounded-[14px] text-lg font-bold"
-          >
+          <button type="button" autoFocus onClick={() => setStep("try")} className="fm-btn min-h-14 rounded-[14px] text-lg font-bold">
             הבנתי, תנו לי לנסות
           </button>
         )}
