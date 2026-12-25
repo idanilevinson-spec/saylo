@@ -44,6 +44,7 @@ export default function FirstMinute() {
   const abortRef = useRef<AbortController | null>(null);
   const tryRef = useRef<HTMLDivElement>(null);
   const winRef = useRef<HTMLDivElement>(null);
+  const dockRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const backToInput = useRef(false);
   // Set at once, before React re-renders, so a second press in the same
@@ -54,8 +55,12 @@ export default function FirstMinute() {
 
   // Keyboard and screen-reader users land on what just changed.
   useEffect(() => {
-    if (step === "try") tryRef.current?.focus();
-    if (step === "win") winRef.current?.focus();
+    if (step === "try") tryRef.current?.focus({ preventScroll: true });
+    if (step === "win") winRef.current?.focus({ preventScroll: true });
+    // Then bring this step's buttons (the answers, and at the end "create an
+    // account") onto the screen if they aren't there. The dock's scroll margin
+    // keeps them clear of the corner launchers.
+    if (step === "fix" || step === "try" || step === "win") dockRef.current?.scrollIntoView({ block: "nearest" });
     // "עוד משפט" unmounts itself; put the learner back in the text box.
     if (step === "ask" && backToInput.current) {
       backToInput.current = false;
@@ -143,7 +148,7 @@ export default function FirstMinute() {
 
   return (
     <section aria-labelledby={`${id}-title`} className="first-minute overflow-hidden rounded-lg">
-      <header className="fm-head px-4 py-4 sm:px-5">
+      <header className="fm-head px-4 py-3 sm:px-5 sm:py-4">
         <div className="flex items-center gap-3">
           <div
             className="fm-orb flex size-13 shrink-0 items-center justify-center gap-[3px] rounded-full"
@@ -169,14 +174,14 @@ export default function FirstMinute() {
             <span className="fm-muted mt-1 text-xs font-medium">נקודות</span>
           </p>
         </div>
-        <div aria-hidden="true" className="mt-3.5 grid grid-cols-3 gap-1.5">
+        <div aria-hidden="true" className="mt-2.5 grid grid-cols-3 gap-1.5 sm:mt-3.5">
           <span className="fm-seg" data-on={step !== "ask"} />
           <span className="fm-seg" data-on={fixed} />
           <span className="fm-seg" data-on={step === "win"} />
         </div>
       </header>
 
-      <div className="flex flex-col gap-3 px-4 py-5 sm:px-5" aria-live="polite">
+      <div className="flex flex-col gap-3 px-4 py-4 sm:px-5 sm:py-5" aria-live="polite">
         {(step === "ask" || step === "think") && (
           <div className="fm-bubble max-w-[19rem] self-start px-4 py-3.5">
             <p className="leading-relaxed">היי. ספרו לי משהו אחד באנגלית, ואני אגיד לכם מה שמעתי.</p>
@@ -245,7 +250,7 @@ export default function FirstMinute() {
         )}
       </div>
 
-      <div className="fm-dock flex flex-col gap-2.5 px-4 pb-5 pt-4 sm:px-5">
+      <div ref={dockRef} className="fm-dock scroll-mb-16 flex flex-col gap-2.5 px-4 pb-5 pt-4 sm:px-5">
         {(step === "ask" || step === "think") && (
           <>
             <form onSubmit={send} className="flex items-stretch gap-2" dir="ltr">

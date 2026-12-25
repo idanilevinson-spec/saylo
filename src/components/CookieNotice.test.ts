@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isQuestionScreen } from "./CookieNotice";
+import { isQuestionScreen, sitsInPage } from "./CookieNotice";
 
 describe("isQuestionScreen", () => {
   it("covers the screens where questions run to the bottom", () => {
@@ -21,6 +21,19 @@ describe("isQuestionScreen", () => {
   it("leaves ordinary pages alone", () => {
     for (const p of ["/", "/dashboard", "/course", "/course/a2-1", "/games", "/vocabulary/celebrations", "/try", "/privacy", null]) {
       expect(isQuestionScreen(p), String(p)).toBe(false);
+    }
+  });
+});
+
+describe("sitsInPage", () => {
+  it("keeps the notice off the trial lesson's answer box, but still on the page", () => {
+    expect(sitsInPage("/try")).toBe(true);
+    expect(isQuestionScreen("/try")).toBe(false);
+  });
+
+  it("floats everywhere else", () => {
+    for (const p of ["/", "/signup", "/english-bagrut", "/try-something", "/dashboard", null]) {
+      expect(sitsInPage(p), String(p)).toBe(false);
     }
   });
 });

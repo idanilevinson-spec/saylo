@@ -8,14 +8,22 @@ export default function HubHeader({
   title,
   children,
   center = false,
+  compact = false,
 }: {
   title: ReactNode;
   children?: ReactNode;
   // Pricing opens centred over its cards; the hubs read from the start.
   center?: boolean;
+  // Short on phones, for a page whose first screen has to reach the thing
+  // the visitor came to do (/try: the box they answer in). From sm up it is
+  // the same header as everywhere.
+  compact?: boolean;
 }) {
+  const height = compact
+    ? "pt-5 pb-8 sm:pt-12 sm:pb-28 [--horizon-top:calc(100%-1.25rem)] sm:[--horizon-top:calc(100%-5rem)]"
+    : "pt-12 pb-24 sm:pb-28 [--horizon-top:calc(100%-5rem)]";
   return (
-    <div className="relative isolate overflow-hidden bg-background-2 px-4 pt-12 pb-24 sm:pb-28 [--horizon-top:calc(100%-5rem)] [--horizon-width:84rem]">
+    <div className={`relative isolate overflow-hidden bg-background-2 px-4 ${height} [--horizon-width:84rem]`}>
       <span aria-hidden="true" className="horizon" />
       <div className={`max-w-4xl mx-auto ${center ? "text-center" : ""}`}>
         <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-[1.05]">{title}</h1>
