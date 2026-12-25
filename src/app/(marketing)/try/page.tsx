@@ -50,14 +50,14 @@ export default async function TryPage({ searchParams }: PageProps) {
           ),
         }}
       />
-      <HubHeader title="שיעור ניסיון, בלי הרשמה">
+      <HubHeader title="שיעור ניסיון, בלי הרשמה" compact>
         <p className="mt-3 max-w-2xl text-lg text-muted leading-relaxed">
-          מתחילים במשפט אחד. כתבו אותו באנגלית, איך שיוצא, והמורה יגיד לכם מה לתקן ולמה. בלי חשבון ובלי כרטיס אשראי.
+          כתבו משפט אחד באנגלית, והמורה יתקן ויסביר. בלי חשבון ובלי כרטיס אשראי.
         </p>
       </HubHeader>
 
       <div className="max-w-2xl mx-auto px-4 pb-16">
-        <div className="mt-8">
+        <div className="mt-3 sm:mt-8">
           <FirstMinute />
         </div>
 

@@ -55,6 +55,22 @@ export function isQuestionScreen(pathname: string | null): boolean {
   return !!pathname && QUESTION_SCREENS.some((re) => re.test(pathname));
 }
 
+// The trial lesson is where people from a social post land, so its first
+// screen is the first thing they see of Saylo, and on a phone the floating
+// notice lay right on the box they are asked to answer in (and then on the
+// teacher's reply). They may never open another page, so it isn't put off as
+// on the screens above: on a phone it stands at the end of the page instead
+// of floating over it. From sm up it floats in its corner as usual.
+const IN_PAGE_ON_PHONES = [/^\/try$/];
+
+export function sitsInPageOnPhones(pathname: string | null): boolean {
+  return !!pathname && IN_PAGE_ON_PHONES.some((re) => re.test(pathname));
+}
+
+const FLOATING = "fixed inset-x-3 bottom-[calc(4rem+env(safe-area-inset-bottom))]";
+// The bottom margin keeps it clear of the corner launchers.
+const IN_PAGE = "mx-3 mb-[calc(4rem+env(safe-area-inset-bottom))] sm:m-0 sm:fixed";
+
 // On phones it sits just above the two corner launchers, with the button
 // beside the text, so it covers as little of the page as it can.
 //
@@ -71,7 +87,7 @@ export default function CookieNotice() {
     <div
       role="region"
       aria-label="הודעה על עוגיות"
-      className="cookie-notice notice-rise fixed inset-x-3 z-[55] bg-card border border-card-border rounded-lg shadow-2xl flex items-end gap-3 p-3 bottom-[calc(4rem+env(safe-area-inset-bottom))] sm:block sm:p-4 sm:inset-x-auto sm:start-4 sm:bottom-4 sm:max-w-md"
+      className={`cookie-notice notice-rise ${sitsInPageOnPhones(pathname) ? IN_PAGE : FLOATING} z-[55] bg-card border border-card-border rounded-lg shadow-2xl flex items-end gap-3 p-3 sm:block sm:p-4 sm:inset-x-auto sm:start-4 sm:bottom-4 sm:max-w-md`}
     >
       <p className="min-w-0 text-sm leading-snug sm:leading-relaxed">
         האתר משתמש רק בעוגיות ובאחסון מקומי הכרחיים: כדי לשמור אתכם מחוברים ולזכור את ההעדפות שבחרתם. אין אצלנו
