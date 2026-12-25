@@ -12,7 +12,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { label: before, ref: main }
           - { label: after, ref: fix/try-answer-first-screen }
     env:
       NEXT_PUBLIC_SUPABASE_URL: https://ci-placeholder.supabase.co
