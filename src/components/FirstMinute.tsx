@@ -143,7 +143,7 @@ export default function FirstMinute() {
 
   return (
     <section aria-labelledby={`${id}-title`} className="first-minute overflow-hidden rounded-lg">
-      <header className="fm-head px-4 py-4 sm:px-5">
+      <header className="fm-head px-4 py-3 sm:px-5 sm:py-4">
         <div className="flex items-center gap-3">
           <div
             className="fm-orb flex size-13 shrink-0 items-center justify-center gap-[3px] rounded-full"
@@ -169,14 +169,14 @@ export default function FirstMinute() {
             <span className="fm-muted mt-1 text-xs font-medium">נקודות</span>
           </p>
         </div>
-        <div aria-hidden="true" className="mt-3.5 grid grid-cols-3 gap-1.5">
+        <div aria-hidden="true" className="mt-2.5 grid grid-cols-3 gap-1.5 sm:mt-3.5">
           <span className="fm-seg" data-on={step !== "ask"} />
           <span className="fm-seg" data-on={fixed} />
           <span className="fm-seg" data-on={step === "win"} />
         </div>
       </header>
 
-      <div className="flex flex-col gap-3 px-4 py-5 sm:px-5" aria-live="polite">
+      <div className="flex flex-col gap-3 px-4 py-4 sm:px-5 sm:py-5" aria-live="polite">
         {(step === "ask" || step === "think") && (
           <div className="fm-bubble max-w-[19rem] self-start px-4 py-3.5">
             <p className="leading-relaxed">היי. ספרו לי משהו אחד באנגלית, ואני אגיד לכם מה שמעתי.</p>
@@ -311,7 +311,13 @@ export default function FirstMinute() {
         )}
 
         {step === "fix" && (
-          <button type="button" autoFocus onClick={() => setStep("try")} className="fm-btn min-h-14 rounded-[14px] text-lg font-bold">
+          // The scroll margin: focus brings it up clear of the corner launchers.
+          <button
+            type="button"
+            autoFocus
+            onClick={() => setStep("try")}
+            className="fm-btn min-h-14 scroll-mb-24 rounded-[14px] text-lg font-bold"
+          >
             הבנתי, תנו לי לנסות
           </button>
         )}

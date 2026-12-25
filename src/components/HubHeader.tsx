@@ -20,7 +20,7 @@ export default function HubHeader({
   compact?: boolean;
 }) {
   const height = compact
-    ? "pt-6 pb-10 sm:pt-12 sm:pb-28 [--horizon-top:calc(100%-1.75rem)] sm:[--horizon-top:calc(100%-5rem)]"
+    ? "pt-5 pb-8 sm:pt-12 sm:pb-28 [--horizon-top:calc(100%-1.25rem)] sm:[--horizon-top:calc(100%-5rem)]"
     : "pt-12 pb-24 sm:pb-28 [--horizon-top:calc(100%-5rem)]";
   return (
     <div className={`relative isolate overflow-hidden bg-background-2 px-4 ${height} [--horizon-width:84rem]`}>

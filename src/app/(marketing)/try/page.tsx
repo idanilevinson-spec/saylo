@@ -57,7 +57,7 @@ export default async function TryPage({ searchParams }: PageProps) {
       </HubHeader>
 
       <div className="max-w-2xl mx-auto px-4 pb-16">
-        <div className="mt-3 sm:mt-8">
+        <div className="mt-2 sm:mt-8">
           <FirstMinute />
         </div>
 
