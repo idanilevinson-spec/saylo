@@ -30,10 +30,11 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
       - uses: supabase/setup-cli@v1
-        with: { version: latest }
+        with: { version: 2.40.7 }
       - name: throwaway Supabase with the repo's own schema and content
         run: |
           mkdir sb && cd sb && supabase init --force </dev/null
+          supabase --version; find . -type f | head
           # As on the live site: an e-mail sign-up confirms by a link first.
           sed -i -E '/^\[auth\.email\]/,/^\[/ s/^enable_confirmations = .*/enable_confirmations = true/; s/^email_sent = .*/email_sent = 1000/; s/^sign_in_sign_ups = .*/sign_in_sign_ups = 1000/; s#^site_url = .*#site_url = "http://localhost:3000"#; s#^additional_redirect_urls = .*#additional_redirect_urls = ["http://localhost:3000/**"]#' supabase/config.toml
           grep -nE 'enable_confirmations|email_sent|site_url|additional_redirect|max_frequency' supabase/config.toml
