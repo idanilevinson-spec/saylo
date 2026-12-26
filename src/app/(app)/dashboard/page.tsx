@@ -32,6 +32,7 @@ import TeacherSuggestionCard from "@/components/TeacherSuggestionCard";
 import { KIND_META } from "@/components/dashboard/TodayAtLevel";
 import CourseLead, { courseNextHref } from "@/components/dashboard/CourseLead";
 import FirstPractice, { PlacementInvite } from "@/components/dashboard/FirstPractice";
+import PaymentPending from "@/components/dashboard/PaymentPending";
 import ReminderOptIn from "@/components/dashboard/ReminderOptIn";
 import TrialCarryover from "@/components/dashboard/TrialCarryover";
 import { showFirstStepsOnly } from "@/components/dashboard/firstSteps";
@@ -39,6 +40,7 @@ import { useCourseProgress } from "@/components/course/useCourseProgress";
 import { hasStartedCourse } from "@/lib/content/firstPractice";
 import { getLevelPlan, type LevelPlan, type PlanKind } from "@/lib/content/levelPlan";
 import SubscriptionBanner from "@/components/SubscriptionBanner";
+import { isPremiumActive } from "@/lib/subscriptions/entitlements";
 import type { Subscription } from "@/types/database";
 
 interface ModuleItem {
@@ -133,6 +135,10 @@ export default function DashboardPage() {
   const [placementDone, setPlacementDone] = useState<boolean | null>(null);
   const [plan, setPlan] = useState<LevelPlan | null>(null);
   const course = useCourseProgress();
+  // Back from checkout. Read once in the browser: the page has no server data.
+  const [paidJustNow] = useState(
+    () => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("upgraded") === "1",
+  );
 
   // Same session guard as profile/page.tsx: without it, this effect also
   // fires right after sign-out (session and profile clear together) and
@@ -355,7 +361,12 @@ export default function DashboardPage() {
       {/* After placement, when there is a course to come back to. */}
       {placed && !firstSteps && <ReminderOptIn />}
 
-      {stats !== null && <SubscriptionBanner subscription={subscription} />}
+      {stats !== null &&
+        (paidJustNow && !(subscription && isPremiumActive(subscription)) ? (
+          <PaymentPending />
+        ) : (
+          <SubscriptionBanner subscription={subscription} />
+        ))}
 
       {!firstSteps && practiceNow}
       {allAreas}

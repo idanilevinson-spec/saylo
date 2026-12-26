@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Check } from "lucide-react";
 import { Capacitor } from "@capacitor/core";
 import EnglishText from "@/components/EnglishText";
 import { useAuth } from "@/context/AuthProvider";
+import { enterApp } from "@/lib/access/enterApp";
 import { PRICING_PLANS, TRIAL_DAYS, monthlyEquivalent, type PricingPlan } from "@/lib/subscriptions/plans";
 import { TRIAL_TEACHER_CONVERSATIONS, TRIAL_TEACHER_MESSAGES } from "@/lib/subscriptions/teacherTrial";
 import {
@@ -46,7 +46,6 @@ const INCLUDED = [
 ];
 
 export default function PricingCards() {
-  const router = useRouter();
   const { session, profile } = useAuth();
   const [loadingCode, setLoadingCode] = useState<string | null>(null);
   const checkoutRef = useRef(false);
@@ -94,7 +93,7 @@ export default function PricingCards() {
     const found = await restoreNativePurchases();
     setRestoreMessage(found ? "המנוי שוחזר בהצלחה." : "לא נמצא מנוי פעיל לשחזור בחשבון ה-Apple הזה.");
     setRestoring(false);
-    if (found) router.push("/dashboard");
+    if (found) enterApp();
   }
 
   useEffect(() => {
@@ -125,7 +124,7 @@ export default function PricingCards() {
         return;
       }
       const ok = await purchaseNativePlan(match.pkg);
-      if (ok) router.push("/dashboard?upgraded=1");
+      if (ok) enterApp("/dashboard?upgraded=1");
       else stop();
       return;
     }

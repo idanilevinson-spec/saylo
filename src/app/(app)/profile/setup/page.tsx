@@ -1,18 +1,17 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { useAuth } from "@/context/AuthProvider";
 import { supabase } from "@/lib/supabase/browserClient";
 import { deriveAgeBand } from "@/lib/auth/ageBand";
+import { enterApp } from "@/lib/access/enterApp";
 import { TRIAL_DAYS } from "@/lib/subscriptions/plans";
 import TermsConsent from "@/components/TermsConsent";
 import { TERMS_REQUIRED_MESSAGE, termsConsentMetadata } from "@/lib/legal/consent";
 
 import { EASE_OUT } from "@/lib/motion/easing";
 export default function ProfileSetupPage() {
-  const router = useRouter();
   const { session, profile, loading: authLoading, refreshProfile } = useAuth();
   // null until the learner types in the field: before that it shows what
   // sign-up already told us, and after that only what they typed, so
@@ -25,9 +24,9 @@ export default function ProfileSetupPage() {
 
   useEffect(() => {
     if (!authLoading && profile) {
-      router.replace("/dashboard");
+      enterApp();
     }
-  }, [authLoading, profile, router]);
+  }, [authLoading, profile]);
 
   const meta = session?.user.user_metadata;
   // Email sign-ups chose a nickname on the sign-up form; Google (and Apple,
@@ -73,7 +72,7 @@ export default function ProfileSetupPage() {
     // tab), so there is nothing left to do here but move on.
     if (insertError?.code === "23505") {
       await refreshProfile();
-      router.push("/dashboard");
+      enterApp();
       return;
     }
     if (insertError) {
@@ -96,7 +95,7 @@ export default function ProfileSetupPage() {
     }
 
     await refreshProfile();
-    router.push("/dashboard");
+    enterApp();
   }
 
   if (authLoading) {

@@ -8,6 +8,7 @@ import AppleLogo from "@/components/icons/AppleLogo";
 import GoogleLogo from "@/components/icons/GoogleLogo";
 import { Capacitor } from "@capacitor/core";
 import { supabase } from "@/lib/supabase/browserClient";
+import { enterApp } from "@/lib/access/enterApp";
 import { deriveAgeBand } from "@/lib/auth/ageBand";
 import { TRIAL_DAYS } from "@/lib/subscriptions/plans";
 import { signInWithOAuthNative } from "@/lib/auth/nativeOAuth";
@@ -142,7 +143,7 @@ export default function SignupForm() {
       // Tells the admins' phones about the new signup; never blocks the learner.
       void fetch("/api/notify/new-signup", { method: "POST", keepalive: true }).catch(() => undefined);
       trackStep("signup_done", "email");
-      router.push("/dashboard");
+      enterApp();
       return;
     }
 
