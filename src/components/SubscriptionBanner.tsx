@@ -73,7 +73,8 @@ export default function SubscriptionBanner({ subscription }: SubscriptionBannerP
           className="mt-4 flex items-center justify-between gap-3 flex-wrap px-4 py-3 rounded-lg bg-primary"
         >
           <p className="flex items-center gap-1.5 text-sm font-bold text-primary-ink">
-            <Clock size={16} className="shrink-0" /> היום היום האחרון בניסיון החינמי. {AFTER_TRIAL}
+            <Clock size={16} aria-hidden="true" className="shrink-0" />
+            <span>היום היום האחרון בניסיון החינמי. {AFTER_TRIAL}</span>
           </p>
           <Link href="/pricing" className="text-sm font-bold text-primary-ink underline underline-offset-2">
             שדרגו עכשיו ←
@@ -88,8 +89,10 @@ export default function SubscriptionBanner({ subscription }: SubscriptionBannerP
         className="mt-4 flex items-center justify-between gap-3 flex-wrap px-4 py-3 rounded-lg bg-accent/10 border border-accent/20"
       >
         <p className="flex items-center gap-1.5 text-sm font-medium">
-          <Gift size={16} className="shrink-0" /> נשארו לכם <strong>{daysLeft}</strong> ימים בניסיון החינמי, עם כל התכונות
-          פתוחות. {AFTER_TRIAL}
+          <Gift size={16} aria-hidden="true" className="shrink-0" />
+          <span>
+            נשארו לכם <strong>{daysLeft}</strong> ימים בניסיון החינמי, עם כל התכונות פתוחות. {AFTER_TRIAL}
+          </span>
         </p>
         <Link href="/pricing" className="text-sm font-bold text-primary">
           שדרגו עכשיו ←
