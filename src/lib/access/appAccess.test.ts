@@ -10,6 +10,8 @@ const minorNoConsent: GateProfile = { is_admin: false, age_band: "teen", parenta
 
 const inTrial = { status: "trialing" as const, trial_ends_at: FUTURE, current_period_end: null };
 const trialOver = { status: "trialing" as const, trial_ends_at: PAST, current_period_end: null };
+// A new sign-up who has not practised yet (migration 087).
+const trialNotStarted = { status: "trialing" as const, trial_ends_at: null, current_period_end: null };
 const paid = { status: "active" as const, trial_ends_at: null, current_period_end: FUTURE };
 // What an account the owner approved for longer free access looks like.
 const approvedOpenEnded = { status: "active" as const, trial_ends_at: null, current_period_end: null };
@@ -20,7 +22,6 @@ function decide(overrides: Partial<AppGateInput>): string | null {
     upgradedReturn: false,
     profile: adult,
     subscription: inTrial,
-    placementCompleted: true,
     now: NOW,
     ...overrides,
   });
@@ -60,8 +61,6 @@ describe("decideAppRedirect: payment screen after the trial", () => {
   it("shows the payment screen itself without a redirect loop", () => {
     expect(decide({ pathname: "/upgrade", subscription: trialOver })).toBeNull();
     expect(decide({ pathname: "/upgrade", subscription: paid })).toBeNull();
-    // Not even an unfinished level test sends someone away from it.
-    expect(decide({ pathname: "/upgrade", subscription: trialOver, placementCompleted: false })).toBeNull();
   });
 
   it("lets the dashboard through once right after checkout, before the webhook lands", () => {
@@ -119,15 +118,31 @@ describe("decideAppRedirect: a guardian's consent for minors", () => {
   });
 });
 
-describe("decideAppRedirect: setup and level test", () => {
+describe("decideAppRedirect: setup and first practice", () => {
   it("sends a signed-in user with no profile yet to setup", () => {
     expect(decide({ pathname: "/dashboard", profile: null })).toBe("/profile/setup");
   });
 
-  it("sends someone who hasn't finished the level test there, after consent and payment pass", () => {
-    expect(decide({ pathname: "/practice", placementCompleted: false })).toBe("/placement");
-    expect(decide({ pathname: "/placement", placementCompleted: false })).toBeNull();
-    expect(decide({ pathname: "/practice", placementCompleted: false, subscription: trialOver })).toBe("/upgrade");
+  it("opens practice, Bagrut and the level test alike for a new sign-up whose trial hasn't started", () => {
+    for (const pathname of ["/dashboard", "/practice/ex-1", "/vocabulary/greetings", "/course", "/bagrut/track/4", "/placement", "/speaking"]) {
+      expect(decide({ pathname, subscription: trialNotStarted })).toBeNull();
+    }
+  });
+
+  it("keeps a trial that hasn't started open however long ago the sign-up was", () => {
+    expect(decide({ pathname: "/dashboard", subscription: trialNotStarted, now: new Date("2027-12-20T12:00:00Z") })).toBeNull();
+  });
+
+  it("still holds a minor without consent first, trial started or not", () => {
+    for (const pathname of ["/dashboard", "/practice/ex-1", "/placement", "/bagrut", "/speaking", "/upgrade"]) {
+      expect(decide({ pathname, profile: minorNoConsent, subscription: trialNotStarted })).toBe("/parental-consent");
+    }
+  });
+
+  it("only a trial may have no end date: other statuses stay closed", () => {
+    for (const status of ["expired", "canceled", "past_due"] as const) {
+      expect(decide({ pathname: "/practice", subscription: { ...trialNotStarted, status } })).toBe("/upgrade");
+    }
   });
 });
 

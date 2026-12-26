@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase/browserClient";
+import { CEFR_ORDER } from "@/lib/assessment/cefrScoring";
 import type { CefrLevel } from "@/types/database";
 import { fetchAll } from "@/lib/supabase/fetchAll";
 import { loadTopicWordProgress, withWordProgress } from "./vocabWordProgress";
@@ -129,6 +130,14 @@ function seededIndex(seed: string, max: number): number {
 // "adapted to the placement test" rather than picking any random
 // not-yet-mastered topic regardless of how far it is from the learner's
 // tested level.
+// Without topics at the learner's own level (no level test and nothing
+// practised yet), the easiest ones left, never a random C2 topic.
+export function dailyLessonPool<T extends { cefr_level: CefrLevel }>(pool: T[], atLevel: T[]): T[] {
+  if (atLevel.length > 0) return atLevel;
+  const easiest = CEFR_ORDER.find((level) => pool.some((t) => t.cefr_level === level));
+  return pool.filter((t) => t.cefr_level === easiest);
+}
+
 export async function pickDailyLessonTopic(
   profileId: string,
   skillLevels: { vocabulary?: CefrLevel; grammar?: CefrLevel }
@@ -143,7 +152,7 @@ export async function pickDailyLessonTopic(
     const level = t.kind === "vocabulary" ? skillLevels.vocabulary : skillLevels.grammar;
     return level ? t.cefr_level === level : false;
   });
-  const finalPool = atLevel.length > 0 ? atLevel : pool;
+  const finalPool = dailyLessonPool(pool, atLevel);
 
   const today = new Date().toISOString().slice(0, 10);
   const index = seededIndex(`${profileId}:${today}`, finalPool.length);

@@ -4,7 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { Gift, Clock } from "lucide-react";
-import { isPremiumActive } from "@/lib/subscriptions/entitlements";
+import { isPremiumActive, trialNotStarted } from "@/lib/subscriptions/entitlements";
+import { TRIAL_DAYS } from "@/lib/subscriptions/plans";
 import type { Subscription } from "@/types/database";
 
 const bannerMotion = {
@@ -44,6 +45,20 @@ export default function SubscriptionBanner({ subscription }: SubscriptionBannerP
           שדרגו עכשיו ←
         </Link>
       </motion.div>
+    );
+  }
+
+  if (trialNotStarted(subscription)) {
+    return (
+      <motion.p
+        {...bannerMotion}
+        className="mt-4 flex items-start gap-1.5 px-4 py-3 rounded-lg bg-accent/10 border border-accent/20 text-sm font-medium"
+      >
+        <Gift size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
+        <span>
+          {TRIAL_DAYS} ימי הניסיון החינמי מתחילים בתרגול הראשון שלכם. {AFTER_TRIAL}
+        </span>
+      </motion.p>
     );
   }
 

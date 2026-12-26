@@ -71,6 +71,16 @@ describe("quick replies", () => {
     }
   });
 
+  it("tells someone who hasn't practised yet that the trial hasn't started", () => {
+    const text = buildQuickAnswer("my_subscription", {
+      signedIn: true,
+      isNativeApp: false,
+      account: account({ subscription: { status: "trialing", trial_ends_at: null, current_period_end: null, has_ai_teacher_conversation_now: false } }),
+    });
+    expect(text).toContain("עוד לא התחילו");
+    expect(text).not.toContain("הסתיימה");
+  });
+
   it("states the site's real prices and trial length", () => {
     const plans = buildQuickAnswer("plans_difference", anon);
     for (const p of PRICING_PLANS) expect(plans).toContain(`${p.label}: ₪${p.totalPrice}`);
