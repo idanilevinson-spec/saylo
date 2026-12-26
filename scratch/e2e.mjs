@@ -20,7 +20,7 @@ let n = 0; const wait = new Map(); const errors = [];
 ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && wait.has(d.id)) { wait.get(d.id)(d); wait.delete(d.id); } if (d.method === "Runtime.exceptionThrown") errors.push(d.params.exceptionDetails.exception?.description?.slice(0, 200) ?? d.params.exceptionDetails.text); };
 const send = (method, params = {}, sessionId) => new Promise((r) => { const id = ++n; wait.set(id, r); ws.send(JSON.stringify({ id, method, params, sessionId })); });
 
-async function phone({ width = 390, height = 664, theme = "light" } = {}) {
+async function phone({ width = 390, height = 664, theme = "dark" } = {}) {
   const ctx = (await send("Target.createBrowserContext")).result.browserContextId;
   const target = (await send("Target.createTarget", { url: "about:blank", browserContextId: ctx })).result.targetId;
   const s = (await send("Target.attachToTarget", { targetId: target, flatten: true })).result.sessionId;
@@ -142,7 +142,7 @@ try {
   p = await phone();
   e = await signup(p, "stopped", 30);
   const uid = idOf(e);
-  sql(`with t as (insert into placement_tests(profile_id) values('${uid}') returning id) insert into placement_test_responses(placement_test_id,question_id,response,is_correct) select t.id,q.id,'{}'::jsonb,true from t,(select id from placement_questions where status='published' order by sort_order limit 5) q`);
+  sql(`with t as (insert into placement_tests(profile_id) values('${uid}') returning id) insert into placement_test_responses(placement_test_id,question_id,selected_index,is_correct) select t.id,q.id,0,true from t,(select id from placement_questions where status='published' order by sort_order limit 5) q`);
   await p.go("/dashboard"); check((await p.text()).includes(LEAD) && await p.path() === "/dashboard", "gets practice, not a forced test", await p.path());
   await p.go("/placement"); t = await p.text();
   check(t.includes("יש לכם מבחן באמצע") && t.includes("עניתם על 5"), "the test waits where they stopped");
@@ -178,7 +178,7 @@ try {
   await p.close();
 
   log("== I. other screens");
-  for (const [name, o] of [["360x640", { width: 360, height: 640 }], ["dark", { theme: "dark" }], ["desktop", { width: 1280, height: 800 }]]) {
+  for (const [name, o] of [["360x640", { width: 360, height: 640 }], ["light", { theme: "light" }], ["desktop", { width: 1280, height: 800 }]]) {
     p = await phone(o); await signup(p, "size-" + name, 22);
     check((await p.text()).includes(LEAD) && await p.ev("document.documentElement.scrollWidth<=innerWidth"), `${name}: fits`);
     await p.shot("9-" + name); await p.close();

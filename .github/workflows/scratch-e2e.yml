@@ -4,6 +4,7 @@ on:
     branches: [scratch/practice-first-e2e]
 permissions:
   contents: write
+concurrency: { group: e2e, cancel-in-progress: true }
 jobs:
   e2e:
     runs-on: ubuntu-latest
