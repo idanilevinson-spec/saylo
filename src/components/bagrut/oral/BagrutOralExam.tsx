@@ -9,6 +9,7 @@ import { useNeuralSpeech } from "@/lib/speech/useNeuralSpeech";
 import { pickSimulation, type OralSimulation } from "@/lib/bagrut/oralPick";
 import { examGrade, ORAL_EXAM_MINUTES, formatSeconds, partName, type OralPart } from "@/lib/bagrut/oralRules";
 import { ORAL_LIMIT_ERROR } from "@/lib/bagrut/oralAllowance";
+import { startTrialClock } from "@/lib/subscriptions/trialClock";
 import type { PartATopic } from "@/lib/content/bagrutOral";
 import OralRecorder, { type RecordedAnswer } from "./OralRecorder";
 import OralResults, { type GradedSet, type SetResult } from "./OralResults";
@@ -95,6 +96,7 @@ export default function BagrutOralExam() {
   }
 
   function save(setId: string, answer: RecordedAnswer, next: Step) {
+    startTrialClock();
     setAnswers((a) => ({ ...a, [setId]: answer }));
     if (next === "results") grade({ ...answers, [setId]: answer });
     go(next);

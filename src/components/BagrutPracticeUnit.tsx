@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/context/AuthProvider";
 import { supabase } from "@/lib/supabase/browserClient";
+import { startTrialClock } from "@/lib/subscriptions/trialClock";
 import EnglishText from "@/components/EnglishText";
 import MixedText from "@/components/MixedText";
 import PrintedPage from "@/components/PrintedPage";
@@ -34,6 +35,7 @@ import {
   clearDraft,
   draftKey,
   loadDraftRaw,
+  oldDraftKey,
   parseDraft,
   saveDraft,
   summarizeMarks,
@@ -99,7 +101,9 @@ export default function BagrutPracticeUnit({ unit, format, nextUnit, writingExam
   // The question a learner jumped up to the text from, so one tap brings
   // them back to it instead of a long scroll down.
   const [returnTo, setReturnTo] = useState<{ id: string; label: string } | null>(null);
+  // Set once this attempt's score was sent, so it isn't sent twice.
   const savedRef = useRef(false);
+  const [score, setScore] = useState<"none" | "saved" | "failed">("none");
 
   const questions = allQuestions(unit);
   const mc = questions.filter(({ q }) => q.options);
@@ -109,22 +113,25 @@ export default function BagrutPracticeUnit({ unit, format, nextUnit, writingExam
   const finished = mc.length > 0 && answered === mc.length;
   const paragraphs = unit.readingPassages.map(splitParagraphs);
   const counts = paragraphs.map((p) => p.length);
-  const draftId = draftKey(unit.moduleCode, unit.unitSlug);
+  const draftId = profile ? draftKey(unit.moduleCode, unit.unitSlug, profile.id) : null;
   const selfMarks = summarizeMarks(marks);
   const marked = selfMarks.right + selfMarks.partial + selfMarks.wrong;
 
   function choose(key: string, index: number) {
+    startTrialClock();
     setAnswers((a) => (key in a ? a : { ...a, [key]: index }));
   }
 
   function rate(key: string, value: SelfMark) {
+    startTrialClock();
     setMarks((m) => ({ ...m, [key]: value }));
   }
 
   function startOver() {
-    clearDraft(draftId);
+    if (draftId) clearDraft(draftId);
     // A new attempt is saved again when it's finished.
     savedRef.current = false;
+    setScore("none");
     setAnswers({});
     setMarks({});
     setWriting("");
@@ -138,11 +145,13 @@ export default function BagrutPracticeUnit({ unit, format, nextUnit, writingExam
     goTo(target);
   }
 
-  // Once, after the first render (localStorage doesn't exist on the
-  // server): bring back a set left in the middle.
+  // Once the learner is known (localStorage doesn't exist on the server):
+  // bring back a set left in the middle.
   useEffect(() => {
+    if (!draftId) return;
     const all = allQuestions(unit);
-    const draft = parseDraft(loadDraftRaw(draftId), {
+    const oldId = oldDraftKey(unit.moduleCode, unit.unitSlug);
+    const draft = parseDraft(loadDraftRaw(draftId) ?? loadDraftRaw(oldId), {
       optionCounts: Object.fromEntries(all.filter(({ q }) => q.options).map(({ key, q }) => [key, q.options!.length])),
       openKeys: all.filter(({ q }) => !q.options).map(({ key }) => key),
       hasWriting: !!unit.writingTask,
@@ -150,39 +159,47 @@ export default function BagrutPracticeUnit({ unit, format, nextUnit, writingExam
     /* eslint-disable react-hooks/set-state-in-effect -- restoring from
        browser storage can only happen after mount; doing it during render
        would make the server and browser HTML differ. */
+    clearDraft(oldId);
     if (draft) {
-      setAnswers(draft.answers);
-      setMarks(draft.marks);
-      setWriting(draft.writing);
+      // A set whose score was already saved isn't another attempt.
+      savedRef.current = !!draft.saved;
+      setScore(draft.saved ? "saved" : "none");
+      // Anything answered before the draft was read stays.
+      setAnswers((a) => ({ ...draft.answers, ...a }));
+      setMarks((m) => ({ ...draft.marks, ...m }));
+      setWriting((w) => w || draft.writing);
       setRestored(true);
     }
     setDraftReady(true);
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [draftId, unit]);
 
-  // Kept after every change until the set is finished; then cleared, so
-  // the next attempt starts fresh (the score itself is saved below).
+  // Kept after every change, and cleared only by "start over". It used to be
+  // cleared once the multiple-choice questions were answered, but most sets
+  // have one to three of those and then a whole essay, which was lost on a
+  // reload although the page says it is saved.
   useEffect(() => {
-    if (!draftReady) return;
-    if (finished) clearDraft(draftId);
-    else saveDraft(draftId, { answers, marks, writing });
-  }, [draftReady, finished, draftId, answers, marks, writing]);
+    if (!draftReady || !draftId) return;
+    saveDraft(draftId, { answers, marks, writing, saved: score === "saved" });
+  }, [draftReady, draftId, answers, marks, writing, score]);
 
   // Saved once, when the last multiple-choice question is answered. Doing a
   // set again keeps the best score and counts the attempt.
   useEffect(() => {
-    if (!finished || !profile || savedRef.current) return;
+    if (!draftReady || !finished || !profile || score !== "none" || savedRef.current) return;
     savedRef.current = true;
     const percent = Math.round((correct / mc.length) * 100);
     void (async () => {
-      const { data: prev } = await supabase
+      const { data: prev, error: readError } = await supabase
         .from("bagrut_unit_progress")
         .select("best_percent, attempts")
         .eq("profile_id", profile.id)
         .eq("module_code", unit.moduleCode)
         .eq("unit_slug", unit.unitSlug)
         .maybeSingle();
-      await supabase.from("bagrut_unit_progress").upsert({
+      // Without the earlier score, saving could lower the best one.
+      if (readError) throw readError;
+      const { error } = await supabase.from("bagrut_unit_progress").upsert({
         profile_id: profile.id,
         module_code: unit.moduleCode,
         unit_slug: unit.unitSlug,
@@ -192,8 +209,14 @@ export default function BagrutPracticeUnit({ unit, format, nextUnit, writingExam
         attempts: (prev?.attempts ?? 0) + 1,
         completed_at: new Date().toISOString(),
       });
-    })();
-  }, [finished, profile, correct, mc.length, unit.moduleCode, unit.unitSlug]);
+      if (error) throw error;
+      // Not if the learner already started over.
+      if (savedRef.current) setScore("saved");
+    })().catch(() => {
+      if (savedRef.current) setScore("failed");
+      savedRef.current = false;
+    });
+  }, [draftReady, finished, profile, score, correct, mc.length, unit.moduleCode, unit.unitSlug]);
 
   // A reading question gets the paragraph it names (shown in the card) or,
   // when it names none, a way up to the text and back.
@@ -231,7 +254,7 @@ export default function BagrutPracticeUnit({ unit, format, nextUnit, writingExam
     unit.vocabularyQuestions?.length ? "עונים על שאלות אוצר המילים." : null,
     unit.writingTask ? "כותבים את מטלת הכתיבה. אפשר לשלוח אותה לבדיקה לפי המחוון ולקבל ציון, הערות וגרסה משופרת." : null,
     mc.length > 0 ? "בסוף מקבלים ציון על השאלות עם האפשרויות, והוא נשמר." : null,
-    "אפשר לעצור באמצע: התשובות נשמרות במכשיר הזה עד שמסיימים.",
+    "אפשר לעצור באמצע: התשובות והכתיבה נשמרות במכשיר הזה עד שמתחילים מחדש.",
   ].filter((s): s is string => s !== null);
 
   return (
@@ -353,7 +376,10 @@ export default function BagrutPracticeUnit({ unit, format, nextUnit, writingExam
           wordCountRange={unit.writingTask.wordCountRange}
           example={writingExample}
           value={writing}
-          onChange={setWriting}
+          onChange={(text) => {
+            startTrialClock();
+            setWriting(text);
+          }}
         />
       )}
 
@@ -369,9 +395,21 @@ export default function BagrutPracticeUnit({ unit, format, nextUnit, writingExam
                 {correct} מתוך {mc.length} נכונות
               </p>
               <p className="mt-1 text-sm text-muted leading-relaxed">
-                {profile ? "הציון נשמר. " : ""}
+                {score === "saved" ? "הציון נשמר. " : ""}
                 הציון הוא על השאלות עם האפשרויות.
               </p>
+              {score === "failed" && (
+                <p className="mt-1 text-sm text-danger leading-relaxed">
+                  הציון לא נשמר, כנראה בגלל החיבור.{" "}
+                  <button
+                    type="button"
+                    onClick={() => setScore("none")}
+                    className="min-h-11 font-bold underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 rounded"
+                  >
+                    לשמור שוב
+                  </button>
+                </p>
+              )}
               {openCount > 0 && (
                 <p className="mt-1 text-sm leading-relaxed">
                   {marked > 0
@@ -525,10 +563,11 @@ function QuestionCard({
   mark: SelfMark | undefined;
   onMark: (mark: SelfMark) => void;
 }) {
-  const [openedAnswer, setOpenedAnswer] = useState(false);
+  const [openedAnswer, setOpenedAnswer] = useState<boolean | null>(null);
   const [showParagraph, setShowParagraph] = useState(false);
-  // A rated answer was opened before, also in a restored draft.
-  const showAnswer = openedAnswer || mark !== undefined;
+  // A rated answer was opened before, also in a restored draft; the learner's
+  // own last tap on the button decides.
+  const showAnswer = openedAnswer ?? mark !== undefined;
   const answered = selected !== undefined;
   const right = answered && selected === question.correctOptionIndex;
   const linkButton =
@@ -632,7 +671,15 @@ function QuestionCard({
         </div>
       ) : (
         <div className="mt-3">
-          <button type="button" aria-expanded={showAnswer} onClick={() => setOpenedAnswer((v) => !v)} className={linkButton}>
+          <button
+            type="button"
+            aria-expanded={showAnswer}
+            onClick={() => {
+              startTrialClock();
+              setOpenedAnswer(!showAnswer);
+            }}
+            className={linkButton}
+          >
             <Eye size={15} aria-hidden="true" /> {showAnswer ? "להסתיר את התשובה לדוגמה" : "להציג תשובה לדוגמה"}
           </button>
           {showAnswer && (

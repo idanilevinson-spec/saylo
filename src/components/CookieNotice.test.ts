@@ -31,8 +31,13 @@ describe("sitsInPage", () => {
     expect(isQuestionScreen("/try")).toBe(false);
   });
 
+  it("keeps it off the sign-up and login forms", () => {
+    expect(sitsInPage("/signup")).toBe(true);
+    expect(sitsInPage("/login")).toBe(true);
+  });
+
   it("floats everywhere else", () => {
-    for (const p of ["/", "/signup", "/english-bagrut", "/try-something", "/dashboard", null]) {
+    for (const p of ["/", "/signup-something", "/english-bagrut", "/try-something", "/dashboard", null]) {
       expect(sitsInPage(p), String(p)).toBe(false);
     }
   });

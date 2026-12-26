@@ -32,7 +32,7 @@ const PROTECTED_PREFIXES = [
 const ADMIN_PREFIXES = ["/admin"];
 
 // Who may go where once signed in (setup, a guardian's consent for minors,
-// the payment screen after the trial, the level test) is decided by
+// the payment screen after the trial) is decided by
 // decideAppRedirect in lib/access/appAccess.ts, which has its own tests.
 
 export async function proxy(request: NextRequest) {
@@ -99,26 +99,19 @@ export async function proxy(request: NextRequest) {
       // skips these reads. select("*") on purpose: the app may be deployed a moment before
       // migration 050 adds guardian_consent_waived_at, and naming a missing
       // column would fail the whole query.
-      const [profileRes, subscriptionRes, placementRes] = await Promise.all([
+      const [profileRes, subscriptionRes] = await Promise.all([
         supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
         supabase
           .from("subscriptions")
           .select("status, trial_ends_at, current_period_end")
           .eq("profile_id", userId)
           .maybeSingle(),
-        supabase
-          .from("placement_tests")
-          .select("id")
-          .eq("profile_id", userId)
-          .eq("status", "completed")
-          .limit(1)
-          .maybeSingle(),
       ]);
 
       // A failed read (network, a database hiccup) says nothing about the
       // learner, and redirecting on it could send them in circles between
       // pages. Let this one request through; the next one checks again.
-      if (profileRes.error || subscriptionRes.error || placementRes.error) {
+      if (profileRes.error || subscriptionRes.error) {
         return response;
       }
 
@@ -127,7 +120,6 @@ export async function proxy(request: NextRequest) {
         upgradedReturn: request.nextUrl.searchParams.get("upgraded") === "1",
         profile: profileRes.data,
         subscription: subscriptionRes.data,
-        placementCompleted: !!placementRes.data,
       });
       if (redirectTo) {
         return NextResponse.redirect(new URL(redirectTo, request.url));

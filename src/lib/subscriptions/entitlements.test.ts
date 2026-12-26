@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { isPremiumActive, isPaidActive } from "./entitlements";
+import { isPremiumActive, isPaidActive, trialNotStarted } from "./entitlements";
 
 describe("isPremiumActive", () => {
   const now = new Date("2026-06-15T12:00:00Z");
@@ -12,6 +12,14 @@ describe("isPremiumActive", () => {
   it("is not active once the trial has expired", () => {
     const sub = { status: "trialing" as const, trial_ends_at: "2026-06-14T12:00:00Z", current_period_end: null };
     expect(isPremiumActive(sub, now)).toBe(false);
+  });
+
+  it("is active while the trial waits for the first practice (no end date yet)", () => {
+    const sub = { status: "trialing" as const, trial_ends_at: null, current_period_end: null };
+    expect(trialNotStarted(sub)).toBe(true);
+    expect(isPremiumActive(sub, now)).toBe(true);
+    expect(isPaidActive(sub, now)).toBe(false);
+    expect(trialNotStarted({ status: "expired", trial_ends_at: null })).toBe(false);
   });
 
   it("is active while an active paid subscription's period hasn't ended", () => {

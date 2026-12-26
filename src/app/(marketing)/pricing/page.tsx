@@ -7,6 +7,7 @@ import HubHeader from "@/components/HubHeader";
 import { pageOpenGraph } from "@/lib/og/meta";
 import { PRICING_PLANS, TRIAL_DAYS, monthlyEquivalent } from "@/lib/subscriptions/plans";
 import { TRIAL_TEACHER_CONVERSATIONS } from "@/lib/subscriptions/teacherTrial";
+import { DAILY_CONVERSATION_LIMIT } from "@/lib/legal/siteInfo";
 
 const ANNUAL = PRICING_PLANS.find((p) => p.months === 12)!;
 // Built from the plans themselves, so the search snippet can't drift
@@ -42,9 +43,9 @@ export default function PricingPage() {
       <HubHeader title="מסלולים ומחירים" center>
         <p className="mt-4 text-muted text-lg max-w-xl mx-auto">
           {/* Must match what the routes allow (teacherTrial.ts): the trial
-              includes a few teacher conversations, unlimited is paid. */}
+              includes a few teacher conversations, a subscription a daily number. */}
           {TRIAL_DAYS} ימים ראשונים על הבית, בלי כרטיס אשראי, כולל {TRIAL_TEACHER_CONVERSATIONS} שיחות ניסיון עם
-          מורה ה-AI. שיחה בלי הגבלה זמינה במנוי בתשלום.
+          מורה ה-AI. במנוי אפשר לפתוח עד {DAILY_CONVERSATION_LIMIT} שיחות חדשות ביום.
         </p>
       </HubHeader>
       <PricingCards />

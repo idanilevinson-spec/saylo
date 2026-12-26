@@ -22,7 +22,7 @@ import { WordCard, useWordLookup } from "@/components/speaking/WordLookup";
 import ConversationPhrases from "@/components/speaking/ConversationPhrases";
 import ScenarioMissions, { MissionsResult, useScenarioMissions } from "@/components/speaking/ScenarioMissions";
 import { TrialConversationNote, TrialTeacherUpsell, useTeacherAccess } from "@/components/speaking/TrialTeacher";
-import { TRIAL_TEACHER_LIMIT_ERROR, TRIAL_TEACHER_MESSAGES } from "@/lib/subscriptions/teacherTrial";
+import { trialAllows, TRIAL_TEACHER_LIMIT_ERROR, TRIAL_TEACHER_MESSAGES } from "@/lib/subscriptions/teacherTrial";
 import type { UsefulPhrase } from "@/lib/ai/prompts/usefulPhrases";
 import { useAuth } from "@/context/AuthProvider";
 import { supabase } from "@/lib/supabase/browserClient";
@@ -62,6 +62,9 @@ function SpeakingChatInner() {
   const [input, setInput] = useState(() => searchParams.get("starter") ?? "");
   const [sending, setSending] = useState(false);
   const [ending, setEnding] = useState(false);
+  const [endError, setEndError] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadTry, setLoadTry] = useState(0);
   const [voiceMode, setVoiceMode] = useState(startInVoiceMode);
   const [score, setScore] = useState<ConversationScore | null>(null);
   const [showTranscript, setShowTranscript] = useState(false);
@@ -73,8 +76,10 @@ function SpeakingChatInner() {
   // and whether its messages are used up (the route enforces the same).
   const teacherAccess = useTeacherAccess();
   const isTrial = teacherAccess.mode === "trial";
-  const trialIndex = isTrial ? teacherAccess.conversationIds.indexOf(conversationId) : -1;
-  const trialBlocked = isTrial && trialIndex < 0;
+  const trialBlocked = isTrial && !trialAllows(teacherAccess.conversationIds, conversationId);
+  // A conversation the learner hasn't said anything in yet is the next one.
+  const usedIndex = isTrial ? teacherAccess.conversationIds.indexOf(conversationId) : -1;
+  const trialIndex = isTrial && usedIndex < 0 ? teacherAccess.conversationIds.length : usedIndex;
   const [trialEnded, setTrialEnded] = useState(false);
   // The bubble a reply streamed into keeps its key once the stored message
   // replaces it, so it isn't animated in a second time.
@@ -188,7 +193,11 @@ function SpeakingChatInner() {
       .select("*")
       .eq("conversation_id", conversationId)
       .order("created_at")
-      .then(({ data }) => setMessages(data ?? []));
+      .then(({ data }) => {
+        // An unread conversation isn't an empty one.
+        if (data) setMessages(data);
+        setLoadFailed(!data);
+      });
     supabase
       .from("conversations")
       .select("status")
@@ -206,7 +215,7 @@ function SpeakingChatInner() {
           .maybeSingle();
         if (saved) setScore(saved as ConversationScore);
       });
-  }, [conversationId]);
+  }, [conversationId, loadTry]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -268,9 +277,24 @@ function SpeakingChatInner() {
           .select("*")
           .eq("conversation_id", conversationId)
           .order("created_at");
-        const last = data?.[data.length - 1];
+        if (!data) {
+          // The reply came but reading the conversation again didn't work:
+          // keep what is on the screen, with the reply, instead of an empty
+          // chat that says the message wasn't sent.
+          if (!reply) throw new Error("no reply");
+          const bubble: ConversationMessage = {
+            id: streamId,
+            conversation_id: conversationId,
+            role: "assistant",
+            content: reply,
+            created_at: new Date().toISOString(),
+          };
+          setMessages((prev) => [...(prev ?? []).filter((m) => m.id !== streamId), bubble]);
+          return reply;
+        }
+        const last = data[data.length - 1];
         if (last?.role === "assistant") setStreamKey({ id: last.id, key: streamId });
-        setMessages(data ?? []);
+        setMessages(data);
         if (!reply || last?.role !== "assistant") {
           // The message went through but no reply came back.
           setSendError(true);
@@ -280,7 +304,7 @@ function SpeakingChatInner() {
       } catch {
         // Take the unsent message back out so the screen doesn't pretend
         // it went through.
-        setMessages((prev) => (prev ?? []).filter((m) => m.id !== tempId));
+        setMessages((prev) => (prev ?? []).filter((m) => m.id !== tempId && m.id !== streamId));
         setSendError(true);
         return null;
       }
@@ -308,6 +332,7 @@ function SpeakingChatInner() {
   async function handleEnd() {
     if (ending) return;
     setEnding(true);
+    setEndError(false);
     try {
       const res = await fetch("/api/ai/conversation-score", {
         method: "POST",
@@ -316,8 +341,13 @@ function SpeakingChatInner() {
       });
       if (res.ok) {
         const data = await res.json();
-        setScore(data.score);
+        if (data.score) setScore(data.score);
+        else setEndError(true);
+      } else {
+        setEndError(true);
       }
+    } catch {
+      setEndError(true);
     } finally {
       setEnding(false);
     }
@@ -441,7 +471,9 @@ function SpeakingChatInner() {
 
   const hasUserMessage = !!messages?.some((m) => m.role === "user");
   const userMessageCount = messages?.filter((m) => m.role === "user").length ?? 0;
-  const trialOut = isTrial && (trialBlocked || trialEnded || userMessageCount >= TRIAL_TEACHER_MESSAGES);
+  // On a call the last reply is still to be heard: the call ends itself after
+  // it (onLastReply), and only then does the offer take its place.
+  const trialOut = isTrial && (trialBlocked || trialEnded || (userMessageCount >= TRIAL_TEACHER_MESSAGES && !voiceMode));
   const lastUserIndex = messages ? messages.map((m) => m.role).lastIndexOf("user") : -1;
   const lastUser = lastUserIndex >= 0 ? messages![lastUserIndex] : null;
   const lastUserFix = lastUserIndex >= 0 ? (messages![lastUserIndex + 1]?.correction ?? null) : null;
@@ -461,7 +493,7 @@ function SpeakingChatInner() {
           <ChevronRight size={15} aria-hidden="true" /> לתרחישים
         </MotionLink>
         <div className="flex items-center gap-2">
-          {!voiceMode && !closed && (
+          {!voiceMode && !closed && !trialOut && (
             <motion.button
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.97 }}
@@ -487,8 +519,23 @@ function SpeakingChatInner() {
 
       {/* On a call the panel shows the latest exchange as captions, so the
           scrolling transcript would only push the teacher off the screen. */}
-      <div className={`flex-1 overflow-y-auto space-y-3 pb-4 ${voiceMode ? "hidden" : ""}`}>
-        {messages === null && <p className="text-center text-muted">טוען...</p>}
+      <div className={`flex-1 overflow-y-auto space-y-3 pb-4 ${voiceMode && !trialOut ? "hidden" : ""}`}>
+        {messages === null && !loadFailed && <p className="text-center text-muted">טוען...</p>}
+        {messages === null && loadFailed && (
+          <div role="alert" className="text-center text-sm">
+            <p className="text-danger">לא הצלחנו לטעון את השיחה. בדקו את החיבור לאינטרנט.</p>
+            <button
+              type="button"
+              onClick={() => {
+                setLoadFailed(false);
+                setLoadTry((n) => n + 1);
+              }}
+              className="mt-2 min-h-11 px-4 rounded-lg border border-card-border font-medium hover:bg-background-2 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+            >
+              לנסות שוב
+            </button>
+          </div>
+        )}
         <AnimatePresence initial={false}>
           {messages?.map((m, i) => (
             <motion.div
@@ -547,6 +594,12 @@ function SpeakingChatInner() {
         </p>
       )}
 
+      {endError && !closed && (
+        <p role="alert" className="pb-2 text-center text-sm text-danger">
+          לא הצלחנו להכין את הסיכום. השיחה שמורה, נסו שוב בעוד רגע.
+        </p>
+      )}
+
       {isTrial && !trialOut && !closed && <TrialConversationNote index={trialIndex} userMessages={userMessageCount} />}
 
       {closed ? (
@@ -581,6 +634,12 @@ function SpeakingChatInner() {
             lastFix={lastUserFix}
             openingLine={!hasUserMessage && messages?.[0]?.role === "assistant" ? messages[0].content : null}
             conversationId={conversationId}
+            openingPending={awaitingOpener}
+            lastTurn={isTrial && userMessageCount >= TRIAL_TEACHER_MESSAGES}
+            onLastReply={() => {
+              setTrialEnded(true);
+              setVoiceMode(false);
+            }}
           />
         </div>
       ) : (
@@ -629,14 +688,14 @@ function SpeakingChatInner() {
               onKeyDown={(e) => e.key === "Enter" && handleSend()}
               disabled={sending}
               placeholder="באנגלית, או שאלה בעברית"
-              className="flex-1 px-4 py-2.5 rounded-lg border border-card-border bg-card font-content focus:outline-none focus:ring-2 focus:ring-primary/40 disabled:opacity-70"
+              className="min-w-0 flex-1 px-4 py-2.5 rounded-lg border border-card-border bg-card font-content focus:outline-none focus:ring-2 focus:ring-primary/40 disabled:opacity-70"
             />
             <motion.button
               whileHover={input.trim() && !sending ? { scale: 1.05 } : undefined}
               whileTap={input.trim() && !sending ? { scale: 0.95 } : undefined}
               onClick={handleSend}
               disabled={!input.trim() || sending}
-              className="px-5 py-2.5 rounded-lg bg-primary text-primary-ink font-medium disabled:opacity-40 hover:bg-primary-hover transition-colors"
+              className="shrink-0 px-5 py-2.5 rounded-lg bg-primary text-primary-ink font-medium disabled:opacity-40 hover:bg-primary-hover transition-colors"
             >
               שליחה
             </motion.button>

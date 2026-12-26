@@ -1,5 +1,5 @@
 import type { BagrutExamKind, BagrutUnitProgress } from "@/types/database";
-import { modulesForUnits, type BagrutStudyUnits } from "@/lib/content/bagrut/moduleFormats";
+import { BAGRUT_MODULE_FORMATS, modulesForUnits, type BagrutModuleCode, type BagrutStudyUnits } from "@/lib/content/bagrut/moduleFormats";
 import { SETS_PER_SIMULATION } from "./oralAllowance";
 
 // The countdown and this week's plan on /bagrut, from the exam date the
@@ -106,7 +106,9 @@ function writtenTasks(input: ExamPlanInput, finalWeek: boolean): PlanTask[] {
     const row = rows.get(slug);
     return !!row && israelDate(new Date(row.completed_at)) >= start;
   };
-  const timed = finalWeek ? ", עם השעון של הבחינה" : "";
+  // A set has a clock only when the module's official time is known.
+  const hasClock = !!BAGRUT_MODULE_FORMATS[kind as BagrutModuleCode]?.timeMinutes;
+  const timed = finalWeek && hasClock ? ", עם השעון של הבחינה" : "";
 
   // What to do next: sets never done, then weak ones (lowest first), then
   // strong ones least recently done, to practise the timing.
@@ -134,7 +136,7 @@ function writtenTasks(input: ExamPlanInput, finalWeek: boolean): PlanTask[] {
       ? `ערכה ${s.unitSlug} בשאלון ${isolate(kind)}${timed}`
       : row.best_percent < STRONG_PERCENT
         ? `לחזור על ערכה ${s.unitSlug} בשאלון ${isolate(kind)} (${row.best_percent}%)${timed}`
-        : `ערכה ${s.unitSlug} בשאלון ${isolate(kind)} שוב, עם השעון של הבחינה`;
+        : `ערכה ${s.unitSlug} בשאלון ${isolate(kind)} שוב${hasClock ? ", עם השעון של הבחינה" : ""}`;
     tasks.push({ key: s.unitSlug, labelHe, href: href(s.unitSlug), done: false });
   }
   return tasks;

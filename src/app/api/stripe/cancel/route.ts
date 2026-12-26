@@ -52,10 +52,15 @@ export async function POST(request: Request) {
     // No PayPlus-side toggle needed: renewals are charged by our own
     // api/cron/payplus-renewals job, which already skips any row with
     // cancel_at_period_end set, so flipping it here is the whole operation.
-    await supabaseAdmin
+    // So it must never be reported as done when it wasn't written.
+    const { error } = await supabaseAdmin
       .from("subscriptions")
       .update({ cancel_at_period_end: cancelAtPeriodEnd, updated_at: new Date().toISOString() })
       .eq("profile_id", user.id);
+    if (error) {
+      console.error("payplus cancel not saved:", error.message);
+      return NextResponse.json({ error: "not saved" }, { status: 500 });
+    }
     return NextResponse.json({ cancelAtPeriodEnd });
   }
 

@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabase/browserClient";
 import { useAuth } from "@/context/AuthProvider";
 import StatusBadge from "@/components/admin/StatusBadge";
 import { subscriptionLabel } from "@/lib/admin/metricRules";
+import { trialNotStarted } from "@/lib/subscriptions/entitlements";
 import type { AgeBand, GuardianLinkPublic, Profile, Streak, Subscription, UserXp } from "@/types/database";
 
 const AGE_BAND_LABELS: Record<AgeBand, string> = { child: "ילד/ה", teen: "נוער", adult: "מבוגר/ת" };
@@ -148,6 +149,9 @@ export default function AdminUserDetail({ profileId }: { profileId: string }) {
             <p className="mt-2 text-xs text-muted">
               ניסיון עד {new Date(subscription.trial_ends_at).toLocaleDateString("he-IL")}
             </p>
+          )}
+          {subscription && trialNotStarted(subscription) && (
+            <p className="mt-2 text-xs text-muted">הניסיון יתחיל בתרגול הראשון</p>
           )}
         </div>
         <div className="bg-card border border-card-border rounded-lg p-5">

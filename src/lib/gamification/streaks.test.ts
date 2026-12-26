@@ -165,3 +165,12 @@ describe("touchStreak", () => {
     expect(upsert).not.toHaveBeenCalled();
   });
 });
+
+describe("touchStreak — a read that failed", () => {
+  it("leaves the stored streak alone", async () => {
+    upsert.mockReset();
+    maybeSingle.mockResolvedValueOnce({ data: null, error: { message: "Failed to fetch" } });
+    await expect(touchStreak("user-1")).rejects.toThrow();
+    expect(upsert).not.toHaveBeenCalled();
+  });
+});

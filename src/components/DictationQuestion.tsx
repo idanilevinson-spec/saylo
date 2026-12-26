@@ -4,6 +4,7 @@ import { ENGLISH_WORD_INPUT } from "@/lib/utils/inputProps";
 import { useState } from "react";
 import SentenceAudioButtons from "@/components/SentenceAudioButtons";
 import type { DictationContent, DictationResponse } from "@/types/exercises";
+import SkipAnswer from "@/components/SkipAnswer";
 
 interface DictationQuestionProps {
   content: Record<string, unknown>;
@@ -45,6 +46,7 @@ export default function DictationQuestion({ content, disabled, onSubmit }: Dicta
           בדיקה
         </button>
       )}
+      {!disabled && <SkipAnswer onSkip={() => onSubmit({ text: "" })} />}
     </div>
   );
 }

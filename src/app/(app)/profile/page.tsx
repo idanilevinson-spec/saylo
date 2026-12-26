@@ -7,11 +7,14 @@ import { CreditCard, FileText } from "lucide-react";
 import { useAuth } from "@/context/AuthProvider";
 import { AGE_BAND_LABELS } from "@/lib/auth/ageBand";
 import { supabase } from "@/lib/supabase/browserClient";
+import { liveStreak } from "@/lib/gamification/streakRules";
 import type { BillingDocument, Subscription } from "@/types/database";
 import MotionLink from "@/components/MotionLink";
 import PushSubscribeButton from "@/components/PushSubscribeButton";
 import GuardianReportRequestForm from "@/components/GuardianReportRequestForm";
 import { CONTACT_EMAIL } from "@/lib/legal/siteInfo";
+import { isPremiumActive, trialNotStarted } from "@/lib/subscriptions/entitlements";
+import { TRIAL_DAYS } from "@/lib/subscriptions/plans";
 
 interface ProfileStats {
   totalXp: number;
@@ -108,12 +111,12 @@ export default function ProfilePage() {
     if (!profile) return;
     Promise.all([
       supabase.from("user_xp").select("total_xp, current_level").eq("profile_id", profile.id).maybeSingle(),
-      supabase.from("streaks").select("current_streak").eq("profile_id", profile.id).maybeSingle(),
+      supabase.from("streaks").select("current_streak, last_active_date, freeze_count").eq("profile_id", profile.id).maybeSingle(),
     ]).then(([xpRes, streakRes]) => {
       setStats({
         totalXp: xpRes.data?.total_xp ?? 0,
         level: xpRes.data?.current_level ?? 1,
-        currentStreak: streakRes.data?.current_streak ?? 0,
+        currentStreak: liveStreak(streakRes.data),
       });
     });
   }, [profile]);
@@ -223,7 +226,17 @@ export default function ProfilePage() {
           {subscription.status === "trialing" && (
             <>
               <p className="text-sm">
-                אתם בתקופת ניסיון עד <strong>{formatDate(subscription.trial_ends_at)}</strong>
+                {trialNotStarted(subscription) ? (
+                  <>{TRIAL_DAYS} ימי הניסיון החינמי מתחילים בתרגול הראשון שלכם</>
+                ) : !isPremiumActive(subscription) ? (
+                  <>
+                    תקופת הניסיון הסתיימה ב-<strong>{formatDate(subscription.trial_ends_at)}</strong>
+                  </>
+                ) : (
+                  <>
+                    אתם בתקופת ניסיון עד <strong>{formatDate(subscription.trial_ends_at)}</strong>
+                  </>
+                )}
               </p>
               <MotionLink
                 whileHover={{ scale: 1.02 }}
@@ -450,7 +463,7 @@ export default function ProfilePage() {
             </p>
             {subscription?.status === "active" && subscription.billing_provider === "apple" && (
               <p className="text-sm">
-                מחיקת החשבון <strong>לא מבטלת</strong> את המנוי ב־App Store, וההחיוב ימשיך. בטלו אותו קודם{" "}
+                מחיקת החשבון <strong>לא מבטלת</strong> את המנוי ב־App Store, והחיוב ימשיך. בטלו אותו קודם{" "}
                 <a
                   href="https://apps.apple.com/account/subscriptions"
                   target="_blank"

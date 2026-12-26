@@ -19,7 +19,8 @@ import IconBadge from "@/components/IconBadge";
 import { startAttempt } from "@/lib/exercises/recordAttempt";
 import { correctAnswerLabel } from "@/lib/exercises/correctAnswerLabel";
 import { reviewLine } from "@/lib/exercises/reviewLine";
-import { awardXp } from "@/lib/gamification/xp";
+import { awardXp, XpEventNotSaved } from "@/lib/gamification/xp";
+import { runSerially } from "@/lib/gamification/answerTail";
 import { useRevealNext } from "@/lib/a11y/useRevealNext";
 import { playCompleteSound, playCorrectSound, playIncorrectSound } from "@/lib/sound/effects";
 import { UNIT_CHECK_PASS, UNIT_CHECK_XP, UNIT_CHECK_XP_PREFIX } from "@/lib/content/course";
@@ -79,7 +80,14 @@ export default function UnitCheckPage() {
     recorded.current = true;
     playCompleteSound();
     if (passed && !progress.checkPassed) {
-      void awardXp(profile.id, `${UNIT_CHECK_XP_PREFIX}${progress.unit.id}`, UNIT_CHECK_XP).catch(() => undefined);
+      // This one event is the record that the unit was passed, so it takes its
+      // place after the last answer's own bookkeeping (answerTail.ts) and is
+      // tried again if it didn't reach the server.
+      const award = () => runSerially(() => awardXp(profile.id, `${UNIT_CHECK_XP_PREFIX}${progress.unit.id}`, UNIT_CHECK_XP));
+      const again = (err: unknown) => {
+        if (err instanceof XpEventNotSaved) return new Promise((resolve) => setTimeout(resolve, 2000)).then(award);
+      };
+      void award().catch(again).catch(again).catch(() => undefined);
     }
   }, [finished, passed, profile, progress]);
 

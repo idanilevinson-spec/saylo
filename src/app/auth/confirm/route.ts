@@ -21,7 +21,7 @@ export async function GET(request: Request) {
   const isRecovery = type === "recovery";
   // A failed reset link lands on the reset page, which explains it and offers
   // a new one; anything else goes to the login page.
-  const failureUrl = `${origin}${isRecovery ? "/reset-password/confirm" : "/login"}`;
+  const failureUrl = `${origin}${isRecovery ? "/reset-password/confirm" : "/login?reason=expired"}`;
 
   if (!tokenHash || !type || !ALLOWED_TYPES.includes(type)) {
     return NextResponse.redirect(failureUrl);

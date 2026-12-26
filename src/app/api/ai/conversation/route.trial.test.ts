@@ -2,11 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // The trial taste of the teacher, enforced by the conversation route: the
 // first two conversations, twelve learner messages each.
-const { getUser, from, isPaidServer, trialIds, create } = vi.hoisted(() => ({
+const { getUser, from, isPaidServer, trialIds, deleted, create } = vi.hoisted(() => ({
   getUser: vi.fn(),
   from: vi.fn(),
   isPaidServer: vi.fn(),
   trialIds: vi.fn(),
+  deleted: vi.fn(),
   create: vi.fn(),
 }));
 
@@ -44,7 +45,9 @@ beforeEach(() => {
       gte: () => Promise.resolve({ count: 0 }),
       limit: () => chain,
       order: () => (table === "conversation_messages" ? Promise.resolve({ data: priorMessages }) : chain),
-      insert: () => Promise.resolve({ error: null }),
+      // The learner's message asks for its id back; the reply doesn't.
+      insert: () => Object.assign(Promise.resolve({ error: null }), { select: () => ({ single: async () => ({ data: { id: "m1" } }) }) }),
+      delete: () => ({ eq: deleted }),
       maybeSingle: async () => {
         if (table === "profiles") return { data: { age_band: "adult", parental_consent_status: "not_required" } };
         if (table === "conversations") return { data: { id: "c1", status: "active", conversation_scenarios: null } };
@@ -86,5 +89,42 @@ describe("POST /api/ai/conversation during the free trial", () => {
     const res = await POST(request("c1"));
     expect(res.status).toBe(200);
     expect(create).toHaveBeenCalledTimes(1);
+    expect(deleted).not.toHaveBeenCalled();
+  });
+
+  it("opens a new conversation while one of the two is left", async () => {
+    trialIds.mockResolvedValue(["c0"]);
+    expect((await POST(request("c1"))).status).toBe(200);
+  });
+
+  it("takes the message back out when the AI gives no answer, so it isn't spent", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    trialIds.mockResolvedValue(["c1"]);
+    create.mockRejectedValue(new Error("overloaded"));
+    const res = await POST(request("c1"));
+    expect(res.status).toBe(502);
+    expect(deleted).toHaveBeenCalledWith("id", "m1");
+  });
+
+  // A chat reply that breaks off in the middle. If the stream only ended,
+  // the page would take the half reply for a whole one and lose the message.
+  it("ends a broken stream with an error, and takes the message back out", async () => {
+    trialIds.mockResolvedValue(["c1"]);
+    create.mockReturnValue({
+      async *[Symbol.asyncIterator]() {
+        yield { type: "content_block_start", content_block: { type: "text" } };
+        yield { type: "content_block_delta", delta: { type: "text_delta", text: "That sounds " } };
+        throw new Error("connection lost");
+      },
+    });
+    const res = await POST(
+      new Request("http://localhost/api/ai/conversation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ conversationId: "c1", message: "hello", stream: true }),
+      })
+    );
+    await expect(res.text()).rejects.toThrow();
+    expect(deleted).toHaveBeenCalledWith("id", "m1");
   });
 });

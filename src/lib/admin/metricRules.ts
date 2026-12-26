@@ -1,4 +1,4 @@
-import { isPaidActive } from "@/lib/subscriptions/entitlements";
+import { isPaidActive, isPremiumActive } from "@/lib/subscriptions/entitlements";
 import type { SubscriptionStatus } from "@/types/database";
 
 // The rules the admin dashboard counts by. Kept pure so the overview,
@@ -24,7 +24,7 @@ export function subscriptionLabel(
   now = new Date(),
 ): AdminSubscriptionLabel {
   if (sub.status === "trialing") {
-    return sub.trial_ends_at && new Date(sub.trial_ends_at) > now ? "trialing" : "trial_ended";
+    return isPremiumActive(sub, now) ? "trialing" : "trial_ended";
   }
   if (sub.status === "active") return isPaidActive(sub, now) ? "active" : "expired";
   return sub.status;

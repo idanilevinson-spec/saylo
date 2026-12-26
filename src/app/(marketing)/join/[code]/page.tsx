@@ -54,7 +54,7 @@ export default async function JoinClassPage({ params }: PageProps) {
         </Link>
       </div>
       <p className="mt-4 text-xs text-muted leading-relaxed">
-        {TRIAL_DAYS} ימי ניסיון בלי כרטיס אשראי. מתחת לגיל 18, חלק מהאפשרויות (כמו דיבור בקול) דורשות אישור של הורה.
+        {TRIAL_DAYS} ימי ניסיון בלי כרטיס אשראי. מתחת לגיל 18 צריך אישור של הורה או אפוטרופוס לפני שמתחילים.
       </p>
     </div>
   );

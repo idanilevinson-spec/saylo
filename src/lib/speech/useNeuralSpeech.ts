@@ -17,6 +17,17 @@ export const NEURAL_SPEECH_RATES = [0.75, 1, 1.25, 1.5] as const;
 // A segment is plain text, or text plus the SSML to synthesize it with (a
 // dialogue with a voice per speaker). The text is what the browser's own
 // voice reads if Azure is unavailable.
+// Nothing playing after this long means it isn't going to.
+const START_TIMEOUT_MS = 25_000;
+
+// A moment of silence, played inside the learner's own tap. Safari on an
+// iPhone only lets a page play sound that a tap started, and the voice is
+// ready seconds after the tap; an <audio> element that has already played
+// once inside a tap may go on being used (VoiceConversationPanel does the
+// same for the teacher's voice).
+export const SILENT_CLIP =
+  "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAAABkYXRhAAAAAA==";
+
 export type SpeechSegment = string | { text: string; ssml: string };
 
 export function useNeuralSpeech(segments: SpeechSegment[], initialRate: number = 1) {
@@ -78,6 +89,23 @@ export function useNeuralSpeech(segments: SpeechSegment[], initialRate: number =
       window.speechSynthesis?.cancel();
       setActiveIndex(index);
       setState("loading");
+      if (!audioRef.current && !usingFallbackRef.current) {
+        const audio = new Audio(SILENT_CLIP);
+        audioRef.current = audio;
+        // Rejected or not, the element took a play() inside the tap.
+        audio.play().catch(() => undefined);
+      }
+
+      // Without this, a voice that never starts left the button on "loading",
+      // where it ignores every further tap.
+      let started = false;
+      setTimeout(() => {
+        if (!started && myToken === requestTokenRef.current) stop();
+      }, START_TIMEOUT_MS);
+      const markPlaying = () => {
+        started = true;
+        if (myToken === requestTokenRef.current) setState("playing");
+      };
 
       const seg = segs[index];
       const text = typeof seg === "string" ? seg : seg.text;
@@ -92,9 +120,7 @@ export function useNeuralSpeech(segments: SpeechSegment[], initialRate: number =
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.lang = "en-US";
         utterance.rate = rateRef.current;
-        utterance.onstart = () => {
-          if (myToken === requestTokenRef.current) setState("playing");
-        };
+        utterance.onstart = markPlaying;
         utterance.onend = () => {
           if (myToken === requestTokenRef.current) playRef.current(index + 1);
         };
@@ -123,9 +149,7 @@ export function useNeuralSpeech(segments: SpeechSegment[], initialRate: number =
         audio.playbackRate = rateRef.current;
         audio
           .play()
-          .then(() => {
-            if (myToken === requestTokenRef.current) setState("playing");
-          })
+          .then(markPlaying)
           .catch(() => playViaBrowser());
       };
 

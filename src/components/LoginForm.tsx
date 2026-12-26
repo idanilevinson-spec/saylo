@@ -4,32 +4,51 @@ import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import AppleLogo from "@/components/icons/AppleLogo";
-import GoogleLogo from "@/components/icons/GoogleLogo";
 import { Capacitor } from "@capacitor/core";
 import { supabase } from "@/lib/supabase/browserClient";
+import { useTypedEarly } from "@/lib/forms/useTypedEarly";
 import { signInWithOAuthNative } from "@/lib/auth/nativeOAuth";
 import PasswordField from "@/components/PasswordField";
+import SocialSignIn, { SOCIAL_SIGN_IN_FAILED } from "@/components/SocialSignIn";
+import { loginErrorHe, isEmailNotConfirmed } from "@/lib/auth/authErrorHe";
 import { EMAIL_PROBLEM, isEmailShaped } from "@/lib/auth/signupFieldCheck";
 import { EMAIL_INPUT } from "@/lib/utils/inputProps";
-import { safeNext } from "@/lib/auth/safeNext";
+import { safeNext, signupRedirectUrl } from "@/lib/auth/safeNext";
 
 const subscribeNever = () => () => {};
 // Read in the browser only; the server pass has no query to read.
 const readReason = () => new URLSearchParams(window.location.search).get("reason");
 
 export default function LoginForm() {
-  // Set by /auth/callback when a link from an email couldn't sign the
-  // learner in here (expired, or opened in another browser).
+  // Set by /auth/callback: "link" when a link from an email couldn't sign the
+  // learner in here (opened in another browser), "expired" when it is too old
+  // or was used, "oauth" when signing in with Google or Apple didn't finish.
   const reason = useSyncExternalStore(subscribeNever, readReason, () => null);
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  useTypedEarly({ "login-email": setEmail, "login-password": setPassword });
   const [error, setError] = useState<string | null>(null);
   // Which field the error is about; "both" for a wrong email/password pair,
   // where the server can't say which one is wrong.
   const [errorField, setErrorField] = useState<"email" | "password" | "both" | null>(null);
   const [loading, setLoading] = useState(false);
+  const [socialError, setSocialError] = useState<string | null>(null);
+  // The password was right but the address was never confirmed: the way on
+  // is a new confirmation mail, offered right here.
+  const [unconfirmed, setUnconfirmed] = useState(false);
+  const [resendStatus, setResendStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+
+  async function handleResend() {
+    if (resendStatus === "sending") return;
+    setResendStatus("sending");
+    const { error: resendError } = await supabase.auth.resend({
+      type: "signup",
+      email,
+      options: { emailRedirectTo: signupRedirectUrl(window.location.origin) },
+    });
+    setResendStatus(resendError ? "error" : "sent");
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -39,6 +58,8 @@ export default function LoginForm() {
     if (loading) return;
     setError(null);
     setErrorField(null);
+    setUnconfirmed(false);
+    setResendStatus("idle");
 
     // The form is noValidate: a Hebrew message on the field to fix, with
     // focus, instead of the browser's bubble in the device's language.
@@ -59,8 +80,10 @@ export default function LoginForm() {
     const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
 
     if (signInError) {
-      setError("אימייל או סיסמה שגויים");
-      setErrorField("both");
+      const wrongPair = signInError.code === "invalid_credentials" || /invalid login credentials/i.test(signInError.message);
+      setError(loginErrorHe(signInError));
+      setErrorField(wrongPair ? "both" : null);
+      setUnconfirmed(isEmailNotConfirmed(signInError));
       setLoading(false);
       return;
     }
@@ -77,14 +100,16 @@ export default function LoginForm() {
   // visible white flash between pages even after tinting the WebView's
   // background.
   async function handleGoogleLogin() {
+    setSocialError(null);
     if (Capacitor.isNativePlatform()) {
       if (await signInWithOAuthNative("google")) router.push("/dashboard");
       return;
     }
-    await supabase.auth.signInWithOAuth({
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: `${window.location.origin}/auth/callback?next=/dashboard` },
     });
+    if (oauthError) setSocialError(SOCIAL_SIGN_IN_FAILED);
   }
 
   // Required alongside Google sign-in, not optional: App Store Review
@@ -94,18 +119,17 @@ export default function LoginForm() {
   // in the Supabase dashboard (Services ID, Team ID, Key ID, private key
   // from Apple Developer) before this button does anything.
   async function handleAppleLogin() {
+    setSocialError(null);
     if (Capacitor.isNativePlatform()) {
       if (await signInWithOAuthNative("apple")) router.push("/dashboard");
       return;
     }
-    await supabase.auth.signInWithOAuth({
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
       provider: "apple",
       options: { redirectTo: `${window.location.origin}/auth/callback?next=/dashboard` },
     });
+    if (oauthError) setSocialError(SOCIAL_SIGN_IN_FAILED);
   }
-
-  const socialClass =
-    "game-press flex items-center justify-center gap-2 w-full min-h-12 px-4 rounded-lg border border-card-border bg-background font-bold hover:bg-background-2 transition-[background-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2";
 
   return (
     <div className="max-w-md mx-auto px-4 py-16">
@@ -119,14 +143,10 @@ export default function LoginForm() {
       <div className="lit-plate rise-in relative mt-8 bg-card border border-card-border rounded-lg p-6 sm:p-7" style={{ animationDelay: "0.1s" }}>
         <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 rounded-t-lg bg-primary" />
 
-        <div className="space-y-2.5">
-          <button type="button" onClick={handleGoogleLogin} className={socialClass}>
-            <GoogleLogo /> המשך עם Google
-          </button>
-          <button type="button" onClick={handleAppleLogin} className={socialClass}>
-            <AppleLogo size={22} /> המשך עם Apple
-          </button>
-        </div>
+        <SocialSignIn onGoogle={handleGoogleLogin} onApple={handleAppleLogin} />
+        {(socialError || reason === "oauth") && (
+          <p role="alert" className="mt-2.5 text-sm text-danger">{socialError ?? SOCIAL_SIGN_IN_FAILED}</p>
+        )}
 
         <div className="my-5 flex items-center gap-3">
           <div className="flex-1 h-px bg-card-border" />
@@ -167,7 +187,29 @@ export default function LoginForm() {
               והסיסמה שבחרתם.
             </p>
           )}
+          {reason === "expired" && !error && (
+            <p role="status" className="rounded-lg border border-card-border bg-background-2 px-3.5 py-2.5 text-sm leading-relaxed">
+              הקישור מהמייל פג או שכבר השתמשו בו. נסו להתחבר עם האימייל והסיסמה שבחרתם. אם החשבון עוד לא אושר, תוכלו לבקש
+              כאן קישור חדש.
+            </p>
+          )}
           {error && <p id="login-error" role="alert" className="text-sm text-danger">{error}</p>}
+          {unconfirmed && (
+            <div>
+              <button
+                type="button"
+                onClick={handleResend}
+                aria-disabled={resendStatus === "sending" || undefined}
+                className="w-full min-h-12 px-4 rounded-lg border border-card-border bg-background font-bold hover:bg-background-2 transition-colors aria-disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+              >
+                {resendStatus === "sending" ? "שולחים..." : "שלחו לי קישור אישור חדש"}
+              </button>
+              <p role="status" className="mt-2 text-sm">
+                {resendStatus === "sent" && <span className="text-success">שלחנו. זה יכול לקחת דקה, ואם לא הגיע, בדקו גם בספאם.</span>}
+                {resendStatus === "error" && <span className="text-danger">לא הצלחנו לשלוח כרגע. נסו שוב בעוד דקה.</span>}
+              </p>
+            </div>
+          )}
 
           <div className="text-left">
             <Link href="/reset-password" className="text-sm text-primary">

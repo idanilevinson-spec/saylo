@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { authErrorHe, AUTH_ERROR_FALLBACK_HE } from "./authErrorHe";
+import { authErrorHe, AUTH_ERROR_FALLBACK_HE, isEmailNotConfirmed, loginErrorHe } from "./authErrorHe";
 
 const HEBREW_ONLY = /^[^A-Za-z]+$/;
 
@@ -29,5 +29,21 @@ describe("authErrorHe", () => {
     expect(authErrorHe("duplicate key value violates unique constraint \"profiles_pkey\"")).toBe(AUTH_ERROR_FALLBACK_HE);
     expect(authErrorHe("")).toBe(AUTH_ERROR_FALLBACK_HE);
     expect(authErrorHe(undefined)).toBe(AUTH_ERROR_FALLBACK_HE);
+  });
+});
+
+describe("loginErrorHe", () => {
+  it("only blames the email and password when they are the problem", () => {
+    expect(loginErrorHe({ code: "invalid_credentials", message: "Invalid login credentials" })).toBe("אימייל או סיסמה שגויים");
+    expect(loginErrorHe({ message: "Failed to fetch" })).toMatch(/אין חיבור/);
+    expect(loginErrorHe({ code: "over_request_rate_limit", message: "Request rate limit reached" })).toMatch(/יותר מדי בקשות/);
+  });
+
+  it("tells an unconfirmed account apart, by code or by message", () => {
+    for (const e of [{ code: "email_not_confirmed", message: "" }, { message: "Email not confirmed" }]) {
+      expect(isEmailNotConfirmed(e)).toBe(true);
+      expect(loginErrorHe(e)).toMatch(/עוד לא אושר/);
+    }
+    expect(isEmailNotConfirmed({ message: "Invalid login credentials" })).toBe(false);
   });
 });

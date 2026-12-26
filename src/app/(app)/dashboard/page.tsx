@@ -27,16 +27,21 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/context/AuthProvider";
 import { supabase } from "@/lib/supabase/browserClient";
+import { liveStreak } from "@/lib/gamification/streakRules";
 import DailyGoal from "@/components/dashboard/DailyGoal";
 import TeacherSuggestionCard from "@/components/TeacherSuggestionCard";
 import { KIND_META } from "@/components/dashboard/TodayAtLevel";
 import CourseLead, { courseNextHref } from "@/components/dashboard/CourseLead";
+import FirstPractice, { PlacementInvite } from "@/components/dashboard/FirstPractice";
+import PaymentPending from "@/components/dashboard/PaymentPending";
 import ReminderOptIn from "@/components/dashboard/ReminderOptIn";
 import TrialCarryover from "@/components/dashboard/TrialCarryover";
 import { showFirstStepsOnly } from "@/components/dashboard/firstSteps";
 import { useCourseProgress } from "@/components/course/useCourseProgress";
+import { hasStartedCourse } from "@/lib/content/firstPractice";
 import { getLevelPlan, type LevelPlan, type PlanKind } from "@/lib/content/levelPlan";
 import SubscriptionBanner from "@/components/SubscriptionBanner";
+import { isPremiumActive } from "@/lib/subscriptions/entitlements";
 import type { Subscription } from "@/types/database";
 
 interface ModuleItem {
@@ -131,6 +136,10 @@ export default function DashboardPage() {
   const [placementDone, setPlacementDone] = useState<boolean | null>(null);
   const [plan, setPlan] = useState<LevelPlan | null>(null);
   const course = useCourseProgress();
+  // Back from checkout. Read once in the browser: the page has no server data.
+  const [paidJustNow] = useState(
+    () => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("upgraded") === "1",
+  );
 
   // Same session guard as profile/page.tsx: without it, this effect also
   // fires right after sign-out (session and profile clear together) and
@@ -145,9 +154,11 @@ export default function DashboardPage() {
     if (!profile) return;
     const startOfToday = new Date();
     startOfToday.setHours(0, 0, 0, 0);
-    Promise.all([
+    let cancelled = false;
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    const load = (attempt: number): Promise<void> => Promise.all([
       supabase.from("user_xp").select("total_xp, current_level").eq("profile_id", profile.id).maybeSingle(),
-      supabase.from("streaks").select("current_streak, freeze_count").eq("profile_id", profile.id).maybeSingle(),
+      supabase.from("streaks").select("current_streak, last_active_date, freeze_count").eq("profile_id", profile.id).maybeSingle(),
       supabase.from("subscriptions").select("*").eq("profile_id", profile.id).maybeSingle(),
       supabase
         .from("xp_events")
@@ -161,16 +172,28 @@ export default function DashboardPage() {
         .eq("status", "completed")
         .limit(1),
     ]).then(([xpRes, streakRes, subRes, todayXpRes, placementRes]) => {
+      if (cancelled) return;
+      // A failed read isn't "0 points, no streak, no subscription". Try again
+      // in a moment, and leave the page's loading state until it works.
+      if ([xpRes, streakRes, subRes, todayXpRes, placementRes].some((r) => r.error)) {
+        if (attempt < 3) retry = setTimeout(() => void load(attempt + 1), 2000 * attempt);
+        return;
+      }
       setStats({
         totalXp: xpRes.data?.total_xp ?? 0,
         level: xpRes.data?.current_level ?? 1,
-        currentStreak: streakRes.data?.current_streak ?? 0,
+        currentStreak: liveStreak(streakRes.data),
         freezeCount: streakRes.data?.freeze_count ?? 0,
         todayXp: (todayXpRes.data ?? []).reduce((sum, e) => sum + e.amount, 0),
       });
       setSubscription(subRes.data ?? null);
       setPlacementDone((placementRes.data?.length ?? 0) > 0);
     });
+    void load(1);
+    return () => {
+      cancelled = true;
+      clearTimeout(retry);
+    };
   }, [profile]);
 
   useEffect(() => {
@@ -193,7 +216,11 @@ export default function DashboardPage() {
   }
 
   const todayXp = stats?.todayXp ?? 0;
-  const firstSteps = showFirstStepsOnly(stats?.totalXp ?? null, !!plan?.overall);
+  const firstSteps = showFirstStepsOnly(stats?.totalXp ?? null);
+  const placed = !!plan?.overall;
+  const paymentPending = paidJustNow && stats !== null && !(subscription && isPremiumActive(subscription));
+  // The course leads once there is a level, or a unit under way without one.
+  const courseLeads = !!course && (placed || hasStartedCourse(course));
 
   const practiceNow = (
     <div className="mt-10 grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-3">
@@ -322,51 +349,37 @@ export default function DashboardPage() {
         )}
       </div>
 
-      {/* The lead: where the learner is in the course and the next thing
-          to do there — or, before the placement test, the one thing to do
-          first. */}
-      {plan?.overall ? (
+      {paymentPending && <PaymentPending />}
+
+      {/* The lead: where the learner is in the course and the next thing to
+          do there. Without a level-test result it is a first practice to
+          choose, then the unit they started; the test is offered under it
+          and never stands in the way (2026-12-26). */}
+      {placed || placementDone === false ? (
         course ? (
-          <CourseLead course={course} level={plan.overall} />
+          courseLeads ? (
+            <CourseLead course={course} level={plan?.overall ?? course.current?.unit.level ?? "A1"} />
+          ) : (
+            <FirstPractice course={course} />
+          )
         ) : (
           <div className="mt-6 h-64 rounded-lg bg-background-2 animate-pulse" aria-hidden="true" />
         )
-      ) : (
-        placementDone === false && (
-          <div className="mt-6">
-            <Link
-              href="/placement"
-              className="game-press group relative flex flex-col sm:flex-row sm:items-center gap-5 overflow-hidden rounded-lg bg-primary text-primary-ink p-6 sm:p-8 transition-transform duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
-            >
-              <span className="inline-flex w-14 h-14 shrink-0 items-center justify-center rounded-lg bg-primary-ink/15">
-                <Target size={28} strokeWidth={2} aria-hidden="true" />
-              </span>
-              <div className="min-w-0">
-                <h2 className="text-2xl font-black tracking-tight">מתחילים במבחן רמה</h2>
-                <p className="mt-1 max-w-lg text-primary-ink/90 leading-relaxed">
-                  בערך 10 דקות. בסופו תקבלו את הרמה שלכם בכל מיומנות, ותוכנית יומית שבנויה בדיוק לרמה הזו.
-                </p>
-              </div>
-              <span className="sm:ms-auto shrink-0 inline-flex items-center gap-2 min-h-12 px-5 rounded-lg bg-background text-foreground font-bold">
-                להתחיל את המבחן <ChevronLeft size={17} aria-hidden="true" />
-              </span>
-            </Link>
-          </div>
-        )
-      )}
+      ) : null}
+      {!placed && placementDone === false && course && <PlacementInvite />}
 
       {/* Under the lead, as its complement: a short review, never a
           competing next step. Not before the first practice: there is
           nothing to review yet. */}
-      {!firstSteps && <TeacherSuggestionCard leadHref={plan?.overall && course ? courseNextHref(course) : null} />}
+      {!firstSteps && <TeacherSuggestionCard leadHref={course && courseLeads ? courseNextHref(course) : null} />}
 
       {/* Mistakes from a trial lesson on this device, carried in once. */}
-      {plan?.overall && <TrialCarryover />}
+      <TrialCarryover />
 
-      {/* After placement, when there is a course to come back to. */}
-      {plan?.overall && !firstSteps && <ReminderOptIn />}
+      {/* Once they practised and there is a course to come back to. */}
+      {courseLeads && !firstSteps && <ReminderOptIn />}
 
-      {stats !== null && <SubscriptionBanner subscription={subscription} />}
+      {stats !== null && !paymentPending && <SubscriptionBanner subscription={subscription} />}
 
       {!firstSteps && practiceNow}
       {allAreas}

@@ -1,19 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Check } from "lucide-react";
 import { Capacitor } from "@capacitor/core";
 import EnglishText from "@/components/EnglishText";
 import { useAuth } from "@/context/AuthProvider";
+import { enterApp } from "@/lib/access/enterApp";
 import { PRICING_PLANS, TRIAL_DAYS, monthlyEquivalent, type PricingPlan } from "@/lib/subscriptions/plans";
 import { TRIAL_TEACHER_CONVERSATIONS, TRIAL_TEACHER_MESSAGES } from "@/lib/subscriptions/teacherTrial";
 import {
   BUSINESS_ADDRESS,
   BUSINESS_NAME,
   BUSINESS_REGISTRATION,
+  CONTACT_EMAIL,
   DAILY_CONVERSATION_LIMIT,
   DAILY_WRITING_LIMIT,
 } from "@/lib/legal/siteInfo";
@@ -33,6 +34,10 @@ import {
 // nativeIap.ts for why, and the webhook that actually owns the write.
 const isNative = Capacitor.isNativePlatform();
 
+const subscribeNever = () => () => {};
+// Read in the browser only: the page itself is static.
+const readPaymentStopped = () => new URLSearchParams(window.location.search).get("checkout") === "canceled";
+
 const EASE_OUT: [number, number, number, number] = [0.23, 1, 0.32, 1];
 
 const INCLUDED = [
@@ -45,9 +50,21 @@ const INCLUDED = [
   "כל התוכן, מ-A1 עד C2, וגם הכנה לבגרות",
 ];
 
+async function loadNativePackages(profileId: string): Promise<NativePlanPackage[]> {
+  try {
+    await configureNativeIap(profileId);
+    return await getNativePlanPackages();
+  } catch (err) {
+    console.error("store products not loaded:", err);
+    return [];
+  }
+}
+
 export default function PricingCards() {
-  const router = useRouter();
   const { session, profile } = useAuth();
+  // The payment company sends a card that was refused, and someone who
+  // stopped on its page, back here with this mark.
+  const paymentStopped = useSyncExternalStore(subscribeNever, readPaymentStopped, () => false);
   const [loadingCode, setLoadingCode] = useState<string | null>(null);
   const checkoutRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
@@ -94,16 +111,26 @@ export default function PricingCards() {
     const found = await restoreNativePurchases();
     setRestoreMessage(found ? "המנוי שוחזר בהצלחה." : "לא נמצא מנוי פעיל לשחזור בחשבון ה-Apple הזה.");
     setRestoring(false);
-    if (found) router.push("/dashboard");
+    if (found) enterApp();
   }
 
   useEffect(() => {
     if (!isNative || !profile) return;
-    (async () => {
-      await configureNativeIap(profile.id);
-      setNativePackages(await getNativePlanPackages());
-    })();
+    loadNativePackages(profile.id).then(setNativePackages);
   }, [profile]);
+
+  // "Back" from the payment page can bring this one back exactly as it was
+  // left (the browser's back/forward cache), with the button still saying
+  // "opening payment" and refusing every tap.
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => {
+      if (!e.persisted) return;
+      checkoutRef.current = false;
+      setLoadingCode(null);
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
 
   async function handleCheckout(planCode: string) {
     // `loadingCode` only changes after a re-render; without this a fast
@@ -118,14 +145,21 @@ export default function PricingCards() {
     };
 
     if (isNative) {
-      const match = nativePackages.find((p) => p.planCode === planCode);
+      let match = nativePackages.find((p) => p.planCode === planCode);
+      if (!match && profile) {
+        // The store's list didn't arrive when the page opened (no signal for
+        // a moment): ask again now instead of failing until a full restart.
+        const again = await loadNativePackages(profile.id);
+        setNativePackages(again);
+        match = again.find((p) => p.planCode === planCode);
+      }
       if (!match) {
         setError("המסלול הזה עדיין לא זמין דרך האפליקציה. נסו שוב בעוד רגע.");
         stop();
         return;
       }
       const ok = await purchaseNativePlan(match.pkg);
-      if (ok) router.push("/dashboard?upgraded=1");
+      if (ok) enterApp("/dashboard?upgraded=1");
       else stop();
       return;
     }
@@ -150,6 +184,14 @@ export default function PricingCards() {
   return (
     <section className="px-4 py-12">
       {error && <p role="alert" className="max-w-md mx-auto mb-6 text-center text-sm text-danger">{error}</p>}
+      {paymentStopped && !error && (
+        <p role="status" className="max-w-md mx-auto mb-6 rounded-lg border border-card-border bg-background-2 px-4 py-3 text-center text-sm leading-relaxed">
+          התשלום לא הושלם, והמנוי עוד לא נפתח. אפשר לנסות שוב, גם עם כרטיס אחר. משהו לא ברור? כתבו לנו:{" "}
+          <a href={`mailto:${CONTACT_EMAIL}`} dir="ltr" className="inline-block text-primary underline underline-offset-2">
+            {CONTACT_EMAIL}
+          </a>
+        </p>
+      )}
 
       {/* App Store Review Guideline 5.1.1: every plan below unlocks
           account-specific functionality (an adaptive learning path, an AI
@@ -266,7 +308,7 @@ export default function PricingCards() {
           )}
           <p className="mt-3 text-xs text-muted leading-relaxed">
             שימוש הוגן: עד {DAILY_CONVERSATION_LIMIT} שיחות חדשות עם המורה ועד {DAILY_WRITING_LIMIT} הגשות כתיבה בכל 24 שעות.
-            בניסיון החינם אפשר לנסות את המורה ב-{TRIAL_TEACHER_CONVERSATIONS} שיחות, עד {TRIAL_TEACHER_MESSAGES} הודעות בכל אחת. שיחה בלי הגבלה זמינה במנוי בתשלום.
+            בניסיון החינם אפשר לנסות את המורה ב-{TRIAL_TEACHER_CONVERSATIONS} שיחות, עד {TRIAL_TEACHER_MESSAGES} הודעות בכל אחת.
           </p>
         </motion.div>
       </div>

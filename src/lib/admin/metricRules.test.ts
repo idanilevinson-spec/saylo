@@ -28,7 +28,8 @@ describe("subscriptionLabel", () => {
   it("separates a running trial from one that ended", () => {
     expect(subscriptionLabel(sub({ status: "trialing", trial_ends_at: "2026-10-20T00:00:00Z" }), now)).toBe("trialing");
     expect(subscriptionLabel(sub({ status: "trialing", trial_ends_at: "2026-10-11T00:00:00Z" }), now)).toBe("trial_ended");
-    expect(subscriptionLabel(sub({ status: "trialing", trial_ends_at: null }), now)).toBe("trial_ended");
+    // Not started yet: waits for the first practice.
+    expect(subscriptionLabel(sub({ status: "trialing", trial_ends_at: null }), now)).toBe("trialing");
   });
 
   it("passes other statuses through", () => {

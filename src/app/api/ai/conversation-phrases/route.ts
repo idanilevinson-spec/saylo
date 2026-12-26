@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/serverClient";
 import { isPaidServer } from "@/lib/subscriptions/requirePremium";
-import { TRIAL_TEACHER_LIMIT_ERROR, trialTeacherConversationIds } from "@/lib/subscriptions/teacherTrial";
+import { TRIAL_TEACHER_LIMIT_ERROR, trialAllows, trialTeacherConversationIds } from "@/lib/subscriptions/teacherTrial";
 import { findLearnerWord, saveLearnerWord } from "@/lib/vocabulary/learnerWords";
 import type { ConversationFeedback } from "@/types/database";
 
@@ -24,7 +24,7 @@ export async function POST(request: Request) {
 
   const { conversationId } = (await request.json()) as { conversationId?: string };
   if (!conversationId) return NextResponse.json({ error: "missing conversationId" }, { status: 400 });
-  if (trialConversations && !trialConversations.includes(conversationId)) {
+  if (trialConversations && !trialAllows(trialConversations, conversationId)) {
     return NextResponse.json({ error: TRIAL_TEACHER_LIMIT_ERROR }, { status: 403 });
   }
 
