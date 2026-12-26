@@ -1,0 +1,12 @@
+== the site exactly as it is live today: three people sign up by e-mail
+FAIL one (25) moves on after the details screen  [/profile/setup "שומר..."]
+     profile saved: 1
+     after a reload: /placement
+FAIL two (40) moves on after the details screen  [/profile/setup "שומר..."]
+     profile saved: 1
+     after a reload: /placement
+FAIL kid (15) moves on after the details screen  [/profile/setup "שומר..."]
+     profile saved: 1
+     after a reload: /parental-consent
+page errors: none
+3 FAILED
