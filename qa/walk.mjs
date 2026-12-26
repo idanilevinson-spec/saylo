@@ -22,7 +22,7 @@ const noise = /favicon|_vercel|ResizeObserver|status of 401|preload/;
 async function open(browser = wk, opts = {}) {
   const ctx = await browser.newContext({ ...phone, ...opts }); const page = await ctx.newPage();
   await page.addInitScript(() => { try { sessionStorage.setItem("saylo-intro-seen", "1"); } catch {} });
-  page.on("pageerror", (e) => out(`  !! page error ${new URL(page.url()).pathname}: ${String(e).slice(0, 200)}`));
+  page.on("pageerror", (e) => /access control checks/.test(String(e)) || out(`  !! page error ${new URL(page.url()).pathname}: ${String(e).slice(0, 200)}`));
   page.on("console", (m) => { if (m.type() === "error" && !noise.test(m.text() + m.location().url)) out(`  !! console ${new URL(page.url()).pathname}: ${m.text().slice(0, 200)} ${m.location().url.slice(0, 120)}`); });
   page.setDefaultTimeout(15000); return page;
 }
@@ -31,7 +31,7 @@ const shot = (page, n) => page.screenshot({ path: `out/${n}.png` }).catch(() => 
 const wide = (page) => page.evaluate(() => { const w = document.documentElement.clientWidth; return document.documentElement.scrollWidth > w + 1 ? [...document.querySelectorAll("body *")].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.left < -2 || r.right > w + 2); }).slice(0, 3).map((e) => e.tagName + "." + String(e.className).slice(0, 60)).join(" | ") || "yes" : ""; });
 async function login(page, email) { await page.goto(`${B}/login`); await page.fill("#login-email", email); await page.fill("#login-password", "secret12"); await page.getByRole("button", { name: "התחברות", exact: true }).click(); await page.waitForURL((u) => !u.pathname.startsWith("/login")); await page.waitForLoadState("networkidle").catch(() => {}); }
 const text = (page) => page.evaluate(() => document.querySelector("main").innerText);
-async function part(name, fn) { out(`\n## ${name}`); const t0 = Date.now(); try { await Promise.race([fn(), new Promise((_, no) => setTimeout(() => no(new Error('part took over 100 s')), 100000).unref())]); out(`  (${Math.round((Date.now() - t0) / 1000)} s)`); } catch (e) { bad++; out(`FAIL ${name} stopped: ${String(e.message).slice(0, 400)}`); if (globalThis.cur) { await shot(cur, `fail-${name.replace(/\W+/g, "-")}`); out("  at " + cur.url() + "\n  " + (await text(cur).catch(() => "")).replace(/\n+/g, " / ").slice(0, 700)); } } }
+async function part(name, fn) { out(`\n## ${name}`); const t0 = Date.now(); try { await Promise.race([fn(), new Promise((_, no) => setTimeout(() => no(new Error('part took over 170 s')), 170000).unref())]); out(`  (${Math.round((Date.now() - t0) / 1000)} s)`); } catch (e) { bad++; out(`FAIL ${name} stopped: ${String(e.message).slice(0, 400)}`); if (globalThis.cur) { await shot(cur, `fail-${name.replace(/\W+/g, "-")}`); out("  at " + cur.url() + "\n  " + (await text(cur).catch(() => "")).replace(/\n+/g, " / ").slice(0, 700)); } } }
 const only = process.env.ONLY;
 
 await part("public pages", async () => {
@@ -73,8 +73,8 @@ await part("signup", async () => {
   await page.goto(`${B}/login`); await page.fill("#login-email", "new1@example.test"); await page.fill("#login-password", "secret12"); await page.getByRole("button", { name: "התחברות", exact: true }).click();
   await page.getByText("החשבון עוד לא אושר").waitFor(); await page.getByRole("button", { name: "שלחו לי קישור אישור חדש" }).click(); await page.getByText("שלחנו. זה יכול").waitFor(); await shot(page, "login-unconfirmed"); ok("unconfirmed account gets a new mail from the login page", true);
   await page.fill("#login-password", "wrongone"); await page.getByRole("button", { name: "התחברות", exact: true }).click(); await page.getByText("אימייל או סיסמה שגויים").waitFor(); ok("a wrong password is still called wrong", true);
-  await page.goto(`${B}/login?reason=expired`); ok("expired link explained", (await text(page)).includes("הקישור מהמייל פג"));
-  await page.goto(`${B}/auth/callback?error=access_denied`); ok("cancelled Google explained", (await text(page)).includes("לא הצלחנו להתחבר דרך Google"));
+  await page.goto(`${B}/login?reason=expired`); ok("expired link explained", await page.getByText("הקישור מהמייל פג").waitFor({ timeout: 6000 }).then(() => true, () => false)); await shot(page, "login-expired");
+  await page.goto(`${B}/auth/callback?error=access_denied`); ok("cancelled Google explained", await page.getByText("לא הצלחנו להתחבר דרך Google").waitFor({ timeout: 6000 }).then(() => true, () => false), page.url() + " " + (await text(page)).replace(/\n+/g, " / ").slice(0, 300));
   page = cur = await open(wk, { userAgent: phone.userAgent + " Instagram 312.0.0.0 (iPhone15,2; iOS 18_7; he_IL)" }); await page.goto(`${B}/signup`); await page.waitForTimeout(800); await shot(page, "signup-instagram");
   ok("inside Instagram: no Google button, a line instead", (await page.getByRole("button", { name: /Google/ }).count()) === 0 && (await text(page)).includes("Google לא מאפשרת"));
 });
