@@ -140,6 +140,20 @@ try {
   sql(`update subscriptions set trial_ends_at=now()-interval '1 minute' where profile_id='${idOf(e)}'`);
   for (const path of ["/dashboard", "/practice/" + sql("select id from exercises where type='mcq' limit 1"), "/games", "/placement", "/bagrut", "/speaking"]) { await p.go(path, 1200); check(await p.path() === "/upgrade", `${path.split("/").slice(0, 2).join("/")} goes to the payment screen`, await p.path()); }
   await p.shot("5-trial-over-phone");
+  await p.go("/dashboard?upgraded=1");
+  t = await p.text();
+  check(await p.path() === "/dashboard" && t.includes("מחכים לאישור התשלום") && !t.includes("הסתיימה"), "back from checkout before the confirmation: told to wait, not that the trial ended", await p.path());
+  await p.shot("5b-waiting-for-payment-phone", true);
+  sql(`update subscriptions set status='active',billing_provider='payplus',current_period_end=now()+interval '30 days' where profile_id='${idOf(e)}'`);
+  await sleep(7000); await p.settle(500);
+  check(!(await p.ev("location.search")) && !(await p.text()).includes("מחכים לאישור"), "opens by itself once the payment is confirmed");
+  await p.click(`[...document.querySelectorAll("main a, a")].find(a=>a.innerText.trim()==="להמשיך")`);
+  await sleep(4000); check(/^\/practice\//.test(await p.path()), "and the next exercise opens, not the payment screen", await p.path());
+  sql(`update subscriptions set status='expired' where profile_id='${idOf(e)}'`);
+  await p.go("/dashboard"); check(await p.path() === "/upgrade", "expired again: payment screen");
+  await sleep(1500); sql(`update subscriptions set status='active' where profile_id='${idOf(e)}'`);
+  await p.click(`[...document.querySelectorAll("button")].find(b=>b.innerText.includes("לבדוק שוב"))`);
+  await sleep(4000); check(await p.path() === "/dashboard", "\"check again\" on the payment screen lets a paid learner in", await p.path());
   await p.close();
 
   log("== D. minor without a parent's consent");
@@ -150,7 +164,8 @@ try {
   for (const path of ["/dashboard", "/practice/" + sql("select id from exercises where type='mcq' limit 1"), "/vocabulary/greetings", "/bagrut", "/placement", "/speaking", "/course", "/games", "/upgrade"]) { await p.go(path, 1200); check(await p.path() === "/parental-consent", `${path.split("/").slice(0, 2).join("/")} stays closed`, await p.path()); }
   check(trial(e) === "null", "no trial days are lost while waiting for the parent", trial(e));
   sql(`update profiles set parental_consent_status='granted' where id='${idOf(e)}'`);
-  await p.go("/dashboard"); check(await p.path() === "/dashboard" && (await p.text()).includes(LEAD), "after consent: first practice", await p.path());
+  await p.click(`[...document.querySelectorAll("button")].find(b=>b.innerText.includes("ההורה כבר אישר"))`);
+  await sleep(2500); await p.settle(800); check(await p.path() === "/dashboard" && (await p.text()).includes(LEAD), "after consent, one tap: first practice", await p.path());
   await p.close();
 
   log("== E. stopped in the middle of the level test");
