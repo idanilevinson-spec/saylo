@@ -13,10 +13,12 @@ interface LegalPageProps {
   title: string;
   // The page's own address ("/terms"), for its breadcrumb in search results.
   path?: string;
+  // The date shown at the top, for a page that changed on its own.
+  updated?: string;
   children: ReactNode;
 }
 
-export default function LegalPage({ title, path, children }: LegalPageProps) {
+export default function LegalPage({ title, path, updated = LEGAL_UPDATED, children }: LegalPageProps) {
   return (
     <>
       {path && (
@@ -34,7 +36,7 @@ export default function LegalPage({ title, path, children }: LegalPageProps) {
       )}
       <section className="px-4 pt-16 pb-8 max-w-2xl mx-auto">
         <h1 className="text-4xl font-bold tracking-tight">{title}</h1>
-        <p className="mt-2 text-sm text-muted">עודכן לאחרונה: {LEGAL_UPDATED}</p>
+        <p className="mt-2 text-sm text-muted">עודכן לאחרונה: {updated}</p>
         <div className="mt-8 space-y-8 text-foreground leading-relaxed">{children}</div>
       </section>
       <SiteFooter />

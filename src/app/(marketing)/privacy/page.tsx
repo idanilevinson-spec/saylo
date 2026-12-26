@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import LegalPage, { ContactDetails, LegalSection, LegalList } from "@/components/LegalPage";
-import { CONTACT_EMAIL } from "@/lib/legal/siteInfo";
+import { CONTACT_EMAIL, PRIVACY_UPDATED } from "@/lib/legal/siteInfo";
 import { siteOpenGraph } from "@/lib/og/meta";
 
 const DESCRIPTION = "איזה מידע Saylo אוספת ולמה, איך המידע משמש את מורה ה-AI, עם מי הוא משותף, כמה זמן הוא נשמר, עוגיות, אבטחת מידע ומה הזכויות שלכם.";
@@ -22,7 +22,7 @@ function MailLink() {
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="מדיניות פרטיות" path="/privacy">
+    <LegalPage title="מדיניות פרטיות" path="/privacy" updated={PRIVACY_UPDATED}>
       <LegalSection title="מי אחראי על המידע">
         <p>המידע נאסף ומנוהל על ידי העסק שפרטיו להלן. לכל שאלה בנושא פרטיות אפשר לפנות אליו בכל אחת מהדרכים:</p>
         <ContactDetails />
@@ -166,7 +166,7 @@ export default function PrivacyPage() {
           <li>שירותי ההתראות של Apple ושל הדפדפנים: משלוח התראות, למי שאישר אותן.</li>
         </LegalList>
         <p>
-          חלק מהספקים פועלים מחוץ לישראל, ובהם ארצות הברית ואירופה, ולכן המידע עשוי לעבור אליהן. כל ספק פועל לפי
+          חלק מהספקים פועלים מחוץ לישראל, ובהם ארצות הברית, אירופה ודרום קוריאה, ולכן המידע עשוי לעבור אליהן. כל ספק פועל לפי
           התנאים ומדיניות הפרטיות שלו. בנוסף, נמסור מידע אם נידרש לכך על פי דין או בצו של בית משפט.
         </p>
       </LegalSection>
