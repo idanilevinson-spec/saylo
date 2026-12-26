@@ -120,6 +120,8 @@ function Invite({ profileId }: { profileId: string }) {
     if (!isChoosingPage(pathname)) return;
     let checking = false;
     let left = false;
+    // Nothing practised yet: not on this page. Asked again on the next one.
+    let tooEarly = false;
 
     const timer = window.setInterval(async () => {
       const due = isInviteDue({
@@ -128,17 +130,22 @@ function Invite({ profileId }: { profileId: string }) {
         shownThisStayAt: readTime(() => sessionStorage) ?? shownAt.current,
         shownEverAt: readTime(() => localStorage) ?? shownAt.current,
       });
-      if (checking || settled.current || !due || isBusy()) return;
+      if (checking || settled.current || tooEarly || !due || isBusy()) return;
 
       checking = true;
-      const { data, error } = await supabase
-        .from("learner_reviews")
-        .select("profile_id")
-        .eq("profile_id", profileId)
-        .maybeSingle();
+      const [{ data, error }, { data: xp, error: xpError }] = await Promise.all([
+        supabase.from("learner_reviews").select("profile_id").eq("profile_id", profileId).maybeSingle(),
+        supabase.from("user_xp").select("total_xp").eq("profile_id", profileId).maybeSingle(),
+      ]);
       checking = false;
-      if (error || data) {
+      if (error || data || xpError) {
         settled.current = true;
+        return;
+      }
+      // Someone who signed up a moment ago was asked to rate Saylo on top of
+      // the choice of their very first practice. First they practise.
+      if (!xp?.total_xp) {
+        tooEarly = true;
         return;
       }
       // The learner may have moved on, or started typing, while we asked.
@@ -175,8 +182,8 @@ function Invite({ profileId }: { profileId: string }) {
   );
 }
 
-// Opens at most once in a stay, for a signed-in learner who hasn't reviewed
-// yet. A minor still waiting for a parent's approval can't write a review, so
+// Opens at most once in a stay, for a signed-in learner who has practised and
+// hasn't reviewed yet. A minor still waiting for a parent's approval can't write a review, so
 // they never see it.
 export default function ReviewInvite() {
   const { profile } = useAuth();
