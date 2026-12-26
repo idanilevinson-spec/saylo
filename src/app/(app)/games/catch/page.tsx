@@ -214,8 +214,9 @@ function WordCatchPage({ onReplay }: { onReplay: () => void }) {
         streakRef.current = 0;
         setMissed((m) => [...m, { headword: item.headword, translationHe: item.translationHe }]);
       }
-      const res = await recordGameAnswer(profile.id, item.vocabularyItemId, isCorrect, "vocab_game_catch");
-      xpAwardedRef.current += res.xpAwarded;
+      // A save that fails (a moment without signal) must not stop the round.
+      const res = await recordGameAnswer(profile.id, item.vocabularyItemId, isCorrect, "vocab_game_catch").catch(() => null);
+      xpAwardedRef.current += res?.xpAwarded ?? 0;
 
       function advanceTo(nextIdx: number) {
         roundResolvedRef.current = false;
