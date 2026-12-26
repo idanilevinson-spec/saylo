@@ -65,7 +65,7 @@ export default async function BagrutTrackPage({ params }: PageProps) {
       </div>
       <p className="mt-2 text-muted leading-relaxed max-w-prose">
         הבחינה מורכבת משלושה שאלונים: <span dir="ltr">{codes.join(" + ")}</span>. לכל שאלון כאן: איך הוא בנוי, מה כדאי
-        לחזק לקראתו, וערכות תרגול באותו מבנה. בכל ערכה אפשר להפעיל שעון באורך הבחינה האמיתית.
+        לחזק לקראתו, וערכות תרגול באותו מבנה. ברוב הערכות אפשר להפעיל שעון באורך הבחינה האמיתית.
       </p>
 
 

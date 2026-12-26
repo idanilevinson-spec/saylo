@@ -7,7 +7,7 @@ import { replyTexts } from "@/lib/ai/replyText";
 import { buildConversationSystemPrompt } from "@/lib/ai/prompts/conversationPartner";
 import { logAiUsage } from "@/lib/ai/usageLog";
 import { isPaidServer } from "@/lib/subscriptions/requirePremium";
-import { TRIAL_TEACHER_LIMIT_ERROR, TRIAL_TEACHER_MESSAGES, trialTeacherConversationIds } from "@/lib/subscriptions/teacherTrial";
+import { TRIAL_TEACHER_LIMIT_ERROR, TRIAL_TEACHER_MESSAGES, trialAllows, trialTeacherConversationIds } from "@/lib/subscriptions/teacherTrial";
 import { hasParentalClearance } from "@/lib/auth/consentServer";
 import { AI_CONSENT_REQUIRED_ERROR, hasAiConsent } from "@/lib/ai/consent";
 import { fixBelongsToMessage, splitConversationReply, streamableText, type ConversationFix } from "@/lib/ai/conversationFix";
@@ -56,7 +56,7 @@ export async function POST(request: Request) {
   if (message.length > MAX_MESSAGE_CHARS) {
     return NextResponse.json({ error: "message too long" }, { status: 400 });
   }
-  if (trialConversations && !trialConversations.includes(conversationId)) {
+  if (trialConversations && !trialAllows(trialConversations, conversationId)) {
     return NextResponse.json({ error: TRIAL_TEACHER_LIMIT_ERROR }, { status: 403 });
   }
 
@@ -117,8 +117,21 @@ export async function POST(request: Request) {
   // Stored while Claude is thinking rather than before it: the reply is what
   // the learner is waiting for, and this write doesn't feed into it.
   const userMessageStored = Promise.resolve(
-    supabase.from("conversation_messages").insert({ conversation_id: conversationId, role: "user", content: message })
+    supabase
+      .from("conversation_messages")
+      .insert({ conversation_id: conversationId, role: "user", content: message })
+      .select("id")
+      .single()
   );
+  let replyStored = false;
+  // No reply came: the page gives the text back to send again, so the stored
+  // copy comes out. Otherwise it showed twice, and in the trial a failure of
+  // ours used up two of the learner's messages.
+  const takeMessageBack = async () => {
+    if (replyStored) return;
+    const { data: stored } = await userMessageStored;
+    if (stored) await supabase.from("conversation_messages").delete().eq("id", stored.id);
+  };
 
   // Voice calls are read aloud turn-by-turn, so a web search's round-trip
   // (up to two, per the tool's max_uses) is what turns a snappy back-and-forth
@@ -167,7 +180,9 @@ export async function POST(request: Request) {
     const { reply } = splitConversationReply(splitGoalsLine(visible, objectives.length).text);
     await userMessageStored;
     await Promise.all([
-      storeReply(supabase, conversationId, reply, fix),
+      storeReply(supabase, conversationId, reply, fix).then(() => {
+        replyStored = true;
+      }),
       goalsDone.length !== doneBefore.length
         ? Promise.resolve(supabase.from("conversations").update({ objectives_done: goalsDone }).eq("id", conversationId))
         : null,
@@ -198,6 +213,7 @@ export async function POST(request: Request) {
         let raw = "";
         let sent = "";
         let lastBlock: string | null = null;
+        let failed = false;
         try {
           for await (const event of claudeStream) {
             // A blank line only where a search came between two texts; the
@@ -218,8 +234,16 @@ export async function POST(request: Request) {
           await finish(await claudeStream.finalMessage());
         } catch (err) {
           console.error("conversation stream failed", err);
+          failed = !replyStored;
+          await takeMessageBack();
         } finally {
-          if (listening) controller.close();
+          // A stream that just ends looks like a whole reply: the page would
+          // drop the learner's message without a word. An error makes it say
+          // so and give the text back.
+          if (listening) {
+            if (failed) controller.error(new Error("no reply"));
+            else controller.close();
+          }
         }
       },
       cancel() {
@@ -229,8 +253,14 @@ export async function POST(request: Request) {
     return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   }
 
-  const { reply, fix, goalsDone } = await finish(await anthropic.messages.create(params));
-  return NextResponse.json({ reply, correction: fix, goalsDone });
+  try {
+    const { reply, fix, goalsDone } = await finish(await anthropic.messages.create(params));
+    return NextResponse.json({ reply, correction: fix, goalsDone });
+  } catch (err) {
+    console.error("conversation reply failed", err);
+    await takeMessageBack();
+    return NextResponse.json({ error: "no reply" }, { status: 502 });
+  }
 }
 
 // The correction column comes with seed 050. Until it exists the reply is

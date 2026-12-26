@@ -26,21 +26,21 @@ The class changed the atmosphere in the school. Students started greeting Eden i
 
 Today Yael says that the most important thing she learned was not a particular sign. It was that communication is a shared effort, and that the person who feels uncomfortable at first is usually the one who has the most to learn.`;
 
-const SHELTER_TRANSCRIPT = `Host: Today I'm talking to Omer, who's been volunteering at an animal shelter near Haifa for two years. Omer, how did you start?
+const SHELTER_TRANSCRIPT = `A: Today I'm talking to Omer, who's been volunteering at an animal shelter near Haifa for two years. Omer, how did you start?
 
-Omer: Honestly, by accident. My sister wanted to adopt a dog, and I went with her to the shelter. While she was filling in the forms, one of the workers mentioned that they needed volunteers on Fridays to walk the dogs. I said yes almost without thinking.
+B: Honestly, by accident. My sister wanted to adopt a dog, and I went with her to the shelter. While she was filling in the forms, one of the workers mentioned that they needed volunteers on Fridays to walk the dogs. I said yes almost without thinking.
 
-Host: What does a normal Friday look like?
+A: What does a normal Friday look like?
 
-Omer: I arrive at eight. First we clean the kennels, which is not the fun part, believe me. Then each volunteer takes two or three dogs for a walk. Some of them have spent weeks inside, so the walk is the best moment of their week. In the afternoon we help with photos for the shelter's website, because a good photo really helps a dog get adopted.
+B: I arrive at eight. First we clean the kennels, which is not the fun part, believe me. Then each volunteer takes two or three dogs for a walk. Some of them have spent weeks inside, so the walk is the best moment of their week. In the afternoon we help with photos for the shelter's website, because a good photo really helps a dog get adopted.
 
-Host: Was anything harder than you expected?
+A: Was anything harder than you expected?
 
-Omer: Saying goodbye. You get attached to certain dogs, and then one day they're gone because a family took them home. It's happy news, but you still feel it. There was an old dog called Bamba that nobody wanted for months. When she was finally adopted, I was the one who cried.
+B: Saying goodbye. You get attached to certain dogs, and then one day they're gone because a family took them home. It's happy news, but you still feel it. There was an old dog called Bamba that nobody wanted for months. When she was finally adopted, I was the one who cried.
 
-Host: What would you say to teenagers who are thinking about volunteering?
+A: What would you say to teenagers who are thinking about volunteering?
 
-Omer: Start with something small and regular. One morning a week is enough. And don't choose something just because it looks good on a CV. Choose something you'd be sad to miss.`;
+B: Start with something small and regular. One morning a week is enough. And don't choose something just because it looks good on a CV. Choose something you'd be sad to miss.`;
 
 const RADIO_PASSAGE = `Three years ago, the music room at Ramot High School was mostly used for storage. Today it is the home of "Radio Ramot," a small station that broadcasts every morning before classes begin. The idea came from Noam, a student who loved podcasts and wanted to make something similar at school.
 

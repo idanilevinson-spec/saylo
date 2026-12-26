@@ -151,4 +151,13 @@ describe("POST /api/ai/conversation-score", () => {
       expect.objectContaining({ sourceText: "first turn\nsecond turn" })
     );
   });
+
+  it("keeps the conversation open and writes no zeros when the AI's answer can't be read", async () => {
+    createMessage.mockResolvedValue({ text: "sorry", usage: { input_tokens: 1, output_tokens: 1 } });
+    const res = await POST(request({ conversationId: "conv-1" }));
+    expect(res.status).toBe(502);
+    expect(createMessage).toHaveBeenCalledTimes(2);
+    expect(scoreSingle).not.toHaveBeenCalled();
+    expect(conversationsUpdateEq).not.toHaveBeenCalled();
+  });
 });

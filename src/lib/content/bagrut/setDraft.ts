@@ -1,9 +1,9 @@
 // A practice set in progress, kept in this browser's localStorage so a
 // learner who leaves in the middle (a break, a dead battery, a tap on the
 // wrong link) comes back to their answers instead of an empty set. Only in
-// this browser, never the server: the saved score is still written once,
-// when the set is finished (BagrutPracticeUnit), and the draft is then
-// cleared so the next attempt starts fresh.
+// this browser, never the server: the score is written once, when the set is
+// finished (BagrutPracticeUnit). The draft stays until "start over", and
+// belongs to one learner, since brothers and classmates share computers.
 
 // How a learner rated their own answer to an open question, after reading
 // the model answer. Shown back to them only; it never enters the saved
@@ -16,6 +16,8 @@ export interface SetDraft {
   // Self-rating per open question.
   marks: Record<string, SelfMark>;
   writing: string;
+  // The score of this attempt reached the server.
+  saved?: boolean;
   savedAt: string;
 }
 
@@ -23,7 +25,11 @@ export interface SetDraft {
 // session, not a set left in the middle.
 export const DRAFT_MAX_AGE_DAYS = 30;
 
-export const draftKey = (moduleCode: string, unitSlug: string) => `saylo:bagrut-set:${moduleCode}:${unitSlug}`;
+export const draftKey = (moduleCode: string, unitSlug: string, profileId: string) =>
+  `saylo:bagrut-set:${moduleCode}:${unitSlug}:${profileId}`;
+
+// Drafts from before the learner was part of the key. Read once, then moved.
+export const oldDraftKey = (moduleCode: string, unitSlug: string) => `saylo:bagrut-set:${moduleCode}:${unitSlug}`;
 
 const MARKS: SelfMark[] = ["right", "partial", "wrong"];
 
@@ -62,7 +68,8 @@ export function parseDraft(
     if (shape.openKeys.includes(key) && MARKS.includes(value as SelfMark)) marks[key] = value as SelfMark;
   }
   const writing = shape.hasWriting && typeof d.writing === "string" ? d.writing.slice(0, 5000) : "";
-  const draft = { answers, marks, writing, savedAt: savedAt.toISOString() };
+  const draft: SetDraft = { answers, marks, writing, savedAt: savedAt.toISOString() };
+  if (d.saved === true) draft.saved = true;
   return isEmptyDraft(draft) ? null : draft;
 }
 
