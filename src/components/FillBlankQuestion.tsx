@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Lightbulb, Keyboard, RotateCcw } from "lucide-react";
 import type { FillBlankContent, FillBlankResponse } from "@/types/exercises";
 import { wordBankDistractors } from "@/lib/content/wordBankDistractors";
+import SkipAnswer from "@/components/SkipAnswer";
 
 interface FillBlankQuestionProps {
   content: Record<string, unknown>;
@@ -158,6 +159,7 @@ export default function FillBlankQuestion({ content, disabled, onSubmit }: FillB
           בדיקה
         </button>
       )}
+      {!disabled && <SkipAnswer onSkip={() => onSubmit({ text: "" })} />}
     </div>
   );
 }

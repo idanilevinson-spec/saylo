@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/context/AuthProvider";
 import { supabase } from "@/lib/supabase/browserClient";
+import { liveStreak } from "@/lib/gamification/streakRules";
 import IconBadge from "@/components/IconBadge";
 import EnglishText from "@/components/EnglishText";
 import CefrBadge from "@/components/CefrBadge";
@@ -97,7 +98,7 @@ export default function ProgressPage() {
       supabase.from("user_xp").select("total_xp, current_level").eq("profile_id", profile.id).maybeSingle(),
       supabase
         .from("streaks")
-        .select("current_streak, longest_streak, freeze_count")
+        .select("current_streak, longest_streak, last_active_date, freeze_count")
         .eq("profile_id", profile.id)
         .maybeSingle(),
       fetchAll((from, to) =>
@@ -149,7 +150,7 @@ export default function ProgressPage() {
       setData({
         totalXp: xpRes.data?.total_xp ?? 0,
         level: xpRes.data?.current_level ?? 1,
-        currentStreak: streakRes.data?.current_streak ?? 0,
+        currentStreak: liveStreak(streakRes.data),
         longestStreak: streakRes.data?.longest_streak ?? 0,
         freezeCount: streakRes.data?.freeze_count ?? 0,
         skillAccuracy,
@@ -225,7 +226,7 @@ export default function ProgressPage() {
       <h1 className="text-3xl font-bold">
         ההתקדמות שלי
       </h1>
-      <p className="mt-2 text-muted">מבט על השבועיים האחרונים וההישגים שצברתם עד עכשיו</p>
+      <p className="mt-2 text-muted">ההתקדמות שלכם לאורך הזמן, וההישגים שצברתם עד עכשיו</p>
 
       <div className="mt-6 relative overflow-hidden rounded-lg border border-card-border p-6 sm:p-8">
         <motion.div

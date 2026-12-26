@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import EnglishText from "@/components/EnglishText";
 import type { MatchContent, MatchResponse } from "@/types/exercises";
+import SkipAnswer from "@/components/SkipAnswer";
 
 interface MatchQuestionProps {
   content: Record<string, unknown>;
@@ -147,6 +148,7 @@ export default function MatchQuestion({ content, disabled, onSubmit }: MatchQues
           בדיקה
         </button>
       )}
+      {!disabled && <SkipAnswer onSkip={() => onSubmit({ pairs: [] })} />}
     </div>
   );
 }

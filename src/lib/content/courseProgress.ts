@@ -254,6 +254,9 @@ export async function getCourseProgress(profileId: string): Promise<CourseProgre
         .from("exercise_attempts")
         .select("exercise_id, is_correct, created_at, exercises(topic_id, grammar_topic_id, reading_text_id, listening_clip_id)")
         .eq("profile_id", profileId)
+        // Oldest first, which everything below relies on. The id is random
+        // and only settles ties, so the pages of fetchAll can't overlap.
+        .order("created_at")
         .order("id")
         .range(from, to),
     ),
@@ -322,7 +325,7 @@ export async function getCourseProgress(profileId: string): Promise<CourseProgre
     if (c.status === "completed") talked.set(c.scenario_id, "done");
     else if (!talked.has(c.scenario_id)) talked.set(c.scenario_id, "started");
   }
-  // Attempts come oldest first (ordered by id), as recentAccuracy expects.
+  // Attempts come oldest first (ordered by time), as recentAccuracy expects.
   const topicStats = new Map([...topicResults].map(([id, results]) => [id, recentAccuracy(results)]));
   const topicStatusOf = (id: string): StepStatus => {
     const stat = topicStats.get(id);

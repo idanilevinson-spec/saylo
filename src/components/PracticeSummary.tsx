@@ -57,7 +57,7 @@ export default function PracticeSummary({
           <span className="font-bold text-foreground tabular-nums">
             {fixed}/{total}
           </span>{" "}
-          נכונות בפעם השנייה. מה שעדיין קשה יחזור אליכם בחזרה החכמה.
+          נכונות בפעם השנייה.{fixed < total && /^\/(vocabulary|grammar)\//.test(backHref) ? " מה שעדיין קשה יחזור אליכם לחזרה." : ""}
         </p>
         <Link
           href={back.href}
@@ -73,7 +73,7 @@ export default function PracticeSummary({
 
   const s = run ? summarize(run) : null;
   const missedWords = s?.missed.filter((m) => m.word).length ?? 0;
-  const tomorrow = tomorrowLines({ missedWords, missedOther: (s?.missed.length ?? 0) - missedWords });
+  const tomorrow = tomorrowLines({ missedWords, missedGrammar: backHref.startsWith("/grammar/") && (s?.missed.length ?? 0) > 0 });
 
   return (
     <section aria-labelledby="practice-done" className="mt-6 border-t border-card-border pt-5">

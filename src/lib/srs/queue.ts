@@ -15,12 +15,14 @@ export async function updateSrsForVocabularyItem(
   vocabularyItemId: string,
   correct: boolean
 ): Promise<SrsUpdateResult> {
-  const { data: existing } = await supabase
+  const { data: existing, error } = await supabase
     .from("srs_items")
     .select("*")
     .eq("profile_id", profileId)
     .eq("vocabulary_item_id", vocabularyItemId)
     .maybeSingle();
+  // An unread row isn't a new word: leave its schedule as it is.
+  if (error) throw new Error(`review item not read: ${error.message}`);
 
   const state = existing
     ? { easeFactor: existing.ease_factor, intervalDays: existing.interval_days, repetitions: existing.repetitions }

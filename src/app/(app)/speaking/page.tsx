@@ -39,6 +39,7 @@ import TeacherNotebook from "@/components/speaking/TeacherNotebook";
 import { TrialTeacherStrip, trialConversationsLeft, useTeacherAccess } from "@/components/speaking/TrialTeacher";
 import { useAuth } from "@/context/AuthProvider";
 import { supabase } from "@/lib/supabase/browserClient";
+import { liveStreak } from "@/lib/gamification/streakRules";
 import { requiresParentalConsent } from "@/lib/auth/consentGate";
 import { DAILY_CONVERSATION_LIMIT } from "@/lib/legal/siteInfo";
 import type { CefrLevel, ConversationScenario, ConversationTopicCategory } from "@/types/database";
@@ -198,11 +199,11 @@ export default function SpeakingPage() {
         .eq("conversations.profile_id", profile.id)
         .eq("role", "user")
         .gte("created_at", todayStart.toISOString()),
-      supabase.from("streaks").select("current_streak").eq("profile_id", profile.id).maybeSingle(),
+      supabase.from("streaks").select("current_streak, last_active_date, freeze_count").eq("profile_id", profile.id).maybeSingle(),
     ]).then(([conv, msgs, st]) => {
       setRecent((conv.data ?? []) as unknown as RecentConversation[]);
       setSentencesToday(msgs.count ?? 0);
-      setStreak(st.data?.current_streak ?? 0);
+      setStreak(liveStreak(st.data));
     });
   }, [profile]);
 

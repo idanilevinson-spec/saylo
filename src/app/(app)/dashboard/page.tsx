@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/context/AuthProvider";
 import { supabase } from "@/lib/supabase/browserClient";
+import { liveStreak } from "@/lib/gamification/streakRules";
 import DailyGoal from "@/components/dashboard/DailyGoal";
 import TeacherSuggestionCard from "@/components/TeacherSuggestionCard";
 import { KIND_META } from "@/components/dashboard/TodayAtLevel";
@@ -151,7 +152,7 @@ export default function DashboardPage() {
     let retry: ReturnType<typeof setTimeout> | undefined;
     const load = (attempt: number): Promise<void> => Promise.all([
       supabase.from("user_xp").select("total_xp, current_level").eq("profile_id", profile.id).maybeSingle(),
-      supabase.from("streaks").select("current_streak, freeze_count").eq("profile_id", profile.id).maybeSingle(),
+      supabase.from("streaks").select("current_streak, last_active_date, freeze_count").eq("profile_id", profile.id).maybeSingle(),
       supabase.from("subscriptions").select("*").eq("profile_id", profile.id).maybeSingle(),
       supabase
         .from("xp_events")
@@ -175,7 +176,7 @@ export default function DashboardPage() {
       setStats({
         totalXp: xpRes.data?.total_xp ?? 0,
         level: xpRes.data?.current_level ?? 1,
-        currentStreak: streakRes.data?.current_streak ?? 0,
+        currentStreak: liveStreak(streakRes.data),
         freezeCount: streakRes.data?.freeze_count ?? 0,
         todayXp: (todayXpRes.data ?? []).reduce((sum, e) => sum + e.amount, 0),
       });
