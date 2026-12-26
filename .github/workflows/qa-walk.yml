@@ -1,0 +1,69 @@
+name: QA walk (throwaway branch)
+on:
+  push:
+    branches: ["qa/walk"]
+permissions:
+  contents: write
+concurrency:
+  group: qa-walk
+  cancel-in-progress: true
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - uses: supabase/setup-cli@v1
+        with: { version: latest }
+      - name: Local database (nothing real)
+        run: |
+          mkdir -p /tmp/sb && cd /tmp/sb && yes n | supabase init --force >/dev/null || true
+          sed -i 's/^enable_confirmations = false/enable_confirmations = true/; s/^email_sent = .*/email_sent = 100/; s/^max_frequency = .*/max_frequency = "1s"/' supabase/config.toml
+          sed -i 's#^site_url = .*#site_url = "http://127.0.0.1:3000"#; s#^additional_redirect_urls = .*#additional_redirect_urls = ["http://127.0.0.1:3000/auth/callback?next=/dashboard"]#' supabase/config.toml
+          supabase start -x studio,imgproxy,vector,logflare,edge-runtime,realtime,storage-api,postgres-meta
+          supabase status -o env > /tmp/sb.env; sed 's/=.*/=…/' /tmp/sb.env
+          cd "$GITHUB_WORKSPACE/supabase"
+          for f in $(bash ../qa/order.sh "$GITHUB_WORKSPACE"); do
+            psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -q -1 -f "$f" >/dev/null 2>/tmp/e.txt || echo "skip $f: $(grep -m1 ERROR /tmp/e.txt)"
+          done
+          psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -c "notify pgrst, 'reload schema'"
+      - name: Build
+        run: |
+          . /tmp/sb.env
+          cat > .env.production.local <<EOF
+          NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY
+          SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY
+          ANTHROPIC_API_KEY=stub
+          ANTHROPIC_BASE_URL=http://127.0.0.1:4010
+          NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_ci_placeholder
+          STRIPE_SECRET_KEY=sk_test_ci_placeholder
+          STRIPE_WEBHOOK_SECRET=ci-placeholder
+          AZURE_SPEECH_KEY=ci-placeholder
+          AZURE_SPEECH_REGION=ci-placeholder
+          RESEND_API_KEY=ci-placeholder
+          NEXT_PUBLIC_VAPID_PUBLIC_KEY=ci-placeholder
+          VAPID_PRIVATE_KEY=ci-placeholder
+          CRON_SECRET=ci-placeholder
+          EOF
+          npm run build
+      - name: Walk
+        run: |
+          . /tmp/sb.env; export ANON_KEY SERVICE_ROLE_KEY
+          mkdir -p /tmp/walk && cd /tmp/walk && npm init -y >/dev/null && npm i playwright@1.57.0 >/dev/null && npx playwright install --with-deps webkit chromium >/dev/null
+          cp $GITHUB_WORKSPACE/qa/*.mjs /tmp/walk/
+          node stub.mjs > /tmp/stub.log 2>&1 &
+          (cd $GITHUB_WORKSPACE && npx next start -p 3000 > /tmp/next.log 2>&1 &)
+          for i in $(seq 60); do curl -sf http://127.0.0.1:3000/login >/dev/null && break; sleep 1; done
+          mkdir -p out; node walk.mjs 2>&1 | tee out/log.txt || true
+          grep -v "^$" /tmp/next.log | tail -300 > out/next.log
+      - name: Keep the pictures on a side branch
+        if: always()
+        run: |
+          mkdir -p /tmp/res && cp -r /tmp/walk/out/. /tmp/res/ 2>/dev/null || true
+          cd /tmp/res && git init -q -b qa/shots && git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -qm "walk ${{ github.sha }}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" qa/shots
