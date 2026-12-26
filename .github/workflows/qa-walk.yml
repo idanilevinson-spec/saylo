@@ -3,7 +3,7 @@ on:
   push:
     branches: ["qa/walk"]
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: qa-walk
   cancel-in-progress: true
@@ -68,8 +68,7 @@ jobs:
           for i in $(seq 60); do curl -sf http://127.0.0.1:3000/login >/dev/null && break; sleep 1; done
           mkdir -p out; timeout 900 node walk.mjs 2>&1 | tee out/log.txt || true
           grep -v "^$" /tmp/next.log | tail -300 > out/next.log
-      - name: Keep the pictures on a side branch
+      - name: Keep the pictures with the run
         if: always()
-        run: |
-          mkdir -p /tmp/res && cp -r /tmp/walk/out/. /tmp/res/ 2>/dev/null || true
-          cd /tmp/res && git init -q -b qa/shots && git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -qm "walk ${{ github.sha }}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" qa/shots
+        uses: actions/upload-artifact@v4
+        with: { name: pictures, path: /tmp/walk/out, retention-days: 3 }
