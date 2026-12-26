@@ -361,8 +361,8 @@ export default function DashboardPage() {
       {/* Mistakes from a trial lesson on this device, carried in once. */}
       <TrialCarryover />
 
-      {/* After placement, when there is a course to come back to. */}
-      {placed && !firstSteps && <ReminderOptIn />}
+      {/* Once they practised and there is a course to come back to. */}
+      {courseLeads && !firstSteps && <ReminderOptIn />}
 
       {stats !== null && !paymentPending && <SubscriptionBanner subscription={subscription} />}
 
