@@ -172,7 +172,7 @@ function CalendarReminder() {
         id="calendar-reminder-hour"
         value={hour}
         onChange={(e) => setHour(Number(e.target.value))}
-        className="min-h-11 rounded-lg border border-card-border bg-background px-2 focus-visible:outline-2 focus-visible:outline-primary"
+        className="min-h-11 rounded-lg border border-card-border bg-background px-2 text-base focus-visible:outline-2 focus-visible:outline-primary"
       >
         {REMINDER_HOURS.map((h) => (
           <option key={h} value={h}>{`${String(h).padStart(2, "0")}:00`}</option>
