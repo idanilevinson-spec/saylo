@@ -32,7 +32,8 @@ async function phone({ width = 390, height = 664, theme = "dark" } = {}) {
   const ev = async (e) => { const r = await send("Runtime.evaluate", { expression: e, returnByValue: true, awaitPromise: true, userGesture: true }, s); return r.result?.result?.value; };
   const p = {
     ev,
-    go: async (path, ms = 2500) => { await send("Page.navigate", { url: BASE + path }, s); await p.settle(ms); },
+    go: async (path, ms = 1200) => { await send("Page.navigate", { url: BASE + path }, s); await p.settle(ms); },
+    open: async (url) => { await send("Page.navigate", { url }, s); await sleep(1500); },
     settle: async (ms = 2500) => { await sleep(ms); for (let i = 0; i < 20; i++) { if (await ev(`document.readyState==="complete" && !document.querySelector("main .animate-pulse")`)) break; await sleep(400); } await sleep(500); },
     path: () => ev("location.pathname"),
     text: () => ev("document.body.innerText"),
@@ -55,8 +56,21 @@ async function signup(p, name, age) {
   await p.click(`document.querySelector("input[type=checkbox]")`);
   await p.fill("signup-name", "נועה"); await p.fill("signup-age", age); await p.fill("signup-email", email); await p.fill("signup-password", PASS);
   await p.click(`document.querySelector("form button[type=submit]")`);
-  await p.waitPath(/dashboard|parental-consent|upgrade|placement|profile/);
-  await p.settle();
+  // The confirmation mail, opened in the same browser, then the short setup page.
+  let link;
+  for (let i = 0; i < 40 && !link; i++) {
+    await sleep(300);
+    const m = await fetch(`http://127.0.0.1:54324/api/v1/search?query=${encodeURIComponent("to:" + email)}`).then((r) => r.json()).catch(() => null);
+    if (m?.messages?.[0]) { const full = await fetch(`http://127.0.0.1:54324/api/v1/message/${m.messages[0].ID}`).then((r) => r.json()); link = full.HTML.match(/href="([^"]+verify[^"]+)"/)?.[1].replace(/&amp;/g, "&"); }
+  }
+  if (!link) throw new Error("no confirmation mail for " + name + ": " + (await p.text()).slice(0, 300));
+  await p.open(link); await p.waitPath(/^\/(dashboard|profile\/setup|parental-consent|placement|upgrade|login)/); await p.settle(800);
+  if (await p.path() === "/profile/setup") {
+    if (name === "adult") await p.shot("0-setup-phone");
+    await p.click(`document.querySelector("form button[type=submit]")`);
+    await p.waitPath(/^\/(dashboard|parental-consent|upgrade|placement)/);
+  }
+  await p.settle(1500);
   return email;
 }
 const idOf = (email) => sql(`select id from auth.users where email='${email}'`);
@@ -96,6 +110,7 @@ try {
   check(trial(e) === "null", "trial has not started", trial(e));
   check(await p.ev("document.documentElement.scrollWidth<=innerWidth"), "no sideways scroll");
   await p.shot("1-new-signup-phone"); await p.shot("1-new-signup-full", true);
+  { const tall = await p.ev("Math.round(document.querySelector(\"#first-practice-title\").getBoundingClientRect().top)"); log("     lead starts at " + tall + "px of 664"); }
   for (const path of ["/placement", "/course", "/vocabulary", "/reading", "/games", "/speaking", "/writing", "/learn/today", "/bagrut", "/progress", "/profile", "/mistakes", "/review", "/listening", "/grammar", "/idioms"]) {
     await p.go(path, 1500);
     const tt = await p.text();
@@ -143,7 +158,7 @@ try {
   e = await signup(p, "stopped", 30);
   const uid = idOf(e);
   sql(`with t as (insert into placement_tests(profile_id) values('${uid}') returning id) insert into placement_test_responses(placement_test_id,question_id,selected_index,is_correct) select t.id,q.id,0,true from t,(select id from placement_questions where status='published' order by sort_order limit 5) q`);
-  await p.go("/dashboard"); check((await p.text()).includes(LEAD) && await p.path() === "/dashboard", "gets practice, not a forced test", await p.path());
+  await p.go("/dashboard", 2500); check((await p.text()).includes(LEAD) && await p.path() === "/dashboard", "gets practice, not a forced test", await p.path());
   await p.go("/placement"); t = await p.text();
   check(t.includes("יש לכם מבחן באמצע") && t.includes("עניתם על 5"), "the test waits where they stopped");
   await p.shot("7-stopped-test-phone");

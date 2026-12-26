@@ -34,7 +34,10 @@ jobs:
       - name: throwaway Supabase with the repo's own schema and content
         run: |
           mkdir sb && cd sb && supabase init --force </dev/null
-          supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,storage-api,postgres-meta,mailpit,supavisor
+          # As on the live site: an e-mail sign-up confirms by a link first.
+          sed -i -E '/^\[auth\.email\]/,/^\[/ s/^enable_confirmations = .*/enable_confirmations = true/; s/^email_sent = .*/email_sent = 1000/; s/^sign_in_sign_ups = .*/sign_in_sign_ups = 1000/; s#^site_url = .*#site_url = "http://localhost:3000"#; s#^additional_redirect_urls = .*#additional_redirect_urls = ["http://localhost:3000/**"]#' supabase/config.toml
+          grep -nE 'enable_confirmations|email_sent|site_url|additional_redirect|max_frequency' supabase/config.toml
+          supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,storage-api,postgres-meta,supavisor
           supabase status -o env | grep -E '^(ANON_KEY|SERVICE_ROLE_KEY|API_URL)=' | tr -d '"' > ../sb.env
           cd ../app
           run() { psql "$DB" -v ON_ERROR_STOP=1 -q -1 -f "$1" > /tmp/o 2>&1 || { echo "== $1"; grep -m1 ERROR /tmp/o; }; }
