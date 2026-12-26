@@ -71,10 +71,60 @@ $$;
 
 revoke all on function public.start_trial_on_first_practice() from public, anon, authenticated;
 
--- Every table a practice writes to, not only XP: a conversation with the
--- teacher, a Bagrut set or a submitted text start the clock as well, so
--- nothing can be practised for free without an end. The level test writes to
--- none of these and does not start it.
+-- The same for the signed-in learner, called by the app when a practice
+-- begins that writes no row until its end: the first answer, mark or text in
+-- a Bagrut set, and the first recording in the oral exam
+-- (src/lib/subscriptions/trialClock.ts). Without it a set left one question
+-- short could be practised for free for good.
+create or replace function public.start_my_trial()
+returns void
+language sql
+security definer
+set search_path = public
+as $$
+  update public.subscriptions
+     set trial_ends_at = now() + interval '3 days',
+         updated_at = now()
+   where profile_id = auth.uid()
+     and status = 'trialing'
+     and trial_ends_at is null;
+$$;
+
+revoke all on function public.start_my_trial() from public, anon;
+grant execute on function public.start_my_trial() to authenticated;
+
+-- A conversation counts from the first thing the learner says. Its own row is
+-- written as soon as a scenario is tapped, which is not practice yet.
+create or replace function public.start_trial_on_first_message()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  update public.subscriptions s
+     set trial_ends_at = now() + interval '3 days',
+         updated_at = now()
+    from public.conversations c
+   where c.id = new.conversation_id
+     and s.profile_id = c.profile_id
+     and s.status = 'trialing'
+     and s.trial_ends_at is null;
+  return new;
+end;
+$$;
+
+revoke all on function public.start_trial_on_first_message() from public, anon, authenticated;
+
+drop trigger if exists start_trial_on_first_message on public.conversation_messages;
+create trigger start_trial_on_first_message
+  after insert on public.conversation_messages
+  for each row
+  when (new.role = 'user')
+  execute function public.start_trial_on_first_message();
+
+-- Every other table a practice writes to, not only XP. The level test writes
+-- to none of these and does not start the trial.
 do $$
 declare
   t text;
@@ -83,7 +133,6 @@ begin
     'xp_events',
     'exercise_attempts',
     'vocabulary_game_sessions',
-    'conversations',
     'writing_submissions',
     'reading_responses',
     'bagrut_unit_progress',
@@ -97,14 +146,14 @@ begin
 end;
 $$;
 
--- AI practice that leaves no other row behind. Other features in this log
--- (the level test's summary, support chat, topic introductions) are not
--- practice.
+-- AI feedback on an answer the learner gave, where no other row is written.
+-- Other features in this log (the level test's summary, support chat, topic
+-- introductions, questions prepared for a speaking test) are not practice.
 drop trigger if exists start_trial_on_first_practice on public.ai_usage_log;
 create trigger start_trial_on_first_practice
   after insert on public.ai_usage_log
   for each row
-  when (new.feature in ('bagrut_oral_grade', 'bagrut_writing_check', 'speaking_test_questions', 'reading_exam_summary'))
+  when (new.feature in ('bagrut_oral_grade', 'bagrut_writing_check', 'speaking_test_response', 'reading_exam_summary'))
   execute function public.start_trial_on_first_practice();
 
 -- Trials running right now whose owner has not practised yet: give the days
@@ -118,11 +167,13 @@ update public.subscriptions s
    and not exists (select 1 from public.xp_events x where x.profile_id = s.profile_id)
    and not exists (select 1 from public.exercise_attempts a where a.profile_id = s.profile_id)
    and not exists (select 1 from public.vocabulary_game_sessions g where g.profile_id = s.profile_id)
-   and not exists (select 1 from public.conversations c where c.profile_id = s.profile_id)
+   and not exists (
+     select 1 from public.conversations c join public.conversation_messages m on m.conversation_id = c.id
+      where c.profile_id = s.profile_id and m.role = 'user')
    and not exists (select 1 from public.writing_submissions w where w.profile_id = s.profile_id)
    and not exists (select 1 from public.bagrut_unit_progress b where b.profile_id = s.profile_id);
 
 commit;
 
 -- Check: 9 rows, one trigger per practice table.
-select tgrelid::regclass as on_table from pg_trigger where tgname = 'start_trial_on_first_practice' order by 1;
+select tgrelid::regclass as on_table from pg_trigger where tgname like 'start_trial_on_first_%' order by 1;
