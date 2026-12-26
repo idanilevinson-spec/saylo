@@ -6,11 +6,8 @@ import Link from "next/link";
 import { Play } from "lucide-react";
 import { Capacitor } from "@capacitor/core";
 import { supabase } from "@/lib/supabase/browserClient";
-<<<<<<< HEAD
 import { enterApp } from "@/lib/access/enterApp";
-=======
 import { useTypedEarly } from "@/lib/forms/useTypedEarly";
->>>>>>> fix/signup-and-checkout-dead-ends
 import { deriveAgeBand } from "@/lib/auth/ageBand";
 import { TRIAL_DAYS } from "@/lib/subscriptions/plans";
 import { ensureTrialRow } from "@/lib/subscriptions/startTrial";
