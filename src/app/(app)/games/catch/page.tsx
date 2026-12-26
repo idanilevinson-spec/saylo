@@ -11,6 +11,7 @@ import { playCorrectSound, playIncorrectSound, playCompleteSound, playLevelUpSou
 import { supabase } from "@/lib/supabase/browserClient";
 import { shuffle } from "@/lib/utils/shuffle";
 import { awardXp } from "@/lib/gamification/xp";
+import { runSerially } from "@/lib/gamification/answerTail";
 import PracticeGate from "@/components/PracticeGate";
 import IconBadge from "@/components/IconBadge";
 import EnglishText from "@/components/EnglishText";
@@ -204,7 +205,7 @@ function WordCatchPage({ onReplay }: { onReplay: () => void }) {
         scoreRef.current += POINTS_PER_CATCH * (waveIndex + 1);
         setScore(scoreRef.current);
         if (streakRef.current >= STREAK_BONUS_THRESHOLD) {
-          await awardXp(profile.id, "vocab_game_catch_streak", STREAK_BONUS_XP);
+          await runSerially(() => awardXp(profile.id, "vocab_game_catch_streak", STREAK_BONUS_XP)).catch(() => undefined);
           xpAwardedRef.current += STREAK_BONUS_XP;
           setStreakBonus((b) => b + STREAK_BONUS_XP);
         }

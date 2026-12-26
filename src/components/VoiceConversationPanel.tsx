@@ -15,6 +15,7 @@ import { ReplyIdeasButton, ReplyIdeasList, useReplyIdeas } from "@/components/sp
 import { WordCard, useWordLookup } from "@/components/speaking/WordLookup";
 import { activeChunkAt, buildSlowSsml, splitIntoChunks } from "@/lib/speech/slowChunks";
 import type { ConversationFix } from "@/lib/ai/conversationFix";
+import { SILENT_CLIP } from "@/lib/speech/useNeuralSpeech";
 
 type CallState = "connecting" | "listening" | "thinking" | "speaking" | "paused" | "error";
 
@@ -76,8 +77,6 @@ export default function VoiceConversationPanel({
   // no fresh gesture needed per turn.
   const [started, setStarted] = useState(false);
   const audioElRef = useRef<HTMLAudioElement | null>(null);
-  const SILENT_CLIP =
-    "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAAABkYXRhAAAAAA==";
 
   function startCall() {
     const audio = new Audio(SILENT_CLIP);

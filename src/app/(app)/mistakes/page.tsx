@@ -18,6 +18,7 @@ import DictationQuestion from "@/components/DictationQuestion";
 import PracticeGate from "@/components/PracticeGate";
 import IconBadge from "@/components/IconBadge";
 import EnglishText from "@/components/EnglishText";
+import { streakLabel } from "@/lib/format/streak";
 import DictationExplanation from "@/components/DictationExplanation";
 import type { Exercise } from "@/types/database";
 import { useRevealNext } from "@/lib/a11y/useRevealNext";
@@ -76,7 +77,10 @@ export default function MistakesPage() {
   useEffect(() => {
     if (!profile) return;
     Promise.all([getDailyReview(profile.id), getDueMistakeItems(profile.id)]).then(([vocab, grammar]) => {
-      setItems(interleave(vocab, grammar));
+      // Only words that were practised before. The queue tops itself up with
+      // new ones, and a word never seen isn't a mistake to go over (/review
+      // teaches those first).
+      setItems(interleave(vocab.filter((v) => !v.isNew), grammar));
     });
   }, [profile]);
 
@@ -162,9 +166,7 @@ export default function MistakesPage() {
         <motion.div key={exercise.id} className="mt-6 bg-card border border-card-border rounded-lg p-6 sm:p-8">
           <QuestionHeading label={`שאלה ${index + 1} מתוך ${items.length}`} />
           <p className="text-xs font-medium text-accent-hover">{label.title}</p>
-          <EnglishText as="p" className="mt-0.5 text-sm text-muted">
-            {label.subtitle}
-          </EnglishText>
+          {label.subtitle && <p className="mt-0.5 text-sm text-muted">{label.subtitle}</p>}
 
           <div className="mt-4">
             {exercise.type === "mcq" && (
@@ -205,7 +207,7 @@ export default function MistakesPage() {
                   </p>
                 ))}
               <p className="mt-1 text-sm text-muted">
-                <span dir="ltr">+{result.xpAwarded} XP</span>{details ? ` · רצף ${details.data.currentStreak} ימים` : ""}
+                <span dir="ltr">+{result.xpAwarded} XP</span>{details ? ` · ${streakLabel(details.data.currentStreak)}` : ""}
               </p>
             </motion.div>
           )}

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import EnglishText from "@/components/EnglishText";
 import type { ReorderContent, ReorderResponse } from "@/types/exercises";
+import SkipAnswer from "@/components/SkipAnswer";
 
 interface ReorderQuestionProps {
   content: Record<string, unknown>;
@@ -136,6 +137,7 @@ export default function ReorderQuestion({ content, disabled, onSubmit }: Reorder
           </button>
         </div>
       )}
+      {!disabled && <SkipAnswer onSkip={() => onSubmit({ order: [] })} />}
     </div>
   );
 }

@@ -103,11 +103,14 @@ export function computeNextStreak(
 // Advances the streak at most once per calendar day — call this on every
 // completed exercise; it's a no-op if today is already recorded.
 export async function touchStreak(profileId: string): Promise<Streak> {
-  const { data: existing } = await supabase
+  const { data: existing, error } = await supabase
     .from("streaks")
     .select("*")
     .eq("profile_id", profileId)
     .maybeSingle();
+  // Not the same as "no streak yet": going on would write a streak of 1 over
+  // the real one.
+  if (error) throw new Error(`streak not read: ${error.message}`);
 
   const { streak } = computeNextStreak(existing, profileId, todayStr());
   // computeNextStreak returns the very same object back (not a copy) when
