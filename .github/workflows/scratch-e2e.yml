@@ -1,0 +1,63 @@
+name: scratch practice-first check
+on:
+  push:
+    branches: [scratch/practice-first-e2e]
+permissions:
+  contents: write
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_SERVICE_ROLE_KEY: ci-placeholder
+      ANTHROPIC_API_KEY: ci-placeholder
+      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: pk_test_ci_placeholder
+      STRIPE_SECRET_KEY: sk_test_ci_placeholder
+      STRIPE_WEBHOOK_SECRET: ci-placeholder
+      AZURE_SPEECH_KEY: ci-placeholder
+      AZURE_SPEECH_REGION: ci-placeholder
+      RESEND_API_KEY: ci-placeholder
+      NEXT_PUBLIC_VAPID_PUBLIC_KEY: ci-placeholder
+      VAPID_PRIVATE_KEY: ci-placeholder
+      CRON_SECRET: ci-placeholder
+      DB: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: tools }
+      - uses: actions/checkout@v4
+        with: { ref: feat/practice-before-level-test, path: app }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
+      - uses: supabase/setup-cli@v1
+        with: { version: latest }
+      - name: throwaway Supabase with the repo's own schema and content
+        run: |
+          mkdir sb && cd sb && supabase init --force </dev/null
+          supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,storage-api,postgres-meta,mailpit,supavisor
+          supabase status -o env | grep -E '^(ANON_KEY|SERVICE_ROLE_KEY|API_URL)=' | tr -d '"' > ../sb.env
+          cd ../app
+          run() { psql "$DB" -v ON_ERROR_STOP=1 -q -1 -f "$1" > /tmp/o 2>&1 || { echo "== $1"; grep -m1 ERROR /tmp/o; }; }
+          psql "$DB" -c "create publication supabase_realtime" || true
+          run supabase/schema.sql
+          for f in $(ls supabase/migrations/*.sql | grep -v -E '/00[1-8]_|/087_'); do run $f; done
+          for f in supabase/seed/*.sql; do run $f; done
+          psql "$DB" -c "notify pgrst, 'reload schema'"
+          . ../sb.env
+          echo "NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321" >> $GITHUB_ENV
+          echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY" >> $GITHUB_ENV
+          echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY" >> $GITHUB_ENV
+      - run: npm ci && npm run build
+        working-directory: app
+      - name: walk through
+        working-directory: app
+        run: |
+          (npx next start -p 3000 > server.log 2>&1 &)
+          for i in $(seq 1 40); do curl -sf -o /dev/null http://localhost:3000/login && break; sleep 1; done
+          timeout 900 node ../tools/scratch/e2e.mjs || echo "SCRIPT ENDED WITH $?" | tee -a out/report.txt
+          tail -40 server.log > out/server.txt
+          cat out/report.txt
+      - if: always()
+        run: |
+          mkdir -p app/out && cd app/out && git init -q -b results && git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "practice first check" --allow-empty
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:scratch/practice-first-e2e-results
