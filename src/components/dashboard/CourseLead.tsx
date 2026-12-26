@@ -6,7 +6,7 @@ import EnglishText from "@/components/EnglishText";
 import StepTrack from "@/components/course/StepTrack";
 import { KIND_META } from "@/components/dashboard/TodayAtLevel";
 import { CEFR_NAME_HE } from "@/lib/content/levelOrder";
-import { nextInUnit, type CourseProgress } from "@/lib/content/courseProgress";
+import { nextInUnit, type CourseProgress, type UnitProgress } from "@/lib/content/courseProgress";
 import { setActiveUnit, stepPath } from "@/lib/content/courseSession";
 import { stepGoal } from "@/lib/content/courseStepText";
 import type { CefrLevel } from "@/types/database";
@@ -18,6 +18,18 @@ export function courseNextHref(course: CourseProgress): string {
   if (!current) return "/course";
   const next = nextInUnit(current);
   return next === "check" || next === null ? `/course/${current.unit.id}/check` : next.href;
+}
+
+// Keeps the unit for the return bar on the step's page (courseSession.ts).
+export function rememberUnit(unit: UnitProgress) {
+  setActiveUnit({
+    id: unit.unit.id,
+    number: unit.number,
+    level: unit.unit.level,
+    titleHe: unit.unit.titleHe,
+    paths: unit.steps.map((s) => stepPath(s.href)),
+    goals: Object.fromEntries(unit.steps.map((s) => [stepPath(s.href), stepGoal(s.kind)])),
+  });
 }
 
 // The home page's lead: where the learner is in the course and the one
@@ -33,15 +45,7 @@ export default function CourseLead({ course, level }: { course: CourseProgress; 
 
   const nextHref = courseNextHref(course);
   const remember = () => {
-    if (!current) return;
-    setActiveUnit({
-      id: current.unit.id,
-      number: current.number,
-      level: current.unit.level,
-      titleHe: current.unit.titleHe,
-      paths: current.steps.map((s) => stepPath(s.href)),
-      goals: Object.fromEntries(current.steps.map((s) => [stepPath(s.href), stepGoal(s.kind)])),
-    });
+    if (current) rememberUnit(current);
   };
 
   return (

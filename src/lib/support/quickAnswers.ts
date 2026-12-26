@@ -57,8 +57,10 @@ function subscriptionAnswer(account: AccountStatus): string {
   const plan = planLabel(sub.plan);
 
   if (sub.status === "trialing" && sub.has_premium_features_now) {
-    const ends = sub.trial_ends_at ? ` עד ${formatDateHe(sub.trial_ends_at)}` : "";
-    return `אתם בתקופת הניסיון${ends}. היא כוללת את כל תכונות המנוי, ואת המורה AI ב-${TRIAL_TEACHER_CONVERSATIONS} שיחות ניסיון (עד ${TRIAL_TEACHER_MESSAGES} הודעות בכל אחת), ובסופה אין חיוב אוטומטי. כדי להמשיך אחריה בוחרים מסלול ב[מסלולים ומחירים](/pricing).`;
+    const when = sub.trial_ends_at
+      ? `אתם בתקופת הניסיון עד ${formatDateHe(sub.trial_ends_at)}.`
+      : `${TRIAL_DAYS} ימי הניסיון שלכם עוד לא התחילו. הם נספרים מהתרגול הראשון.`;
+    return `${when} התקופה כוללת את כל תכונות המנוי, ואת המורה AI ב-${TRIAL_TEACHER_CONVERSATIONS} שיחות ניסיון (עד ${TRIAL_TEACHER_MESSAGES} הודעות בכל אחת), ובסופה אין חיוב אוטומטי. כדי להמשיך אחריה בוחרים מסלול ב[מסלולים ומחירים](/pricing).`;
   }
 
   if (sub.status === "active" && sub.has_premium_features_now) {
@@ -149,7 +151,7 @@ export function buildQuickAnswer(id: Exclude<QuickReplyId, "talk_to_person">, ct
       return typeof used === "number" ? `${base} ב-24 השעות האחרונות התחלתם ${used} מתוך ${DAILY_CONVERSATION_LIMIT}.` : base;
     }
     case "what_is_saylo":
-      return "Saylo היא פלטפורמה ללימוד אנגלית לדוברי עברית. מתחילים במבחן רמה, ומשם מקבלים מסלול אישי של תרגול באוצר מילים, דקדוק, קריאה, האזנה, כתיבה ודיבור, עם מורה AI שזוכר את הטעויות שחוזרות אצלכם. אפשר להתחיל ב[הרשמה](/signup), עם ניסיון חינם.";
+      return "Saylo היא פלטפורמה ללימוד אנגלית לדוברי עברית. מתחילים בתרגול קצר, ומבחן רמה של כ-10 דקות קובע מאיפה המסלול האישי שלכם מתחיל. מתרגלים אוצר מילים, דקדוק, קריאה, האזנה, כתיבה ודיבור, עם מורה AI שזוכר את הטעויות שחוזרות אצלכם. אפשר להתחיל ב[הרשמה](/signup), עם ניסיון חינם.";
     case "price":
       return `המסלולים מתחילים מ-₪${cheapest.totalPrice} לחודש${annual ? `, והשנתי עולה ₪${annual.totalPrice} (כ-₪${monthlyEquivalent(annual)} לחודש)` : ""}. כל חשבון חדש מקבל ${TRIAL_DAYS} ימי ניסיון חינם, בלי כרטיס אשראי. כל המסלולים ב[מסלולים ומחירים](/pricing).`;
     case "kids":

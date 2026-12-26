@@ -14,11 +14,14 @@ import { needsGuardianConsentForApp } from "@/lib/auth/consentGate";
 //      in the app, not only the voice features.
 //   4. Once the trial is over, practice needs a subscription. The payment
 //      screen is /upgrade.
-//   5. Everything is built on the level test, so it comes before the rest.
+//
+// The level test is not a step here. It used to come before everything, and
+// more than half of the real sign-ups left in the middle of its 36 questions
+// without practising once (2026-12-26). The dashboard offers a short practice
+// first and the test after it.
 
 export const CONSENT_PATH = "/parental-consent";
 export const UPGRADE_PATH = "/upgrade";
-export const PLACEMENT_PATH = "/placement";
 export const SETUP_PATH = "/profile/setup";
 
 export interface GateProfile {
@@ -38,7 +41,6 @@ export interface AppGateInput {
   upgradedReturn: boolean;
   profile: GateProfile | null;
   subscription: EntitlementCheckInput | null;
-  placementCompleted: boolean;
   now?: Date;
 }
 
@@ -80,11 +82,7 @@ export function decideAppRedirect(input: AppGateInput): string | null {
     return UPGRADE_PATH;
   }
 
-  // The payment page stays viewable for a learner who already pays (it says
-  // so), and it never sends anyone to the level test.
-  if (isPath(pathname, UPGRADE_PATH)) return null;
-
-  if (!input.placementCompleted && !isPath(pathname, PLACEMENT_PATH)) return PLACEMENT_PATH;
-
+  // Everything else is open, including the payment page for a learner who
+  // already pays (it says so).
   return null;
 }

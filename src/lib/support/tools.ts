@@ -24,7 +24,7 @@ export const SUPPORT_TOOLS: Anthropic.Beta.BetaTool[] = [
   {
     name: GET_ACCOUNT_STATUS,
     description:
-      "Read the signed-in person's own account status: subscription (status, plan, billing provider, trial end, renewal or end date, whether cancellation is scheduled), whether practice is open now (trial or subscription), whether a guardian's consent is still needed to use the app, streak and freezes, whether the placement test is done, AI-consent and parental-consent status, today's AI-teacher and writing usage against the fair-use limits, and which emails/reminders are on. Use it when the answer depends on this person's own account. Only available when the person is signed in. Takes no input.",
+      "Read the signed-in person's own account status: subscription (status, plan, billing provider, trial end (null on a running trial means it has not started: the days count from the first practice), renewal or end date, whether cancellation is scheduled), whether practice is open now (trial or subscription), whether a guardian's consent is still needed to use the app, streak and freezes, whether the placement test is done, AI-consent and parental-consent status, today's AI-teacher and writing usage against the fair-use limits, and which emails/reminders are on. Use it when the answer depends on this person's own account. Only available when the person is signed in. Takes no input.",
     input_schema: { type: "object", properties: {}, additionalProperties: false },
     strict: true,
   },

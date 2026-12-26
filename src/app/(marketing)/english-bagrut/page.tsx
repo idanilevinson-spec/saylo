@@ -57,7 +57,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "איך יודעים באיזה מסלול להתחיל?",
-    a: "במבחן הרמה באתר בוחרים את מספר היחידות, ובסופו מקבלים גם קטע קריאה קצר בפורמט הבגרות. משם אזור הבגרות נפתח לפי המסלול שבחרתם.",
+    a: "אחרי ההרשמה בוחרים באזור הבגרות 3, 4 או 5 יח״ל ומתחילים לתרגל. מי שלא בטוח ברמה שלו יכול לעשות את מבחן הרמה באתר, שיש בו גם קטע קריאה קצר בפורמט הבגרות.",
   },
 ];
 
@@ -224,7 +224,7 @@ export default function EnglishBagrutPage() {
 
         <section className="mt-14 rounded-lg bg-primary px-6 py-7 text-primary-ink">
           <h2 className="text-2xl font-black">מתחילים מהמסלול שלכם</h2>
-          <p className="mt-1 text-primary-ink/90">מבחן רמה של כ-10 דקות, בחירת מסלול, ואזור בגרות שנפתח לפיו.</p>
+          <p className="mt-1 text-primary-ink/90">בוחרים 3, 4 או 5 יח״ל ומתחילים לתרגל. מבחן רמה של כ-10 דקות מחכה למי שרוצה.</p>
           <Link href="/signup" className="game-press mt-4 inline-flex min-h-12 items-center px-6 rounded-lg bg-background text-foreground font-bold">
             להרשמה חינם
           </Link>

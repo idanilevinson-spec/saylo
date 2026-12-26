@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import ConsentRequestForm from "@/components/ConsentRequestForm";
 import { useAuth } from "@/context/AuthProvider";
+import { enterApp } from "@/lib/access/enterApp";
 
 export default function ParentalConsentScreen() {
-  const router = useRouter();
   const { profile, loading } = useAuth();
 
   if (loading || !profile) {
@@ -27,7 +26,7 @@ export default function ParentalConsentScreen() {
             sends the learner back here if the guardian hasn't approved yet. */}
         <button
           type="button"
-          onClick={() => router.push("/dashboard")}
+          onClick={() => enterApp()}
           className="text-primary hover:underline"
         >
           ההורה כבר אישר? להמשיך

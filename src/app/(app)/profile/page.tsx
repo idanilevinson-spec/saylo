@@ -13,6 +13,8 @@ import MotionLink from "@/components/MotionLink";
 import PushSubscribeButton from "@/components/PushSubscribeButton";
 import GuardianReportRequestForm from "@/components/GuardianReportRequestForm";
 import { CONTACT_EMAIL } from "@/lib/legal/siteInfo";
+import { trialNotStarted } from "@/lib/subscriptions/entitlements";
+import { TRIAL_DAYS } from "@/lib/subscriptions/plans";
 
 interface ProfileStats {
   totalXp: number;
@@ -224,7 +226,13 @@ export default function ProfilePage() {
           {subscription.status === "trialing" && (
             <>
               <p className="text-sm">
-                אתם בתקופת ניסיון עד <strong>{formatDate(subscription.trial_ends_at)}</strong>
+                {trialNotStarted(subscription) ? (
+                  <>{TRIAL_DAYS} ימי הניסיון החינמי מתחילים בתרגול הראשון שלכם</>
+                ) : (
+                  <>
+                    אתם בתקופת ניסיון עד <strong>{formatDate(subscription.trial_ends_at)}</strong>
+                  </>
+                )}
               </p>
               <MotionLink
                 whileHover={{ scale: 1.02 }}
