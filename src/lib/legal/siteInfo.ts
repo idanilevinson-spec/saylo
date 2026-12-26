@@ -8,6 +8,10 @@
 
 export const LEGAL_UPDATED = "25.12.2026";
 
+// The privacy policy has its own date, so a change there does not claim that the
+// other legal pages changed too.
+export const PRIVACY_UPDATED = "27.12.2026";
+
 // Bump when the terms or privacy policy change in substance. Saved next to
 // each email sign-up so we can show which version someone accepted.
 export const TERMS_VERSION = "2026-11-18";
