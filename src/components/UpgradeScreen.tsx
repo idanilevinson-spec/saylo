@@ -2,14 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthProvider";
 import PricingCards from "@/components/PricingCards";
+import { enterApp } from "@/lib/access/enterApp";
 import { CONTACT_EMAIL } from "@/lib/legal/siteInfo";
 import { isUserPremium } from "@/lib/subscriptions/subscriptionService";
 
 export default function UpgradeScreen() {
-  const router = useRouter();
   const { profile } = useAuth();
   // null while checking. Someone who already pays can still open this page
   // (from a bookmark, or right after paying), so it tells them so.
@@ -18,7 +17,7 @@ export default function UpgradeScreen() {
   const [checking, setChecking] = useState(false);
   const [notYet, setNotYet] = useState(false);
 
-  // Going to /dashboard to "check again" only came straight back here when
+  // Going to the dashboard to "check again" only came straight back here when
   // the payment hadn't registered yet, with nothing to show for the tap.
   async function checkAgain() {
     if (!profile || checking) return;
@@ -26,7 +25,7 @@ export default function UpgradeScreen() {
     setNotYet(false);
     const open = profile.is_admin || (await isUserPremium(profile.id));
     setChecking(false);
-    if (open) router.push("/dashboard");
+    if (open) enterApp();
     else setNotYet(true);
   }
 
@@ -40,12 +39,13 @@ export default function UpgradeScreen() {
       <div className="max-w-md mx-auto px-4 py-24 text-center">
         <h1 className="text-2xl font-bold">יש לכם מנוי פעיל</h1>
         <p className="mt-2 text-muted">אפשר להמשיך לתרגל.</p>
-        <Link
-          href="/dashboard"
+        <button
+          type="button"
+          onClick={() => enterApp()}
           className="mt-6 inline-block px-6 py-3 rounded-lg bg-primary text-primary-ink font-medium hover:bg-primary-hover transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
         >
           חזרה לתרגול
-        </Link>
+        </button>
       </div>
     );
   }
