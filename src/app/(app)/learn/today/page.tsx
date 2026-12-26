@@ -51,7 +51,7 @@ export default function DailyLessonPage() {
   const reason =
     topic.status === "in_progress"
       ? `כבר התחלתם את הנושא הזה (${topic.accuracy}% הצלחה). הזמן להשלים אותו.`
-      : "נבחר בשבילכם לפי מבחן הרמה שלכם";
+      : "נושא שעוד לא תרגלתם";
 
   return (
     <div className="max-w-xl mx-auto px-4 py-12">

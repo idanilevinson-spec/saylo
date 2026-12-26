@@ -4,7 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { Gift, Clock } from "lucide-react";
-import { isPremiumActive } from "@/lib/subscriptions/entitlements";
+import { isPremiumActive, trialNotStarted } from "@/lib/subscriptions/entitlements";
+import { TRIAL_DAYS } from "@/lib/subscriptions/plans";
 import type { Subscription } from "@/types/database";
 
 const bannerMotion = {
@@ -47,6 +48,20 @@ export default function SubscriptionBanner({ subscription }: SubscriptionBannerP
     );
   }
 
+  if (trialNotStarted(subscription)) {
+    return (
+      <motion.p
+        {...bannerMotion}
+        className="mt-4 flex items-start gap-1.5 px-4 py-3 rounded-lg bg-accent/10 border border-accent/20 text-sm font-medium"
+      >
+        <Gift size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
+        <span>
+          {TRIAL_DAYS} ימי הניסיון החינמי מתחילים בתרגול הראשון שלכם. {AFTER_TRIAL}
+        </span>
+      </motion.p>
+    );
+  }
+
   if (subscription.status === "trialing" && daysLeft !== null) {
     // Last day of the trial gets its own, more urgent treatment (solid
     // primary fill, not the calm accent tint) instead of just showing "0
@@ -58,7 +73,8 @@ export default function SubscriptionBanner({ subscription }: SubscriptionBannerP
           className="mt-4 flex items-center justify-between gap-3 flex-wrap px-4 py-3 rounded-lg bg-primary"
         >
           <p className="flex items-center gap-1.5 text-sm font-bold text-primary-ink">
-            <Clock size={16} className="shrink-0" /> היום היום האחרון בניסיון החינמי. {AFTER_TRIAL}
+            <Clock size={16} aria-hidden="true" className="shrink-0" />
+            <span>היום היום האחרון בניסיון החינמי. {AFTER_TRIAL}</span>
           </p>
           <Link href="/pricing" className="text-sm font-bold text-primary-ink underline underline-offset-2">
             שדרגו עכשיו ←
@@ -73,8 +89,10 @@ export default function SubscriptionBanner({ subscription }: SubscriptionBannerP
         className="mt-4 flex items-center justify-between gap-3 flex-wrap px-4 py-3 rounded-lg bg-accent/10 border border-accent/20"
       >
         <p className="flex items-center gap-1.5 text-sm font-medium">
-          <Gift size={16} className="shrink-0" /> נשארו לכם <strong>{daysLeft}</strong> ימים בניסיון החינמי, עם כל התכונות
-          פתוחות. {AFTER_TRIAL}
+          <Gift size={16} aria-hidden="true" className="shrink-0" />
+          <span>
+            נשארו לכם <strong>{daysLeft}</strong> ימים בניסיון החינמי, עם כל התכונות פתוחות. {AFTER_TRIAL}
+          </span>
         </p>
         <Link href="/pricing" className="text-sm font-bold text-primary">
           שדרגו עכשיו ←
