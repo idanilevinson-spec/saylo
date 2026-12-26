@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import { useAuth } from "@/context/AuthProvider";
 import { supabase } from "@/lib/supabase/browserClient";
 import { deriveAgeBand } from "@/lib/auth/ageBand";
-import { TRIAL_DAYS } from "@/lib/subscriptions/plans";
+import { ensureTrialRow } from "@/lib/subscriptions/startTrial";
 import TermsConsent from "@/components/TermsConsent";
 import { TERMS_REQUIRED_MESSAGE, termsConsentMetadata } from "@/lib/legal/consent";
 
@@ -69,27 +69,27 @@ export default function ProfileSetupPage() {
       email_reminders_enabled: false,
     });
 
-    // 23505: the profile already exists (a double tap, or saved in another
-    // tab), so there is nothing left to do here but move on.
-    if (insertError?.code === "23505") {
-      await refreshProfile();
-      router.push("/dashboard");
-      return;
-    }
-    if (insertError) {
+    // 23505: the profile already exists (a double tap, saved in another tab,
+    // or an earlier try whose answer got lost). The trial row below may still
+    // be missing then, so it goes on instead of leaving.
+    const alreadySaved = insertError?.code === "23505";
+    if (insertError && !alreadySaved) {
       console.error("profile setup failed:", insertError.message);
       setError("לא הצלחנו לשמור את הפרטים. בדקו את החיבור לאינטרנט ונסו שוב.");
       setSubmitting(false);
       return;
     }
 
-    const trialEndsAt = new Date(Date.now() + TRIAL_DAYS * 24 * 60 * 60 * 1000).toISOString();
-    await supabase
-      .from("subscriptions")
-      .insert({ profile_id: session.user.id, status: "trialing", trial_ends_at: trialEndsAt });
+    if (!(await ensureTrialRow(session.user.id))) {
+      setError("הפרטים נשמרו, אבל לא הצלחנו לפתוח את ימי הניסיון. בדקו את החיבור לאינטרנט ונסו שוב.");
+      setSubmitting(false);
+      return;
+    }
 
     // Tells the admins' phones about the new signup; never blocks the learner.
-    void fetch("/api/notify/new-signup", { method: "POST", keepalive: true }).catch(() => undefined);
+    if (!alreadySaved) {
+      void fetch("/api/notify/new-signup", { method: "POST", keepalive: true }).catch(() => undefined);
+    }
 
     if (!alreadyAccepted) {
       await supabase.auth.updateUser({ data: termsConsentMetadata() });

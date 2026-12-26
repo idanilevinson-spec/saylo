@@ -22,3 +22,21 @@ export function authErrorHe(message: string | null | undefined): string {
   for (const [pattern, hebrew] of RULES) if (pattern.test(message)) return hebrew;
   return AUTH_ERROR_FALLBACK_HE;
 }
+
+interface SignInError {
+  message: string;
+  code?: string;
+}
+
+export function isEmailNotConfirmed(error: SignInError): boolean {
+  return error.code === "email_not_confirmed" || /email not confirmed/i.test(error.message);
+}
+
+// The login form's own reading. It used to say "wrong email or password" for
+// every failure, so someone with the right password and an address they never
+// confirmed, or with no connection, went looking for a typo.
+export function loginErrorHe(error: SignInError): string {
+  if (isEmailNotConfirmed(error)) return "החשבון עוד לא אושר. לחצו על הקישור במייל ששלחנו בהרשמה, או בקשו קישור חדש.";
+  if (error.code === "invalid_credentials" || /invalid login credentials/i.test(error.message)) return "אימייל או סיסמה שגויים";
+  return authErrorHe(error.message);
+}

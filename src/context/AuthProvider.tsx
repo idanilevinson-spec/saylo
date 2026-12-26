@@ -9,31 +9,64 @@ interface AuthContextValue {
   session: Session | null;
   profile: Profile | null;
   loading: boolean;
+  // The profile couldn't be read (no signal, the server didn't answer). It is
+  // not the same as having no profile: `loading` stays true meanwhile, so no
+  // page takes a learner for someone who hasn't finished signing up.
+  profileFailed: boolean;
   refreshProfile: () => Promise<void>;
   signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+// The connection came back: try again without waiting for a tap.
+function useOnline(callback: () => void) {
+  useEffect(() => {
+    window.addEventListener("online", callback);
+    return () => window.removeEventListener("online", callback);
+  }, [callback]);
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const loadProfile = useCallback(async (userId: string) => {
-    const { data } = await supabase
+  const [profileFailed, setProfileFailed] = useState(false);
+
+  // Resolves to whether the read worked. A failed one leaves the profile as
+  // it was.
+  const readProfile = useCallback(async (userId: string): Promise<boolean> => {
+    const { data, error } = await supabase
       .from("profiles")
       .select("*")
       .eq("id", userId)
       .maybeSingle();
+    if (error) return false;
     setProfile(data ?? null);
+    return true;
   }, []);
+
+  const loadProfile = useCallback(
+    async (userId: string) => {
+      setProfileFailed(false);
+      // The client retries a dropped read by itself a few times first.
+      if (await readProfile(userId)) setLoading(false);
+      else setProfileFailed(true);
+    },
+    [readProfile],
+  );
 
   const refreshProfile = useCallback(async () => {
     if (session?.user.id) {
       await loadProfile(session.user.id);
     }
   }, [session, loadProfile]);
+
+  const retryAfterFailure = useCallback(() => {
+    if (profileFailed) void refreshProfile();
+  }, [profileFailed, refreshProfile]);
+  useOnline(retryAfterFailure);
 
   // The profile is loaded from onAuthStateChange alone: it fires
   // INITIAL_SESSION on subscribe, so the separate getSession() call that was
@@ -53,13 +86,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!userId) {
         loadedFor.current = null;
         setProfile(null);
+        setProfileFailed(false);
         setLoading(false);
         return;
       }
       if (loadedFor.current === userId && event !== "USER_UPDATED") return;
       loadedFor.current = userId;
       setTimeout(() => {
-        loadProfile(userId).finally(() => setLoading(false));
+        void loadProfile(userId);
       }, 0);
     });
 
@@ -73,7 +107,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ session, profile, loading, refreshProfile, signOut }}>
+    <AuthContext.Provider value={{ session, profile, loading, profileFailed, refreshProfile, signOut }}>
       {children}
     </AuthContext.Provider>
   );

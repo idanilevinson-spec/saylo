@@ -28,7 +28,9 @@ export default function PremiumGate({ children, featureName, requirePaid = false
   useEffect(() => {
     if (!profile) return;
     const check = requirePaid ? isUserPaidSubscriber(profile.id) : isUserPremium(profile.id);
-    check.then((allowed) => setStatus(allowed ? "ok" : "blocked"));
+    // null: couldn't be checked. The routes behind these pages check again
+    // before anything is spent, so a dropped request doesn't lock the page.
+    check.then((allowed) => setStatus(allowed === false ? "blocked" : "ok"));
   }, [profile, requirePaid]);
 
   if (status === "checking") {

@@ -23,6 +23,14 @@ export async function GET(request: Request) {
     }
   }
 
+  // Google, Apple and the auth service itself come back with the reason in
+  // the address. Without reading it, someone who pressed "cancel" at Google
+  // was told that their email link hadn't worked.
+  if (searchParams.get("error")) {
+    const expired = searchParams.get("error_code") === "otp_expired";
+    return NextResponse.redirect(`${origin}/login?reason=${expired ? "expired" : "oauth"}`);
+  }
+
   // No code, an expired link, or a sign-up link opened in another browser
   // than the one that asked for it (the code only works there). The email is
   // confirmed by then in the last case, so the login page says to sign in.

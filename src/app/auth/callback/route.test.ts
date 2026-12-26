@@ -27,7 +27,15 @@ describe("GET /auth/callback", () => {
   it("sends a link that can't sign in here to the login page with the reason, so it can explain", async () => {
     exchangeCodeForSession.mockResolvedValue({ error: new Error("code verifier missing") });
     expect(location(await call("code=abc&next=/dashboard"))).toBe("https://www.saylolearn.com/login?reason=link");
-    expect(location(await call("error=access_denied&error_code=otp_expired"))).toBe("https://www.saylolearn.com/login?reason=link");
+    expect(location(await call("next=/dashboard"))).toBe("https://www.saylolearn.com/login?reason=link");
+  });
+
+  it("tells an expired email link apart from a Google or Apple sign-in that was cancelled", async () => {
+    expect(location(await call("error=access_denied&error_code=otp_expired"))).toBe("https://www.saylolearn.com/login?reason=expired");
+    expect(location(await call("next=/dashboard&error=access_denied&error_description=user+cancelled"))).toBe(
+      "https://www.saylolearn.com/login?reason=oauth",
+    );
+    expect(exchangeCodeForSession).not.toHaveBeenCalled();
   });
 
   it("never continues off the site", async () => {
