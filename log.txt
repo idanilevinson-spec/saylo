@@ -1,0 +1,122 @@
+
+## public pages
+ok   212 public pages and 215 linked addresses all open
+  slow to answer: none
+ok   public pages checked on an iPhone screen
+  (20 s)
+
+## signup
+ok   nothing lies on the Google button
+ok   pressing Google without the box says why, on the screen
+ok   same from the email button
+ok   ticking clears the message
+ok   mail screen has the already-registered line
+  !! console /login: Failed to load resource: the server responded with a status of 400 (Bad Request) http://127.0.0.1:54321/auth/v1/token?grant_type=password
+ok   unconfirmed account gets a new mail from the login page
+  !! console /login: Failed to load resource: the server responded with a status of 400 (Bad Request) http://127.0.0.1:54321/auth/v1/token?grant_type=password
+ok   a wrong password is still called wrong
+ok   expired link explained
+ok   cancelled Google explained
+ok   inside Instagram: no Google button, a line instead
+  (12 s)
+
+## slow connection
+ok   login keeps an address typed early
+ok   sign-up keeps the address and the tick
+ok   the trial lesson can send a sentence typed early
+ok   login keeps an address typed early
+ok   sign-up keeps the address and the tick
+ok   the trial lesson can send a sentence typed early
+  (38 s)
+
+## first day of an adult
+  !! console /profile/setup: profile setup failed: TypeError: Load failed http://127.0.0.1:3000/_next/static/chunks/3saxfidf-nziz.js
+  !! console /profile/setup: Failed to load resource: the server responded with a status of 409 (Conflict) http://127.0.0.1:54321/rest/v1/profiles
+ok   a dropped connection at setup still opens the trial
+  trial row: [{"status":"trialing","trial_ends_at":null}]
+ok   dashboard fits
+  dashboard: בוקר טוב, adult / כל ההתקדמות שלי ← / 0 / רצף ימים / 0 / XP · שלב 1 / מתחילים בתרגול קצר / איפה אתם באנגלית? אפשר להחליף אחר כך. / A1 / מתחילים / מילים ומשפטים ראשונים / A2 / בסיסי / מבינים משפטים פשוטים / B1 / בינוני / מסתדרים בשיחה, עם טעויות / B2 / בינוני-גבוה / קוראים ומדברים די בחופשיות / מתכוננים לבגרות / תרגול לפי שאלונים, 3, 4 או 5 יח״ל / לא בטוחים מה הרמה? מבחן רמה, כ-10 דקות / בסופו מקבלים רמה לכל מיומנות ומסלול שמתחיל ממנה. אפשר לעצור באמצע ולהמשיך אחר כך. / 3 ימי הניסיון החינמי מתחילים בתרגול הראשון שלכם. בסוף הניסיון ממשיכים לתרגל במנוי, וכל ההתקדמות נשמרת. / כל האזורים / 
+FAIL first day of an adult stopped: locator.click: Timeout 15000ms exceeded.
+Call log:
+  - waiting for getByRole('link', { name: /A2/ }).or(getByRole('button', { name: /A2/ })).first()
+
+  at http://127.0.0.1:3000/dashboard
+  בוקר טוב, adult / כל ההתקדמות שלי ← / 0 / רצף ימים / 0 / XP · שלב 1 / מתחילים בתרגול קצר / איפה אתם באנגלית? אפשר להחליף אחר כך. / A1 / מתחילים / מילים ומשפטים ראשונים / A2 / בסיסי / מבינים משפטים פשוטים / B1 / בינוני / מסתדרים בשיחה, עם טעויות / B2 / בינוני-גבוה / קוראים ומדברים די בחופשיות / מתכוננים לבגרות / תרגול לפי שאלונים, 3, 4 או 5 יח״ל / לא בטוחים מה הרמה? מבחן רמה, כ-10 דקות / בסופו מקבלים רמה לכל מיומנות ומסלול שמתחיל ממנה. אפשר לעצור באמצע ולהמשיך אחר כך. / 3 ימי הניסיון החינמי מתחילים בתרגול הראשון שלכם. בסוף הניסיון ממשיכים לתרגל במנוי, וכל ההתקדמות נשמרת. / כל האזורים / 
+
+## practice
+ok   a whole set can be finished by skipping (10 screens)
+ok   no false promise about the number of mistakes
+ok   going over the mistakes asks again
+ok   answers were saved
+ok   the trial clock started with the first practice
+ok   no connection isn't 'your trial is over'
+ok   all app pages opened
+  (113 s)
+
+## idioms
+ok   another round starts one
+  (14 s)
+
+## reading exam
+ok   the reading exam ends without the AI (3 open questions skipped)
+  (11 s)
+
+## teacher
+ok   two trial conversations offered
+ok   looking at two scenarios spends none
+  chat: לתרחישים / שיחה קולית / סיימו שיחה / That sounds great! What did you like most about it? / I went to the beach yesterday / That sounds great! What did you like most about it? / המורה: That sounds great! What did you like most about it? / שיחת ניסיון 1 מתוך 2 · נשארו 11 הודעות / הקישו על מילה בהודעה 
+ok   message stored
+  !! console /speaking/chat/41e20009-7a65-4b4e-b243-c974a7b3ee4c: Failed to load resource: Connection terminated unexpectedly http://127.0.0.1:3000/api/ai/conversation
+ok   an AI failure gives the text back
+ok   and isn't counted
+  !! console /speaking/chat/41e20009-7a65-4b4e-b243-c974a7b3ee4c: Failed to load resource: the server responded with a status of 502 (Bad Gateway) http://127.0.0.1:3000/api/ai/conversation-score
+ok   a failed summary says so and keeps the conversation
+ok   then the summary comes
+ok   one conversation left
+ok   twelve messages end the trial conversation with the offer
+ok   a tap with none left shows why
+  (34 s)
+
+## bagrut
+ok   the writing survives a reload after all 2 choice questions
+ok   one attempt recorded, not two
+ok   A/3 opens
+  (8 s)
+
+## level test
+ok   the level test can be finished (65 taps)
+  בוקר טוב, tester / כל ההתקדמות שלי ← / 0 / רצף ימים / 0 / XP · שלב 1 / A1 / מתחילים / יחידה 1 מתוך 10 ברמה הזו / נעים להכיר / בסוף היחידה תוכלו להציג את עצמכם, להגיד מאיפה אתם ולשאול מה שלום מישהו. / 0 מתוך 6 הושלמו / אוצר מילים: / Greetings & Small Talk / להתחיל את היחידה / כל המסלול / 3 ימי הניסיון החינמי מתחילים בתרגול הראשון שלכם. בסוף הניסיון ממשיכים לתרגל במנוי, וכל ההתקדמות נשמרת. / כל האזו
+  (43 s)
+
+## after the trial
+ok   goes to the payment screen
+ok   'check again' answers
+ok   a stopped payment is explained
+  (9 s)
+
+## a minor
+ok   a minor without consent reaches only the consent screen
+  (7 s)
+
+## computer
+ok   computer pages opened
+  (17 s)
+
+## small phone
+ok   / fits 320 pixels
+ok   /try fits 320 pixels
+ok   /signup fits 320 pixels
+ok   /login fits 320 pixels
+ok   /pricing fits 320 pixels
+ok   /english-bagrut fits 320 pixels
+ok   /dashboard fits 320 pixels
+ok   /course fits 320 pixels
+ok   /bagrut fits 320 pixels
+ok   /bagrut/B/1 fits 320 pixels
+ok   /speaking fits 320 pixels
+ok   /profile fits 320 pixels
+ok   /progress fits 320 pixels
+ok   /speaking/chat/933dfbde-bda3-47f1-817e-5 fits 320 pixels
+  (26 s)
+
+1 FAILED

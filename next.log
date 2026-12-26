@@ -1,0 +1,36 @@
+▲ Next.js 16.3.3
+- Local:         http://localhost:3000
+- Network:       http://10.1.0.55:3000
+✓ Ready in 103ms
+✓ Running next.config.ts took 30ms
+⚠️  Node.js 20 and below are deprecated and will no longer be supported in future versions of @supabase/supabase-js. Please upgrade to Node.js 22 or later. For more information, visit: https://github.com/orgs/supabase/discussions/45715
+⚠️  Node.js 20 and below are deprecated and will no longer be supported in future versions of @supabase/supabase-js. Please upgrade to Node.js 22 or later. For more information, visit: https://github.com/orgs/supabase/discussions/45715
+⚠️  Node.js 20 and below are deprecated and will no longer be supported in future versions of @supabase/supabase-js. Please upgrade to Node.js 22 or later. For more information, visit: https://github.com/orgs/supabase/discussions/45715
+⚠️  Node.js 20 and below are deprecated and will no longer be supported in future versions of @supabase/supabase-js. Please upgrade to Node.js 22 or later. For more information, visit: https://github.com/orgs/supabase/discussions/45715
+conversation stream failed Error: 400 {"type":"error","error":{"type":"invalid_request_error","message":"stub"}}
+    at ignore-listed frames {
+  status: 400,
+  headers: Headers {
+    'content-type': 'application/json',
+    date: 'Sat, 26 Dec 2026 23:00:02 GMT',
+    connection: 'keep-alive',
+    'keep-alive': 'timeout=5',
+    'transfer-encoding': 'chunked'
+  },
+  requestID: null,
+  workspaceID: null,
+  error: {
+    type: 'error',
+    error: { type: 'invalid_request_error', message: 'stub' }
+  },
+  type: 'invalid_request_error'
+}
+⨯ Error: failed to pipe response
+    at tc (.next/server/chunks/[root-of-the-server]__15bjnu5._.js:1:62241)
+    at async tA (.next/server/chunks/[root-of-the-server]__15bjnu5._.js:3:2498)
+    at async Z (.next/server/chunks/_0vn_750._.js:1:8827)
+    at async J (.next/server/chunks/_0vn_750._.js:1:9720)
+    at async Module.x [as handler] (.next/server/chunks/_0vn_750._.js:1:11777) {
+  [cause]: Error: no reply
+      at Object.start (.next/server/chunks/_0vn_750._.js:1:4948)
+}
