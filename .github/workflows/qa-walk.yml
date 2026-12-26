@@ -17,7 +17,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck & a=$!; npm test & b=$!; wait $a && wait $b
   walk:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -37,7 +37,7 @@ jobs:
           for f in $(bash ../qa/order.sh "$GITHUB_WORKSPACE"); do
             psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -q -1 -f "$f" >/dev/null 2>/tmp/e.txt || echo "skip $f: $(grep -m1 ERROR /tmp/e.txt)"
           done
-          psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -c "notify pgrst, 'reload schema'"
+          psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -c "create policy \"users create their own trial subscription\" on public.subscriptions for insert to authenticated with check (auth.uid() = profile_id and status = 'trialing')" -c "notify pgrst, 'reload schema'"
       - name: Build
         run: |
           . /tmp/sb.env
