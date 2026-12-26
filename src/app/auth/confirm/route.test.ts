@@ -49,13 +49,13 @@ describe("GET /auth/confirm", () => {
   it("sends a failed sign-up link to the login page", async () => {
     verifyOtp.mockResolvedValue({ error: { message: "expired" } });
     const res = await call("token_hash=abc&type=signup");
-    expect(location(res)).toBe("https://www.saylolearn.com/login");
+    expect(location(res)).toBe("https://www.saylolearn.com/login?reason=expired");
   });
 
   it("does nothing without a token or with a type it does not accept", async () => {
     expect(location(await call("type=recovery"))).toBe("https://www.saylolearn.com/reset-password/confirm");
-    expect(location(await call("token_hash=abc&type=magiclink"))).toBe("https://www.saylolearn.com/login");
-    expect(location(await call("token_hash=abc"))).toBe("https://www.saylolearn.com/login");
+    expect(location(await call("token_hash=abc&type=magiclink"))).toBe("https://www.saylolearn.com/login?reason=expired");
+    expect(location(await call("token_hash=abc"))).toBe("https://www.saylolearn.com/login?reason=expired");
     expect(verifyOtp).not.toHaveBeenCalled();
   });
 });

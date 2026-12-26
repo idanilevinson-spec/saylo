@@ -4,16 +4,16 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Play } from "lucide-react";
-import AppleLogo from "@/components/icons/AppleLogo";
-import GoogleLogo from "@/components/icons/GoogleLogo";
 import { Capacitor } from "@capacitor/core";
 import { supabase } from "@/lib/supabase/browserClient";
 import { deriveAgeBand } from "@/lib/auth/ageBand";
 import { TRIAL_DAYS } from "@/lib/subscriptions/plans";
+import { ensureTrialRow } from "@/lib/subscriptions/startTrial";
 import { signInWithOAuthNative } from "@/lib/auth/nativeOAuth";
 import { signupRedirectUrl } from "@/lib/auth/safeNext";
 import PasswordField from "@/components/PasswordField";
-import TermsConsent from "@/components/TermsConsent";
+import SocialSignIn, { SOCIAL_SIGN_IN_FAILED } from "@/components/SocialSignIn";
+import TermsConsent, { TERMS_CHECKBOX_ID } from "@/components/TermsConsent";
 import { TERMS_REQUIRED_MESSAGE, termsConsentMetadata } from "@/lib/legal/consent";
 import { EMAIL_INPUT } from "@/lib/utils/inputProps";
 import { trackStep } from "@/lib/marketing/funnelClient";
@@ -37,6 +37,8 @@ export default function SignupForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [accepted, setAccepted] = useState(false);
+  const [socialError, setSocialError] = useState<string | null>(null);
+  const [termsError, setTermsError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   // Which field the error is about, so that field is marked invalid and
   // read out with the message (null: the error is about the form as a whole).
@@ -68,7 +70,13 @@ export default function SignupForm() {
   function requireAccepted() {
     if (accepted) return true;
     trackStep("signup_terms_blocked");
-    setError(TERMS_REQUIRED_MESSAGE);
+    // The box is at the top of the card and the button pressed can be far
+    // below it (or beside it, with the general error line far below), so the
+    // message stands at the box and the page goes there.
+    setTermsError(TERMS_REQUIRED_MESSAGE);
+    const box = document.getElementById(TERMS_CHECKBOX_ID);
+    box?.focus({ preventScroll: true });
+    box?.scrollIntoView({ block: "center" });
     return false;
   }
 
@@ -134,10 +142,7 @@ export default function SignupForm() {
         return;
       }
 
-      const trialEndsAt = new Date(Date.now() + TRIAL_DAYS * 24 * 60 * 60 * 1000).toISOString();
-      await supabase
-        .from("subscriptions")
-        .insert({ profile_id: data.user.id, status: "trialing", trial_ends_at: trialEndsAt });
+      await ensureTrialRow(data.user.id);
 
       // Tells the admins' phones about the new signup; never blocks the learner.
       void fetch("/api/notify/new-signup", { method: "POST", keepalive: true }).catch(() => undefined);
@@ -154,33 +159,35 @@ export default function SignupForm() {
   // See LoginForm.tsx — native avoids the multi-hop redirect chain (and the
   // white flash it produced) via a modal browser + deep-link return instead.
   async function handleGoogleSignup() {
-    setError(null);
+    setSocialError(null);
     if (!requireAccepted()) return;
     trackStep("signup_submit", "google");
     if (Capacitor.isNativePlatform()) {
       if (await signInWithOAuthNative("google")) router.push("/dashboard");
       return;
     }
-    await supabase.auth.signInWithOAuth({
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: `${window.location.origin}/auth/callback?next=/dashboard` },
     });
+    if (oauthError) setSocialError(SOCIAL_SIGN_IN_FAILED);
   }
 
   // See LoginForm.tsx — same App Store Review Guideline 4.8 requirement
   // applies here too.
   async function handleAppleSignup() {
-    setError(null);
+    setSocialError(null);
     if (!requireAccepted()) return;
     trackStep("signup_submit", "apple");
     if (Capacitor.isNativePlatform()) {
       if (await signInWithOAuthNative("apple")) router.push("/dashboard");
       return;
     }
-    await supabase.auth.signInWithOAuth({
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
       provider: "apple",
       options: { redirectTo: `${window.location.origin}/auth/callback?next=/dashboard` },
     });
+    if (oauthError) setSocialError(SOCIAL_SIGN_IN_FAILED);
   }
 
   if (awaitingConfirmation) {
@@ -190,6 +197,16 @@ export default function SignupForm() {
         <p className="mt-3 text-muted">
           שלחנו קישור אישור לכתובת <span dir="ltr" className="inline-block">{email}</span>. לחצו עליו כדי
           להשלים את ההרשמה. אם המייל לא הגיע, בדקו גם בתיקיית הספאם.
+        </p>
+        {/* The auth service sends nothing to an address that already has an
+            account, and answers as if it did. Said to everyone here, so the
+            page never tells a stranger whether an address is registered. */}
+        <p className="mt-2 text-sm text-muted">
+          כבר נרשמתם פעם עם הכתובת הזו, גם דרך Google או Apple? אז לא יישלח מייל נוסף. פשוט התחברו, ואם שכחתם את הסיסמה,{" "}
+          <Link href="/reset-password" className="text-primary underline underline-offset-2">
+            בחרו סיסמה חדשה
+          </Link>
+          .
         </p>
         <p className="mt-2 text-sm text-muted">אחרי שאישרתם, חזרו לכאן והתחברו עם האימייל והסיסמה שבחרתם.</p>
 
@@ -232,8 +249,6 @@ export default function SignupForm() {
 
   const inputClass =
     "w-full px-4 py-2.5 rounded-lg border border-card-border bg-background focus:outline-none focus:ring-2 focus:ring-primary/40";
-  const socialClass =
-    "game-press flex items-center justify-center gap-2 w-full min-h-12 px-4 rounded-lg border border-card-border bg-background font-bold hover:bg-background-2 transition-[background-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2";
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-12 sm:py-16 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:items-start">
@@ -271,15 +286,18 @@ export default function SignupForm() {
           <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 rounded-t-lg bg-primary" />
 
           {/* Consent first: it applies to every way of signing up below. */}
-          <TermsConsent checked={accepted} onChange={setAccepted} />
+          <TermsConsent
+            checked={accepted}
+            onChange={(value) => {
+              setAccepted(value);
+              if (value) setTermsError(null);
+            }}
+            error={termsError}
+          />
 
-          <div className="mt-5 space-y-2.5">
-            <button type="button" onClick={handleGoogleSignup} className={socialClass}>
-              <GoogleLogo /> המשך עם Google
-            </button>
-            <button type="button" onClick={handleAppleSignup} className={socialClass}>
-              <AppleLogo size={22} /> המשך עם Apple
-            </button>
+          <div className="mt-5">
+            <SocialSignIn onGoogle={handleGoogleSignup} onApple={handleAppleSignup} />
+            {socialError && <p role="alert" className="mt-2.5 text-sm text-danger">{socialError}</p>}
           </div>
 
           <div className="my-5 flex items-center gap-3">

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Sparkles } from "lucide-react";
 import { supabase } from "@/lib/supabase/browserClient";
 import { useAuth } from "@/context/AuthProvider";
+import { DAILY_CONVERSATION_LIMIT } from "@/lib/legal/siteInfo";
 import { isUserPaidSubscriber } from "@/lib/subscriptions/subscriptionService";
 import {
   TRIAL_TEACHER_CONVERSATIONS,
@@ -81,7 +82,7 @@ export function TrialTeacherUpsell({ conversationEnded = false }: { conversation
       </p>
       <p className="mt-1 text-sm text-muted">
         {conversationEnded ? "אפשר לסיים את השיחה ולקבל את הסיכום שלה. " : ""}
-        במנוי אפשר לדבר עם המורה בלי הגבלה, בכתב ובקול, עם תיקונים, זיכרון משיחה לשיחה וסיכום בסוף כל שיחה.
+        במנוי אפשר לפתוח עד {DAILY_CONVERSATION_LIMIT} שיחות חדשות ביום, בכתב ובקול, עם תיקונים, זיכרון משיחה לשיחה וסיכום בסוף כל שיחה.
       </p>
       <Link
         href="/pricing"
