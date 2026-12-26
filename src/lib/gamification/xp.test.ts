@@ -1,11 +1,50 @@
-import { describe, it, expect, vi } from "vitest";
+import { beforeEach, describe, it, expect, vi } from "vitest";
 
 // levelForXp is pure, but this module also exports awardXp which imports
 // the browser Supabase client at module scope — mock it so importing the
 // file for the pure function doesn't require real Supabase env vars.
-vi.mock("@/lib/supabase/browserClient", () => ({ supabase: {} }));
+const { insert, maybeSingle, upsert } = vi.hoisted(() => ({ insert: vi.fn(), maybeSingle: vi.fn(), upsert: vi.fn() }));
+vi.mock("@/lib/supabase/browserClient", () => ({
+  supabase: {
+    from: () => {
+      const chain = { insert, upsert, select: () => chain, eq: () => chain, maybeSingle };
+      return chain;
+    },
+  },
+}));
 
-import { levelForXp } from "./xp";
+import { awardXp, levelForXp, XpEventNotSaved } from "./xp";
+
+describe("awardXp", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    insert.mockResolvedValue({ error: null });
+    upsert.mockResolvedValue({ error: null });
+  });
+
+  it("adds to the running total", async () => {
+    maybeSingle.mockResolvedValue({ data: { total_xp: 640 }, error: null });
+    expect((await awardXp("p", "exercise_correct", 10)).totalXp).toBe(650);
+    expect(upsert.mock.calls[0][0]).toMatchObject({ total_xp: 650 });
+  });
+
+  it("starts from 0 only when there really is no row yet", async () => {
+    maybeSingle.mockResolvedValue({ data: null, error: null });
+    expect((await awardXp("p", "exercise_correct", 10)).totalXp).toBe(10);
+  });
+
+  it("never writes over a total it couldn't read", async () => {
+    maybeSingle.mockResolvedValue({ data: null, error: { message: "Failed to fetch" } });
+    await expect(awardXp("p", "exercise_correct", 10)).rejects.toThrow();
+    expect(upsert).not.toHaveBeenCalled();
+  });
+
+  it("says when the event itself wasn't stored, so it can be tried again", async () => {
+    insert.mockResolvedValue({ error: { message: "Failed to fetch" } });
+    maybeSingle.mockResolvedValue({ data: { total_xp: 640 }, error: null });
+    await expect(awardXp("p", "course_check:a1-1", 30)).rejects.toBeInstanceOf(XpEventNotSaved);
+  });
+});
 
 describe("levelForXp", () => {
   it("starts at level 1 with 0 XP", () => {

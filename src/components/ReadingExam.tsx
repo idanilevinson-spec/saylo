@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Timer, ChevronDown, ChevronUp, MessageSquareText, CheckCircle2, XCircle, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/context/AuthProvider";
@@ -83,6 +83,9 @@ export default function ReadingExam({ text, exercises, openQuestions, vocabByWor
   const [phase, setPhase] = useState<Phase>("intro");
   const [stepIndex, setStepIndex] = useState(0);
   const [answeredThisStep, setAnsweredThisStep] = useState(false);
+  // The question on the screen, for an AI check that comes back after the
+  // learner has skipped on: it belongs to its own question, not to this one.
+  const stepRef = useRef(0);
   // What the top bar's segments show: right/wrong for MCQs, "done" for
   // open questions (graded 0–100 by AI, not right/wrong).
   const [stepResults, setStepResults] = useState<Record<number, RoundResult>>({});
@@ -156,6 +159,7 @@ export default function ReadingExam({ text, exercises, openQuestions, vocabByWor
     setTimedMode(timed);
     setTimeLeft(totalSeconds);
     setStepIndex(0);
+    stepRef.current = 0;
     setPhase("exam");
   }
 
@@ -176,6 +180,7 @@ export default function ReadingExam({ text, exercises, openQuestions, vocabByWor
     setAnsweredThisStep(false);
     setLastCorrect(null);
     setStepIndex(mcqCount);
+    stepRef.current = mcqCount;
     setPhase("exam");
   }
 
@@ -202,6 +207,7 @@ export default function ReadingExam({ text, exercises, openQuestions, vocabByWor
     setAnsweredThisStep(false);
     setLastCorrect(null);
     const next = stepIndex + 1;
+    stepRef.current = next;
     if (next >= totalSteps) {
       finishExam();
     } else {
@@ -365,7 +371,7 @@ export default function ReadingExam({ text, exercises, openQuestions, vocabByWor
             ))}
           </div>
         )}
-        {openCount > openOutcomes.length && (!unit || includeOpen) && (
+        {openCount > openOutcomes.length && (!unit || includeOpen) && timedMode && timeLeft <= 0 && (
           <p className="mt-4 text-sm text-muted">הזמן נגמר לפני שהספקתם לענות על כל השאלות הפתוחות. זה קורה, ובפעם הבאה כבר תדעו כמה זמן לתת לכל שאלה.</p>
         )}
 
@@ -523,10 +529,22 @@ export default function ReadingExam({ text, exercises, openQuestions, vocabByWor
                 questionEn={currentOpenQuestion.question_en}
                 onGraded={(r) => {
                   setOpenOutcomesById((prev) => ({ ...prev, [currentOpenQuestion.id]: r }));
-                  setAnsweredThisStep(true);
+                  if (stepRef.current === stepIndex) setAnsweredThisStep(true);
                   markStep("done");
                 }}
               />
+              {!answeredThisStep && (
+                // The answer is checked by the AI, which can fail, reach its
+                // daily limit or be declined. None of those may keep someone
+                // from the end of the exam and their score.
+                <button
+                  type="button"
+                  onClick={nextStep}
+                  className="mt-3 w-full min-h-11 px-4 rounded-lg text-sm text-muted font-medium hover:text-foreground hover:bg-background-2 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                >
+                  {stepIndex + 1 < totalSteps ? "לדלג על השאלה הזו" : "לדלג ולסיים"}
+                </button>
+              )}
               {answeredThisStep && (
                 <motion.button
                   initial={{ opacity: 0, y: 8 }}

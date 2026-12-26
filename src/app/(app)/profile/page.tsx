@@ -7,6 +7,7 @@ import { CreditCard, FileText } from "lucide-react";
 import { useAuth } from "@/context/AuthProvider";
 import { AGE_BAND_LABELS } from "@/lib/auth/ageBand";
 import { supabase } from "@/lib/supabase/browserClient";
+import { liveStreak } from "@/lib/gamification/streakRules";
 import type { BillingDocument, Subscription } from "@/types/database";
 import MotionLink from "@/components/MotionLink";
 import PushSubscribeButton from "@/components/PushSubscribeButton";
@@ -108,12 +109,12 @@ export default function ProfilePage() {
     if (!profile) return;
     Promise.all([
       supabase.from("user_xp").select("total_xp, current_level").eq("profile_id", profile.id).maybeSingle(),
-      supabase.from("streaks").select("current_streak").eq("profile_id", profile.id).maybeSingle(),
+      supabase.from("streaks").select("current_streak, last_active_date, freeze_count").eq("profile_id", profile.id).maybeSingle(),
     ]).then(([xpRes, streakRes]) => {
       setStats({
         totalXp: xpRes.data?.total_xp ?? 0,
         level: xpRes.data?.current_level ?? 1,
-        currentStreak: streakRes.data?.current_streak ?? 0,
+        currentStreak: liveStreak(streakRes.data),
       });
     });
   }, [profile]);

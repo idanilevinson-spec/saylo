@@ -13,12 +13,18 @@ import IconBadge from "@/components/IconBadge";
 import MotionLink from "@/components/MotionLink";
 import EnglishText from "@/components/EnglishText";
 import { GameCompletionScore } from "@/components/games/GameMoments";
+import { withReplay } from "@/components/games/GameResults";
+import { useRevealNext } from "@/lib/a11y/useRevealNext";
 import type { CefrLevel, IdiomPhrasalVerb } from "@/types/database";
 
 import { EASE_OUT } from "@/lib/motion/easing";
 const ROUND_SIZE = 10;
 
-export default function IdiomsPracticePage() {
+// "Another round" linked to this same page, which keeps the finished screen
+// (see withReplay): it needs a fresh start instead.
+export default withReplay(IdiomsPracticePage);
+
+function IdiomsPracticePage({ onReplay }: { onReplay: () => void }) {
   const { profile, loading } = useAuth();
   const [questions, setQuestions] = useState<IdiomQuizQuestion[] | null>(null);
   const [index, setIndex] = useState(0);
@@ -29,6 +35,9 @@ export default function IdiomsPracticePage() {
   const [finished, setFinished] = useState(false);
   const correctCountRef = useRef(0);
   const xpAwardedRef = useRef(0);
+  const saves = useRef<Promise<void>[]>([]);
+  const nextRef = useRef<HTMLButtonElement>(null);
+  useRevealNext(wasCorrect === false, nextRef);
 
   useEffect(() => {
     if (!profile) return;
@@ -42,7 +51,7 @@ export default function IdiomsPracticePage() {
     );
   }, [profile]);
 
-  async function submitAnswer(selectedIndex: number) {
+  function submitAnswer(selectedIndex: number) {
     if (!profile || !questions || locked) return;
     setLocked(true);
     setSelected(selectedIndex);
@@ -56,28 +65,46 @@ export default function IdiomsPracticePage() {
     } else {
       playIncorrectSound();
     }
-    const res = await recordIdiomAnswer(profile.id, isCorrect);
-    xpAwardedRef.current += res.xpAwarded;
-
-    setTimeout(async () => {
-      if (index + 1 >= questions.length) {
-        await supabase.from("vocabulary_game_sessions").insert({
-          profile_id: profile.id,
-          game_type: "idioms",
-          total_questions: questions.length,
-          correct_count: correctCountRef.current,
-          xp_awarded: xpAwardedRef.current,
-        });
-        playCompleteSound();
-        setFinished(true);
-      } else {
-        setIndex((i) => i + 1);
-        setSelected(null);
-        setLocked(false);
-        setWasCorrect(null);
-      }
-    }, 1400);
+    // Saved in the background, in order: the learner never waits for it.
+    saves.current.push(
+      recordIdiomAnswer(profile.id, isCorrect)
+        .then((res) => {
+          xpAwardedRef.current += res.xpAwarded;
+        })
+        .catch(() => undefined),
+    );
   }
+
+  function goNext() {
+    if (!profile || !questions) return;
+    if (index + 1 < questions.length) {
+      setIndex((i) => i + 1);
+      setSelected(null);
+      setLocked(false);
+      setWasCorrect(null);
+      return;
+    }
+    playCompleteSound();
+    setFinished(true);
+    void Promise.all(saves.current).then(() =>
+      supabase.from("vocabulary_game_sessions").insert({
+        profile_id: profile.id,
+        game_type: "idioms",
+        total_questions: questions.length,
+        correct_count: correctCountRef.current,
+        xp_awarded: xpAwardedRef.current,
+      }),
+    );
+  }
+
+  // A right answer moves on by itself. A wrong one waits for the learner: the
+  // right phrase and its example used to vanish before they could be read.
+  useEffect(() => {
+    if (wasCorrect !== true) return;
+    const timer = setTimeout(goNext, 1400);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wasCorrect]);
 
   if (loading || questions === null) {
     return <div className="max-w-xl mx-auto px-4 py-24 text-center text-muted">טוען...</div>;
@@ -102,14 +129,15 @@ export default function IdiomsPracticePage() {
         <GameCompletionScore>{accuracy}%</GameCompletionScore>
         <p className="mt-2 text-muted">{correctCount} מתוך {questions.length} נכונות</p>
         <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
-          <MotionLink
+          <motion.button
+            type="button"
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.97 }}
-            href="/idioms/practice"
+            onClick={onReplay}
             className="px-6 py-3 rounded-lg bg-primary text-primary-ink font-medium hover:bg-primary-hover transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
           >
             עוד סיבוב
-          </MotionLink>
+          </motion.button>
           <MotionLink
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.97 }}
@@ -186,6 +214,16 @@ export default function IdiomsPracticePage() {
               <EnglishText as="p" className="mt-1 text-sm text-muted">
                 {item.exampleEn}
               </EnglishText>
+              {!wasCorrect && (
+                <button
+                  ref={nextRef}
+                  type="button"
+                  onClick={goNext}
+                  className="mt-4 w-full min-h-12 px-4 rounded-lg bg-primary text-primary-ink font-bold hover:bg-primary-hover transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                >
+                  {index + 1 < questions.length ? "לביטוי הבא" : "לסיום"}
+                </button>
+              )}
             </div>
           )}
         </motion.div>

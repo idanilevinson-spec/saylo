@@ -111,6 +111,10 @@ export default async function PracticePage({ params, searchParams }: PageProps) 
       {/* The way back to the course unit, when this set is one of its steps. */}
       <CourseReturnBar stepPath={backHref} />
       <ExercisePlayer
+        // Going over the mistakes can start on the very question that is on
+        // the screen (the last one): a new key asks it again instead of
+        // keeping its answer.
+        key={`${exercise.id}:${retry}`}
         exercise={exercise}
         nextHref={nextHref}
         backHref={backHref}

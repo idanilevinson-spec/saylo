@@ -11,6 +11,7 @@ import { playCorrectSound, playIncorrectSound, playCompleteSound, playLevelUpSou
 import { supabase } from "@/lib/supabase/browserClient";
 import { shuffle } from "@/lib/utils/shuffle";
 import { awardXp } from "@/lib/gamification/xp";
+import { runSerially } from "@/lib/gamification/answerTail";
 import PracticeGate from "@/components/PracticeGate";
 import IconBadge from "@/components/IconBadge";
 import EnglishText from "@/components/EnglishText";
@@ -204,7 +205,7 @@ function WordCatchPage({ onReplay }: { onReplay: () => void }) {
         scoreRef.current += POINTS_PER_CATCH * (waveIndex + 1);
         setScore(scoreRef.current);
         if (streakRef.current >= STREAK_BONUS_THRESHOLD) {
-          await awardXp(profile.id, "vocab_game_catch_streak", STREAK_BONUS_XP);
+          await runSerially(() => awardXp(profile.id, "vocab_game_catch_streak", STREAK_BONUS_XP)).catch(() => undefined);
           xpAwardedRef.current += STREAK_BONUS_XP;
           setStreakBonus((b) => b + STREAK_BONUS_XP);
         }
@@ -213,8 +214,9 @@ function WordCatchPage({ onReplay }: { onReplay: () => void }) {
         streakRef.current = 0;
         setMissed((m) => [...m, { headword: item.headword, translationHe: item.translationHe }]);
       }
-      const res = await recordGameAnswer(profile.id, item.vocabularyItemId, isCorrect, "vocab_game_catch");
-      xpAwardedRef.current += res.xpAwarded;
+      // A save that fails (a moment without signal) must not stop the round.
+      const res = await recordGameAnswer(profile.id, item.vocabularyItemId, isCorrect, "vocab_game_catch").catch(() => null);
+      xpAwardedRef.current += res?.xpAwarded ?? 0;
 
       function advanceTo(nextIdx: number) {
         roundResolvedRef.current = false;

@@ -93,7 +93,7 @@ function DailyChallengePage({ onReplay }: { onReplay: () => void }) {
       xp_awarded: alreadyDoneToday ? 0 : COMPLETION_BONUS_XP,
     });
     if (!alreadyDoneToday) {
-      await runSerially(() => awardXp(profile.id, "vocab_game_daily_bonus", COMPLETION_BONUS_XP));
+      await runSerially(() => awardXp(profile.id, "vocab_game_daily_bonus", COMPLETION_BONUS_XP)).catch(() => undefined);
     }
     playCompleteSound();
     setFinished(true);
