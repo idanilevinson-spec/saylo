@@ -28,6 +28,12 @@ export default function PracticeGate({ children }: { children: ReactNode }) {
     if (!profile) return;
     (async () => {
       const allowed = profile.is_admin || (await isUserPremium(profile.id));
+      // Couldn't be checked (no signal). The proxy let this page load, so the
+      // learner goes on, and the next question checks again.
+      if (allowed === null) {
+        setStatus("ok");
+        return;
+      }
       const access = allowed ? "ok" : "blocked";
       rememberPracticeAccess(profile.id, access);
       setStatus(access);

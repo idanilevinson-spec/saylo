@@ -2,6 +2,8 @@
 // the "use client" module: a client module's plain exports reach the server
 // as references, not values.
 
+import { IN_APP_BROWSER_UA } from "@/lib/site/inAppBrowser";
+
 const APP_INTRO_SEEN_KEY = "saylo-intro-seen";
 
 // Pages reached from an email or used to run the site, where a visitor came
@@ -22,7 +24,7 @@ const BOT_UA = "bot|crawl|spider|slurp|lighthouse|headless|facebookexternalhit|w
 // Instagram and Facebook often send no referrer from their own browsers).
 const SOCIAL_PARAM = "[?&](utm_[a-z]+|fbclid|ttclid|gclid)=";
 const SOCIAL_REFERRER = "^https?://([a-z0-9-]+\\\\.)*(tiktok\\\\.com|instagram\\\\.com|facebook\\\\.com|fb\\\\.com|fb\\\\.me)(/|$)";
-const SOCIAL_UA = "musical_ly|bytedancewebview|tiktok|instagram|fban|fbav|fb_iab";
+const SOCIAL_UA = IN_APP_BROWSER_UA;
 
 // Plays once per visit: once per launch in the iOS app, once per browser
 // session on the website (moving between pages never replays it), or

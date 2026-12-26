@@ -145,7 +145,9 @@ export default function DashboardPage() {
     if (!profile) return;
     const startOfToday = new Date();
     startOfToday.setHours(0, 0, 0, 0);
-    Promise.all([
+    let cancelled = false;
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    const load = (attempt: number): Promise<void> => Promise.all([
       supabase.from("user_xp").select("total_xp, current_level").eq("profile_id", profile.id).maybeSingle(),
       supabase.from("streaks").select("current_streak, freeze_count").eq("profile_id", profile.id).maybeSingle(),
       supabase.from("subscriptions").select("*").eq("profile_id", profile.id).maybeSingle(),
@@ -161,6 +163,13 @@ export default function DashboardPage() {
         .eq("status", "completed")
         .limit(1),
     ]).then(([xpRes, streakRes, subRes, todayXpRes, placementRes]) => {
+      if (cancelled) return;
+      // A failed read isn't "0 points, no streak, no subscription". Try again
+      // in a moment, and leave the page's loading state until it works.
+      if ([xpRes, streakRes, subRes, todayXpRes, placementRes].some((r) => r.error)) {
+        if (attempt < 3) retry = setTimeout(() => void load(attempt + 1), 2000 * attempt);
+        return;
+      }
       setStats({
         totalXp: xpRes.data?.total_xp ?? 0,
         level: xpRes.data?.current_level ?? 1,
@@ -171,6 +180,11 @@ export default function DashboardPage() {
       setSubscription(subRes.data ?? null);
       setPlacementDone((placementRes.data?.length ?? 0) > 0);
     });
+    void load(1);
+    return () => {
+      cancelled = true;
+      clearTimeout(retry);
+    };
   }, [profile]);
 
   useEffect(() => {
