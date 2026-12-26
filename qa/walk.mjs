@@ -29,7 +29,7 @@ async function open(browser = wk, opts = {}) {
 const quiet = (page) => page.addInitScript(() => { try { localStorage.setItem("saylo-cookie-notice-ack", "1"); } catch {} });
 const shot = (page, n) => page.screenshot({ path: `out/${n}.png` }).catch(() => {});
 const wide = (page) => page.evaluate(() => { const w = document.documentElement.clientWidth; return document.documentElement.scrollWidth > w + 1 ? [...document.querySelectorAll("body *")].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.left < -2 || r.right > w + 2); }).slice(0, 3).map((e) => e.tagName + "." + String(e.className).slice(0, 60)).join(" | ") || "yes" : ""; });
-async function login(page, email) { await page.goto(`${B}/login`); await page.fill("#login-email", email); await page.fill("#login-password", "secret12"); await page.getByRole("button", { name: "התחברות", exact: true }).click(); await page.waitForURL((u) => !u.pathname.startsWith("/login")); await page.waitForLoadState("networkidle").catch(() => {}); }
+async function login(page, email) { await page.goto(`${B}/login`); await page.waitForLoadState("networkidle").catch(() => {}); await page.fill("#login-email", email); await page.fill("#login-password", "secret12"); await page.getByRole("button", { name: "התחברות", exact: true }).click(); await page.waitForURL((u) => !u.pathname.startsWith("/login")); await page.waitForLoadState("networkidle").catch(() => {}); }
 const text = (page) => page.evaluate(() => document.querySelector("main").innerText);
 async function part(name, fn) { out(`\n## ${name}`); const t0 = Date.now(); try { await Promise.race([fn(), new Promise((_, no) => setTimeout(() => no(new Error('part took over 170 s')), 170000).unref())]); out(`  (${Math.round((Date.now() - t0) / 1000)} s)`); } catch (e) { bad++; out(`FAIL ${name} stopped: ${String(e.message).slice(0, 400)}`); if (globalThis.cur) { await shot(cur, `fail-${name.replace(/\W+/g, "-")}`); out("  at " + cur.url() + "\n  " + (await text(cur).catch(() => "")).replace(/\n+/g, " / ").slice(0, 700)); } } }
 const only = process.env.ONLY;
@@ -80,6 +80,17 @@ await part("signup", async () => {
 });
 
 let adult;
+await part("slow connection", async () => {
+  // The page's code arrives three seconds after the page itself.
+  const slow = async (page) => page.route("**/_next/static/chunks/**/*.js*", async (r) => { await new Promise((d) => setTimeout(d, 3000)); await r.continue().catch(() => {}); });
+  for (const go of [wk, cr]) {
+    let page = (globalThis.cur = await open(go)); await quiet(page); await slow(page);
+    await page.goto(`${B}/login`, { waitUntil: "commit" }); await page.locator("#login-email").fill("early@example.com"); await page.waitForTimeout(6000); await page.fill("#login-password", "x1"); ok("login keeps an address typed early", (await page.inputValue("#login-email")) === "early@example.com", await page.inputValue("#login-email"));
+    await page.goto(`${B}/signup`, { waitUntil: "commit" }); await page.locator("#signup-email").fill("early@example.com"); await page.locator("#terms-consent").check({ force: true }); await page.waitForTimeout(6000); await page.fill("#signup-password", "abcdef12"); ok("sign-up keeps the address and the tick", (await page.inputValue("#signup-email")) === "early@example.com" && (await page.locator("#terms-consent").isChecked()));
+    await page.goto(`${B}/try`, { waitUntil: "commit" }); await page.locator("input.fm-input").fill("Yesterday I go to the beach"); await page.waitForTimeout(6000); ok("the trial lesson can send a sentence typed early", await page.getByRole("button", { name: "לשלוח למורה" }).isEnabled());
+  }
+});
+
 await part("first day of an adult", async () => {
   adult = await user("adult", { profile: false });
   const page = (globalThis.cur = await open()); await quiet(page);

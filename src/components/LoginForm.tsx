@@ -6,6 +6,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { Capacitor } from "@capacitor/core";
 import { supabase } from "@/lib/supabase/browserClient";
+import { useTypedEarly } from "@/lib/forms/useTypedEarly";
 import { signInWithOAuthNative } from "@/lib/auth/nativeOAuth";
 import PasswordField from "@/components/PasswordField";
 import SocialSignIn, { SOCIAL_SIGN_IN_FAILED } from "@/components/SocialSignIn";
@@ -26,6 +27,7 @@ export default function LoginForm() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  useTypedEarly({ "login-email": setEmail, "login-password": setPassword });
   const [error, setError] = useState<string | null>(null);
   // Which field the error is about; "both" for a wrong email/password pair,
   // where the server can't say which one is wrong.

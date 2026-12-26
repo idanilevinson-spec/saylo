@@ -7,6 +7,7 @@ import { useAuth } from "@/context/AuthProvider";
 import EnglishText from "@/components/EnglishText";
 import { playCompleteSound, playCorrectSound, playIncorrectSound } from "@/lib/sound/effects";
 import { trackStep } from "@/lib/marketing/funnelClient";
+import { useTypedEarly } from "@/lib/forms/useTypedEarly";
 import {
   FIRST_SENTENCE_MAX_LENGTH,
   FIRST_SENTENCE_QUESTION,
@@ -37,6 +38,9 @@ export default function FirstMinute() {
   const id = useId();
   const [step, setStep] = useState<Step>("ask");
   const [input, setInput] = useState("");
+  // Without this a sentence typed on a slow phone stood in the box with the
+  // send button switched off.
+  useTypedEarly({ [`${id}-input`]: setInput });
   const [said, setSaid] = useState("");
   const [result, setResult] = useState<FirstSentenceResult | null>(null);
   const [note, setNote] = useState<string | null>(null);
