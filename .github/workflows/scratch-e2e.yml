@@ -13,7 +13,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { label: live, ref: main }
           - { label: fix, ref: feat/practice-before-level-test }
     env:
       SUPABASE_SERVICE_ROLE_KEY: ci-placeholder
