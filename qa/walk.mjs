@@ -214,7 +214,7 @@ await part("small phone", async () => {
   const u = await user("small"); await login(page, u.email);
   for (const p of ["/dashboard", "/course", "/bagrut", "/bagrut/B/1", "/speaking", "/profile", "/progress"]) await look(p);
   const [c] = await db("conversations", { method: "POST", body: JSON.stringify({ profile_id: u.id, status: "active" }) });
-  await look(`/speaking/chat/${c.id}`); await shot(page, "small-chat");
+  await page.goto(`${B}/speaking/chat/${c.id}`); await page.getByRole("button", { name: "מאשרים שיתוף והמשך" }).click(); await page.getByRole("button", { name: "שליחה", exact: true }).waitFor(); await page.waitForTimeout(1500); await shot(page, "small-chat"); const w = (await wide(page)) || (await out1(page)); ok("the send button is whole on 320 pixels", !w, w);
 });
 
 out(`\n${bad ? bad + " FAILED" : "ALL OK"}`); await wk.close(); await cr.close();
