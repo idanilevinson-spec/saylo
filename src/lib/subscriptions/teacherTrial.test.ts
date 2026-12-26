@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { trialTeacherConversationIds } from "./teacherTrial";
+import { trialAllows, trialTeacherConversationIds } from "./teacherTrial";
 
 function client(sub: object | null, conversationIds: string[]) {
   return {
@@ -36,5 +36,14 @@ describe("trialTeacherConversationIds", () => {
 
   it("is empty, not null, for a trial that hasn't started a conversation yet", async () => {
     expect(await trialTeacherConversationIds(client({ status: "trialing", trial_ends_at: future }, []), "p")).toEqual([]);
+  });
+});
+
+describe("trialAllows", () => {
+  it("opens new conversations until two were used, and always the used ones", () => {
+    expect(trialAllows([], "new")).toBe(true);
+    expect(trialAllows(["c1"], "new")).toBe(true);
+    expect(trialAllows(["c1", "c2"], "c1")).toBe(true);
+    expect(trialAllows(["c1", "c2"], "new")).toBe(false);
   });
 });

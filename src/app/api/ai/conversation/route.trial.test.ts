@@ -2,11 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // The trial taste of the teacher, enforced by the conversation route: the
 // first two conversations, twelve learner messages each.
-const { getUser, from, isPaidServer, trialIds, create } = vi.hoisted(() => ({
+const { getUser, from, isPaidServer, trialIds, deleted, create } = vi.hoisted(() => ({
   getUser: vi.fn(),
   from: vi.fn(),
   isPaidServer: vi.fn(),
   trialIds: vi.fn(),
+  deleted: vi.fn(),
   create: vi.fn(),
 }));
 
@@ -44,7 +45,9 @@ beforeEach(() => {
       gte: () => Promise.resolve({ count: 0 }),
       limit: () => chain,
       order: () => (table === "conversation_messages" ? Promise.resolve({ data: priorMessages }) : chain),
-      insert: () => Promise.resolve({ error: null }),
+      // The learner's message asks for its id back; the reply doesn't.
+      insert: () => Object.assign(Promise.resolve({ error: null }), { select: () => ({ single: async () => ({ data: { id: "m1" } }) }) }),
+      delete: () => ({ eq: deleted }),
       maybeSingle: async () => {
         if (table === "profiles") return { data: { age_band: "adult", parental_consent_status: "not_required" } };
         if (table === "conversations") return { data: { id: "c1", status: "active", conversation_scenarios: null } };
@@ -86,5 +89,20 @@ describe("POST /api/ai/conversation during the free trial", () => {
     const res = await POST(request("c1"));
     expect(res.status).toBe(200);
     expect(create).toHaveBeenCalledTimes(1);
+    expect(deleted).not.toHaveBeenCalled();
+  });
+
+  it("opens a new conversation while one of the two is left", async () => {
+    trialIds.mockResolvedValue(["c0"]);
+    expect((await POST(request("c1"))).status).toBe(200);
+  });
+
+  it("takes the message back out when the AI gives no answer, so it isn't spent", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    trialIds.mockResolvedValue(["c1"]);
+    create.mockRejectedValue(new Error("overloaded"));
+    const res = await POST(request("c1"));
+    expect(res.status).toBe(502);
+    expect(deleted).toHaveBeenCalledWith("id", "m1");
   });
 });

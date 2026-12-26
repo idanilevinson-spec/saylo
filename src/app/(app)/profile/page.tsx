@@ -450,7 +450,7 @@ export default function ProfilePage() {
             </p>
             {subscription?.status === "active" && subscription.billing_provider === "apple" && (
               <p className="text-sm">
-                מחיקת החשבון <strong>לא מבטלת</strong> את המנוי ב־App Store, וההחיוב ימשיך. בטלו אותו קודם{" "}
+                מחיקת החשבון <strong>לא מבטלת</strong> את המנוי ב־App Store, והחיוב ימשיך. בטלו אותו קודם{" "}
                 <a
                   href="https://apps.apple.com/account/subscriptions"
                   target="_blank"

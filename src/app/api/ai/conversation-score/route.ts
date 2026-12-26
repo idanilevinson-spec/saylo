@@ -6,7 +6,7 @@ import { buildConversationScoringPrompt, type TranscriptTurn } from "@/lib/ai/pr
 import { logAiUsage } from "@/lib/ai/usageLog";
 import { setSkillLevelFromScore } from "@/lib/assessment/skillLevel";
 import { isPaidServer } from "@/lib/subscriptions/requirePremium";
-import { TRIAL_TEACHER_LIMIT_ERROR, trialTeacherConversationIds } from "@/lib/subscriptions/teacherTrial";
+import { TRIAL_TEACHER_LIMIT_ERROR, trialAllows, trialTeacherConversationIds } from "@/lib/subscriptions/teacherTrial";
 import { reportAiParseFailure } from "@/lib/ai/reportParseFailure";
 import type { ConversationFeedback } from "@/types/database";
 import { AI_CONSENT_REQUIRED_ERROR, hasAiConsent } from "@/lib/ai/consent";
@@ -42,7 +42,7 @@ export async function POST(request: Request) {
 
   const { conversationId } = (await request.json()) as { conversationId?: string };
   if (!conversationId) return NextResponse.json({ error: "missing conversationId" }, { status: 400 });
-  if (trialConversations && !trialConversations.includes(conversationId)) {
+  if (trialConversations && !trialAllows(trialConversations, conversationId)) {
     return NextResponse.json({ error: TRIAL_TEACHER_LIMIT_ERROR }, { status: 403 });
   }
 
@@ -107,16 +107,13 @@ export async function POST(request: Request) {
     if (!parsed) await reportAiParseFailure("conversation-score (after retry)", retryRaw);
   }
 
-  parsed = parsed ?? {
-    fluencyScore: 0,
-    grammarScore: 0,
-    vocabularyScore: 0,
-    overallScore: 0,
-    grammarMistakes: [],
-    overusedWords: [],
-    suggestedVocabulary: [],
-    generalSuggestionsHe: "אירעה שגיאה בניתוח השיחה. נסו שיחה חדשה.",
-  };
+  // Nothing to show: say so and leave the conversation open, so it can be
+  // tried again. Writing zeros here closed the conversation for good with a
+  // 0/100 summary, and could lower the learner's speaking level.
+  if (!parsed) {
+    await logAiUsage(supabase, user.id, "conversation_scoring", inputTokens, outputTokens);
+    return NextResponse.json({ error: "scoring failed" }, { status: 502 });
+  }
 
   const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n || 0)));
 

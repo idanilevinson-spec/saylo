@@ -69,13 +69,11 @@ export async function POST(request: Request) {
 
   const parsedResult = parseJsonResponse<SpeakingTestGradeResult>(raw);
   if (!parsedResult) await reportAiParseFailure("speaking-test-response", raw);
-  const parsed = parsedResult ?? {
-    score: 0,
-    feedbackHe: "אירעה שגיאה בניתוח התשובה של ה-AI. נסו שוב.",
-  };
-  const score = Math.max(0, Math.min(100, Math.round(parsed.score ?? 0)));
-
   await logAiUsage(supabase, user.id, "speaking_test_response", message.usage.input_tokens, message.usage.output_tokens);
+  // Not a score of 0: the learner's answer wasn't checked. The page offers to
+  // check it again.
+  if (!parsedResult) return NextResponse.json({ error: "grading failed" }, { status: 502 });
+  const score = Math.max(0, Math.min(100, Math.round(parsedResult.score ?? 0)));
 
-  return NextResponse.json({ score, feedbackHe: parsed.feedbackHe ?? "" });
+  return NextResponse.json({ score, feedbackHe: parsedResult.feedbackHe ?? "" });
 }

@@ -169,7 +169,7 @@ export default function BagrutWritingCheck({
       {!result && (
         <p className="mt-3 text-xs leading-relaxed text-muted">
           בלחיצה על הכפתור הטקסט נשלח לבדיקה אוטומטית של AI לפי מחוון הכתיבה שמשרד החינוך מפרסם. הוא לא נשמר אצלנו. במכשיר
-          הזה הוא נשמר עד שמסיימים את הערכה.
+          הזה הוא נשמר עד שמתחילים את הערכה מחדש.
         </p>
       )}
 
