@@ -105,4 +105,26 @@ describe("POST /api/ai/conversation during the free trial", () => {
     expect(res.status).toBe(502);
     expect(deleted).toHaveBeenCalledWith("id", "m1");
   });
+
+  // A chat reply that breaks off in the middle. If the stream only ended,
+  // the page would take the half reply for a whole one and lose the message.
+  it("ends a broken stream with an error, and takes the message back out", async () => {
+    trialIds.mockResolvedValue(["c1"]);
+    create.mockReturnValue({
+      async *[Symbol.asyncIterator]() {
+        yield { type: "content_block_start", content_block: { type: "text" } };
+        yield { type: "content_block_delta", delta: { type: "text_delta", text: "That sounds " } };
+        throw new Error("connection lost");
+      },
+    });
+    const res = await POST(
+      new Request("http://localhost/api/ai/conversation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ conversationId: "c1", message: "hello", stream: true }),
+      })
+    );
+    await expect(res.text()).rejects.toThrow();
+    expect(deleted).toHaveBeenCalledWith("id", "m1");
+  });
 });

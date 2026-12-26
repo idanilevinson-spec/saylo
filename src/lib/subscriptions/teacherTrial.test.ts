@@ -1,14 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { trialAllows, trialTeacherConversationIds } from "./teacherTrial";
 
-function client(sub: object | null, conversationIds: string[]) {
+function client(sub: object | null, conversationIds: string[], error: object | null = null) {
   return {
     from: (table: string) => {
       const chain = {
         select: () => chain,
         eq: () => chain,
         order: () => chain,
-        limit: (n: number) => Promise.resolve({ data: conversationIds.slice(0, n).map((id) => ({ id })) }),
+        limit: (n: number) =>
+          Promise.resolve(error ? { data: null, error } : { data: conversationIds.slice(0, n).map((id) => ({ id })), error: null }),
         maybeSingle: () => Promise.resolve({ data: table === "subscriptions" ? sub : null }),
       };
       return chain;
@@ -37,6 +38,10 @@ describe("trialTeacherConversationIds", () => {
   it("is empty, not null, for a trial that hasn't started a conversation yet", async () => {
     expect(await trialTeacherConversationIds(client({ status: "trialing", trial_ends_at: future }, []), "p")).toEqual([]);
   });
+});
+
+it("stays closed when the conversations can't be read, instead of counting none", async () => {
+  expect(await trialTeacherConversationIds(client({ status: "trialing", trial_ends_at: future }, ["c1", "c2"], { message: "x" }), "p")).toBeNull();
 });
 
 describe("trialAllows", () => {

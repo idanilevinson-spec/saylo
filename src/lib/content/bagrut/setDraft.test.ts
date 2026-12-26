@@ -28,6 +28,11 @@ describe("parseDraft", () => {
     expect(parseDraft(raw({ answers: { R0: 1 }, savedAt: "yesterday" }), shape, now)).toBeNull();
   });
 
+  it("remembers that the score was saved, and only when it was", () => {
+    expect(parseDraft(raw({ answers: { R0: 1 }, saved: true }), shape, now)?.saved).toBe(true);
+    expect(parseDraft(raw({ answers: { R0: 1 }, saved: "yes" }), shape, now)?.saved).toBeUndefined();
+  });
+
   it("ignores writing when the set has no writing task", () => {
     expect(parseDraft(raw({ writing: "text" }), { ...shape, hasWriting: false }, now)).toBeNull();
   });
@@ -35,7 +40,8 @@ describe("parseDraft", () => {
 
 describe("helpers", () => {
   it("keys drafts per questionnaire and set", () => {
-    expect(draftKey("E", "4")).toBe("saylo:bagrut-set:E:4");
+    expect(draftKey("E", "4", "u1")).toBe("saylo:bagrut-set:E:4:u1");
+    expect(draftKey("E", "4", "u2")).not.toBe(draftKey("E", "4", "u1"));
   });
 
   it("counts self-marks", () => {
