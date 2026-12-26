@@ -1,5 +1,6 @@
 {
   "ignoreCommand": "bash scripts/vercel-ignore-build.sh",
+  "regions": ["icn1"],
   "crons": [
     {
       "path": "/api/cron/reminders",
