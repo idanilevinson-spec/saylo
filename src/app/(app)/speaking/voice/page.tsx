@@ -24,11 +24,12 @@ import PremiumGate from "@/components/PremiumGate";
 import AiConsentGate from "@/components/AiConsentGate";
 import { useAuth } from "@/context/AuthProvider";
 import { supabase } from "@/lib/supabase/browserClient";
+import { DAILY_CONVERSATION_LIMIT } from "@/lib/legal/siteInfo";
 import { requiresParentalConsent } from "@/lib/auth/consentGate";
 import type { CefrLevel, ConversationScenario, ConversationTopicCategory } from "@/types/database";
 import { shelveByLevel } from "@/lib/content/levelOrder";
 
-import { TrialTeacherStrip, trialConversationsLeft, useTeacherAccess } from "@/components/speaking/TrialTeacher";
+import { showTeacherNotice, TEACHER_NOTICE_ID, TrialTeacherStrip, trialConversationsLeft, useTeacherAccess } from "@/components/speaking/TrialTeacher";
 import { EASE_OUT } from "@/lib/motion/easing";
 const CATEGORIES: Record<
   ConversationTopicCategory,
@@ -101,7 +102,10 @@ export default function VoiceConversationHubPage() {
 
   async function startConversation(scenarioId: string | null) {
     if (!profile || startingRef.current) return;
-    if (teacherAccess.mode === "trial" && trialConversationsLeft(teacherAccess) === 0) return;
+    if (teacherAccess.mode === "trial" && trialConversationsLeft(teacherAccess) === 0) {
+      showTeacherNotice();
+      return;
+    }
     startingRef.current = true;
     setStarting(true);
     setLimitReached(false);
@@ -113,10 +117,10 @@ export default function VoiceConversationHubPage() {
       .single();
     if (data) {
       router.push(`/speaking/chat/${data.id}?mode=voice`);
-    } else if (error?.message.includes("daily_conversation_limit_reached")) {
-      setLimitReached(true);
     } else {
-      setStartFailed(true);
+      if (error?.message.includes("daily_conversation_limit_reached")) setLimitReached(true);
+      else setStartFailed(true);
+      showTeacherNotice();
     }
     startingRef.current = false;
     setStarting(false);
@@ -138,6 +142,7 @@ export default function VoiceConversationHubPage() {
             </p>
           </div>
 
+          <div id={TEACHER_NOTICE_ID} tabIndex={-1} className="scroll-mt-4 focus:outline-none">
           <TrialTeacherStrip access={teacherAccess} />
 
           {startFailed && (
@@ -148,9 +153,10 @@ export default function VoiceConversationHubPage() {
 
           {limitReached && (
             <div role="alert" className="mt-6 p-4 rounded-lg bg-danger-ink text-danger text-sm">
-              הגעתם למגבלת 5 שיחות ליום. אפשר להתחיל שיחה חדשה בעוד עד 24 שעות, והשיחות הקודמות עדיין זמינות לצפייה.
+              הגעתם למגבלה של {DAILY_CONVERSATION_LIMIT} שיחות ליום. אפשר להתחיל שיחה חדשה בעוד עד 24 שעות, והשיחות הקודמות עדיין זמינות לצפייה.
             </div>
           )}
+          </div>
 
           <motion.button
             initial={{ opacity: 0, y: 8 }}

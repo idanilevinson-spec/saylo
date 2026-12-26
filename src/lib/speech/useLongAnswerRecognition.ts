@@ -139,6 +139,13 @@ export function useLongAnswerRecognition(maxSeconds: number) {
         if (cancelledRef.current || e.reason !== sdk.CancellationReason.Error) return;
         clearTimer();
         closeRecognizer();
+        // The connection broke in the middle of a long answer: what was said
+        // until then is kept and can be checked, or recorded again.
+        if (segmentsRef.current.length > 0) {
+          setInterim("");
+          setStatus("done");
+          return;
+        }
         const denied = isMicPermissionDeniedError(e.errorDetails);
         setPermissionDenied(denied);
         setStatus("error");

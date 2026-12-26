@@ -47,6 +47,18 @@ export function useTeacherAccess(): TeacherAccess {
 export const trialConversationsLeft = (access: TeacherAccess) =>
   access.mode === "trial" ? Math.max(0, TRIAL_TEACHER_CONVERSATIONS - access.conversationIds.length) : 0;
 
+// Why a tap started nothing (the trial's conversations are used up, today's
+// limit, no connection) is written at the top of these long pages, off a
+// phone's screen. Bring it to the learner.
+export const TEACHER_NOTICE_ID = "teacher-notice";
+export function showTeacherNotice() {
+  requestAnimationFrame(() => {
+    const el = document.getElementById(TEACHER_NOTICE_ID);
+    el?.scrollIntoView({ block: "center" });
+    el?.focus({ preventScroll: true });
+  });
+}
+
 // Under the heading of the teacher pages, for a trial learner.
 export function TrialTeacherStrip({ access }: { access: TeacherAccess }) {
   if (access.mode !== "trial") return null;

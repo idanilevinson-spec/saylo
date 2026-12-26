@@ -151,6 +151,9 @@ export default function BagrutPracticeUnit({ unit, format, nextUnit, writingExam
        browser storage can only happen after mount; doing it during render
        would make the server and browser HTML differ. */
     if (draft) {
+      // A set whose score was already saved isn't another attempt.
+      const choices = all.filter(({ q }) => q.options);
+      savedRef.current = choices.length > 0 && choices.every(({ key }) => key in draft.answers);
       setAnswers(draft.answers);
       setMarks(draft.marks);
       setWriting(draft.writing);
@@ -160,13 +163,14 @@ export default function BagrutPracticeUnit({ unit, format, nextUnit, writingExam
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [draftId, unit]);
 
-  // Kept after every change until the set is finished; then cleared, so
-  // the next attempt starts fresh (the score itself is saved below).
+  // Kept after every change, and cleared only by "start over". It used to be
+  // cleared once the multiple-choice questions were answered, but most sets
+  // have one to three of those and then a whole essay, which was lost on a
+  // reload although the page says it is saved.
   useEffect(() => {
     if (!draftReady) return;
-    if (finished) clearDraft(draftId);
-    else saveDraft(draftId, { answers, marks, writing });
-  }, [draftReady, finished, draftId, answers, marks, writing]);
+    saveDraft(draftId, { answers, marks, writing });
+  }, [draftReady, draftId, answers, marks, writing]);
 
   // Saved once, when the last multiple-choice question is answered. Doing a
   // set again keeps the best score and counts the attempt.
@@ -231,7 +235,7 @@ export default function BagrutPracticeUnit({ unit, format, nextUnit, writingExam
     unit.vocabularyQuestions?.length ? "עונים על שאלות אוצר המילים." : null,
     unit.writingTask ? "כותבים את מטלת הכתיבה. אפשר לשלוח אותה לבדיקה לפי המחוון ולקבל ציון, הערות וגרסה משופרת." : null,
     mc.length > 0 ? "בסוף מקבלים ציון על השאלות עם האפשרויות, והוא נשמר." : null,
-    "אפשר לעצור באמצע: התשובות נשמרות במכשיר הזה עד שמסיימים.",
+    "אפשר לעצור באמצע: התשובות והכתיבה נשמרות במכשיר הזה עד שמתחילים מחדש.",
   ].filter((s): s is string => s !== null);
 
   return (
@@ -525,10 +529,11 @@ function QuestionCard({
   mark: SelfMark | undefined;
   onMark: (mark: SelfMark) => void;
 }) {
-  const [openedAnswer, setOpenedAnswer] = useState(false);
+  const [openedAnswer, setOpenedAnswer] = useState<boolean | null>(null);
   const [showParagraph, setShowParagraph] = useState(false);
-  // A rated answer was opened before, also in a restored draft.
-  const showAnswer = openedAnswer || mark !== undefined;
+  // A rated answer was opened before, also in a restored draft; the learner's
+  // own last tap on the button decides.
+  const showAnswer = openedAnswer ?? mark !== undefined;
   const answered = selected !== undefined;
   const right = answered && selected === question.correctOptionIndex;
   const linkButton =
@@ -632,7 +637,7 @@ function QuestionCard({
         </div>
       ) : (
         <div className="mt-3">
-          <button type="button" aria-expanded={showAnswer} onClick={() => setOpenedAnswer((v) => !v)} className={linkButton}>
+          <button type="button" aria-expanded={showAnswer} onClick={() => setOpenedAnswer(!showAnswer)} className={linkButton}>
             <Eye size={15} aria-hidden="true" /> {showAnswer ? "להסתיר את התשובה לדוגמה" : "להציג תשובה לדוגמה"}
           </button>
           {showAnswer && (

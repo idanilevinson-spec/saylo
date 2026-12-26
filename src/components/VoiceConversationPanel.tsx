@@ -33,6 +33,9 @@ interface VoiceConversationPanelProps {
   // The teacher's opening line, when the teacher opened the conversation
   // and the learner hasn't spoken yet: said first when the call starts.
   openingLine?: string | null;
+  openingPending?: boolean;
+  lastTurn?: boolean;
+  onLastReply?: () => void;
 }
 
 const MAX_SILENT_RETRIES = 3;
@@ -62,6 +65,9 @@ export default function VoiceConversationPanel({
   lastFix,
   conversationId,
   openingLine,
+  openingPending = false,
+  lastTurn = false,
+  onLastReply,
 }: VoiceConversationPanelProps) {
   // The call doesn't auto-start: iOS Safari/WKWebView only allows
   // audio.play() when it's traceable to a real, synchronous tap. Every
@@ -92,6 +98,25 @@ export default function VoiceConversationPanel({
     audioElRef.current = audio;
     setStarted(true);
   }
+
+  // The teacher's opening line is on its way. A call started before it lands
+  // skipped it and just listened, so the learner met silence. The button
+  // waits for it, but never long: a call without an opening still works.
+  const [waitedLong, setWaitedLong] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setWaitedLong(true), 6000);
+    return () => clearTimeout(timer);
+  }, []);
+  const preparing = openingPending && !waitedLong;
+
+  // The trial's last message was used: after the teacher's answer to it is
+  // heard, the call ends instead of listening again.
+  const lastTurnRef = useRef(false);
+  const onLastReplyRef = useRef(onLastReply);
+  useEffect(() => {
+    lastTurnRef.current = lastTurn;
+    onLastReplyRef.current = onLastReply;
+  }, [lastTurn, onLastReply]);
 
   const [state, setState] = useState<CallState>("connecting");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -253,6 +278,10 @@ export default function VoiceConversationPanel({
 
     async function listenOnce(preloaded?: Credentials) {
       if (cancelled) return;
+      if (lastTurnRef.current && onLastReplyRef.current) {
+        onLastReplyRef.current();
+        return;
+      }
 
       try {
         const { token, region, sdk } = preloaded ?? (await loadCredentials());
@@ -260,6 +289,10 @@ export default function VoiceConversationPanel({
 
         const speechConfig = sdk.SpeechConfig.fromAuthorizationToken(token, region);
         speechConfig.speechRecognitionLanguage = hebrewNextRef.current ? "he-IL" : "en-US";
+        // A learner stops for a second to look for a word; the default (about
+        // half a second) sent the half sentence. Shorter than the 2.5 seconds
+        // of the exercises, so the teacher still answers promptly.
+        speechConfig.setProperty(sdk.PropertyId.Speech_SegmentationSilenceTimeoutMs, "1300");
         hebrewNextRef.current = false;
         const audioConfig = sdk.AudioConfig.fromDefaultMicrophoneInput();
         const recognizer = new sdk.SpeechRecognizer(speechConfig, audioConfig);
@@ -636,10 +669,13 @@ export default function VoiceConversationPanel({
         <motion.button
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.97 }}
-          onClick={startCall}
-          className="px-8 py-4 rounded-lg bg-primary text-primary-ink font-medium hover:bg-primary-hover transition-colors"
+          onClick={() => {
+            if (!preparing) startCall();
+          }}
+          aria-disabled={preparing || undefined}
+          className="px-8 py-4 rounded-lg bg-primary text-primary-ink font-medium hover:bg-primary-hover transition-colors aria-disabled:opacity-60"
         >
-          התחילו שיחה
+          {preparing ? "מכינים את השיחה..." : "התחילו שיחה"}
         </motion.button>
 
         <button

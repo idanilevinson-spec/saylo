@@ -100,14 +100,20 @@ function SpeakingTestPageInner() {
     // same variety principle used elsewhere in this app, since a fixed
     // bank of speaking prompts would get memorized fast. A failure here
     // isn't fatal: buildSpeakingTest just gets fewer/no open steps.
-    const questionsRes = await fetch("/api/ai/speaking-test-questions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ topicNameEn }),
-    });
-    const questionsData = questionsRes.ok ? await questionsRes.json() : { questions: [] };
+    let questions = [];
+    try {
+      const res = await fetch("/api/ai/speaking-test-questions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ topicNameEn }),
+      });
+      if (res.ok) questions = (await res.json()).questions ?? [];
+    } catch {
+      // No connection for a moment: the test goes on with the word questions
+      // instead of "building your test..." forever.
+    }
 
-    setSteps(buildSpeakingTest(pool, questionsData.questions ?? []));
+    setSteps(buildSpeakingTest(pool, questions));
     setPhase("ready");
   }
 
@@ -116,7 +122,7 @@ function SpeakingTestPageInner() {
   }
 
   if (phase === "ready") {
-    return <SpeakingTest steps={steps} />;
+    return <SpeakingTest steps={steps} onRestart={() => setPhase("picker")} />;
   }
 
   if (phase === "generating") {

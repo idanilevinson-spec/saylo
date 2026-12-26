@@ -36,7 +36,7 @@ import ConsentRequestForm from "@/components/ConsentRequestForm";
 import PremiumGate from "@/components/PremiumGate";
 import AiConsentGate from "@/components/AiConsentGate";
 import TeacherNotebook from "@/components/speaking/TeacherNotebook";
-import { TrialTeacherStrip, trialConversationsLeft, useTeacherAccess } from "@/components/speaking/TrialTeacher";
+import { showTeacherNotice, TEACHER_NOTICE_ID, TrialTeacherStrip, trialConversationsLeft, useTeacherAccess } from "@/components/speaking/TrialTeacher";
 import { useAuth } from "@/context/AuthProvider";
 import { supabase } from "@/lib/supabase/browserClient";
 import { liveStreak } from "@/lib/gamification/streakRules";
@@ -223,7 +223,10 @@ export default function SpeakingPage() {
   async function startConversation(scenarioId: string | null, opts: { voice?: boolean; starter?: string } = {}) {
     if (!profile || startingRef.current) return;
     // The trial's conversations are used up: the strip above says so.
-    if (teacherAccess.mode === "trial" && trialConversationsLeft(teacherAccess) === 0) return;
+    if (teacherAccess.mode === "trial" && trialConversationsLeft(teacherAccess) === 0) {
+      showTeacherNotice();
+      return;
+    }
     startingRef.current = true;
     setStarting(true);
     setLimitReached(false);
@@ -243,6 +246,7 @@ export default function SpeakingPage() {
     }
     if (error?.message.includes("daily_conversation_limit_reached")) setLimitReached(true);
     else setStartFailed(true);
+    showTeacherNotice();
     startingRef.current = false;
     setStarting(false);
   }
@@ -311,6 +315,7 @@ export default function SpeakingPage() {
             )}
           </div>
 
+          <div id={TEACHER_NOTICE_ID} tabIndex={-1} className="scroll-mt-4 focus:outline-none">
           <TrialTeacherStrip access={teacherAccess} />
 
           {startFailed && (
@@ -323,6 +328,7 @@ export default function SpeakingPage() {
               הגעתם למגבלה של {DAILY_CONVERSATION_LIMIT} שיחות ליום. אפשר להתחיל שיחה חדשה בעוד עד 24 שעות, והשיחות הקודמות עדיין זמינות.
             </div>
           )}
+          </div>
 
           {/* The on-air plate */}
           <section

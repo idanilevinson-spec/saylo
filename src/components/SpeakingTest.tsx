@@ -18,6 +18,9 @@ import MotionLink from "@/components/MotionLink";
 import { EASE_OUT } from "@/lib/motion/easing";
 interface SpeakingTestProps {
   steps: SpeakingTestStep[];
+  // Back to choosing a topic. A link to this same page would keep the
+  // finished screen (see withReplay in GameResults).
+  onRestart: () => void;
 }
 
 type Phase = "intro" | "exam" | "finished";
@@ -42,12 +45,15 @@ const OPEN_PASS_THRESHOLD = 60;
 // answer) for "open" steps. Grading fires automatically the moment a
 // transcript is ready — no separate "submit" click on top of "stop
 // speaking", since Azure's own speechEndDetected already marks that moment.
-export default function SpeakingTest({ steps }: SpeakingTestProps) {
+export default function SpeakingTest({ steps, onRestart }: SpeakingTestProps) {
   const { profile } = useAuth();
   const [phase, setPhase] = useState<Phase>("intro");
   const [stepIndex, setStepIndex] = useState(0);
   const [graded, setGraded] = useState(false);
   const [grading, setGrading] = useState(false);
+  // The answer couldn't be checked (no connection, the AI didn't answer): it
+  // is neither right nor wrong. Holds what was said, to check it again.
+  const [unchecked, setUnchecked] = useState<string | null>(null);
   const [lastCorrect, setLastCorrect] = useState<boolean | null>(null);
   const [lastScore, setLastScore] = useState<number | null>(null);
   const [lastFeedback, setLastFeedback] = useState<string | null>(null);
@@ -80,13 +86,15 @@ export default function SpeakingTest({ steps }: SpeakingTestProps) {
     }
 
     setGrading(true);
+    setUnchecked(null);
     try {
       const res = await fetch("/api/ai/speaking-test-response", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ questionEn: step.questionEn, transcript }),
       });
-      const data = res.ok ? await res.json() : { score: 0, feedbackHe: "לא הצלחנו לנתח את התשובה הפעם." };
+      if (!res.ok) throw new Error("grading failed");
+      const data = await res.json();
       const isCorrect = data.score >= OPEN_PASS_THRESHOLD;
       setLastCorrect(isCorrect);
       setLastScore(data.score);
@@ -101,6 +109,8 @@ export default function SpeakingTest({ steps }: SpeakingTestProps) {
         });
         pendingRef.current.push(pending);
       }
+    } catch {
+      setUnchecked(transcript);
     } finally {
       setGrading(false);
     }
@@ -175,6 +185,7 @@ export default function SpeakingTest({ steps }: SpeakingTestProps) {
     setLastCorrect(null);
     setLastScore(null);
     setLastFeedback(null);
+    setUnchecked(null);
     gradedTranscriptRef.current = null;
     recognition.dismiss();
     const next = stepIndex + 1;
@@ -281,14 +292,15 @@ export default function SpeakingTest({ steps }: SpeakingTestProps) {
         </div>
 
         <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-          <MotionLink
+          <motion.button
+            type="button"
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.97 }}
-            href="/speaking-test"
+            onClick={onRestart}
             className="px-6 py-3 rounded-lg bg-primary text-primary-ink font-medium hover:bg-primary-hover transition-colors"
           >
             מבחן נוסף
-          </MotionLink>
+          </motion.button>
           <MotionLink
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.97 }}
@@ -417,6 +429,28 @@ export default function SpeakingTest({ steps }: SpeakingTestProps) {
               >
                 לא יודעים? דלגו
               </button>
+            )}
+
+            {unchecked !== null && !grading && (
+              <div role="alert" className="mt-5 text-center">
+                <p className="text-sm text-danger">לא הצלחנו לבדוק את התשובה. היא לא נספרה כטעות.</p>
+                <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:justify-center">
+                  <button
+                    type="button"
+                    onClick={() => void gradeCurrentStep(unchecked)}
+                    className="min-h-12 px-5 rounded-lg bg-primary text-primary-ink font-medium hover:bg-primary-hover transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                  >
+                    לבדוק שוב
+                  </button>
+                  <button
+                    type="button"
+                    onClick={nextStep}
+                    className="min-h-12 px-5 rounded-lg border border-card-border font-medium hover:bg-background-2 transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                  >
+                    {stepIndex + 1 < steps.length ? "להמשיך לשאלה הבאה" : "לסיום המבחן"}
+                  </button>
+                </div>
+              </div>
             )}
 
             {graded && !grading && lastCorrect !== null && (

@@ -5,7 +5,7 @@ import { anthropic, CLAUDE_MODEL, extractText } from "@/lib/ai/claudeClient";
 import { buildConversationSystemPrompt } from "@/lib/ai/prompts/conversationPartner";
 import { logAiUsage } from "@/lib/ai/usageLog";
 import { isPaidServer } from "@/lib/subscriptions/requirePremium";
-import { TRIAL_TEACHER_LIMIT_ERROR, trialTeacherConversationIds } from "@/lib/subscriptions/teacherTrial";
+import { TRIAL_TEACHER_LIMIT_ERROR, trialAllows, trialTeacherConversationIds } from "@/lib/subscriptions/teacherTrial";
 import { hasParentalClearance } from "@/lib/auth/consentServer";
 import { AI_CONSENT_REQUIRED_ERROR, hasAiConsent } from "@/lib/ai/consent";
 import { splitConversationReply } from "@/lib/ai/conversationFix";
@@ -43,7 +43,7 @@ export async function POST(request: Request) {
 
   const { conversationId, voiceMode } = (await request.json()) as { conversationId?: string; voiceMode?: boolean };
   if (!conversationId) return NextResponse.json({ error: "missing conversationId" }, { status: 400 });
-  if (trialConversations && !trialConversations.includes(conversationId)) {
+  if (trialConversations && !trialAllows(trialConversations, conversationId)) {
     return NextResponse.json({ error: TRIAL_TEACHER_LIMIT_ERROR }, { status: 403 });
   }
 
