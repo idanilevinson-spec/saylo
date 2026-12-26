@@ -3,6 +3,7 @@ import { Rubik, Plus_Jakarta_Sans, Anton, Literata } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthProvider";
 import AccountLoadBanner from "@/components/AccountLoadBanner";
+import PolicyUpdateNotice from "@/components/PolicyUpdateNotice";
 import Navbar from "@/components/Navbar";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import AppUpdateWatcher from "@/components/AppUpdateWatcher";
@@ -135,6 +136,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <AuthProvider>
             <Navbar />
             <AccountLoadBanner />
+            <PolicyUpdateNotice />
             <main id="main-content" tabIndex={-1} className="flex-1 pb-20 sm:pb-28 focus:outline-none">
               <CourseReturnBar />
               <PageTransition>{children}</PageTransition>
