@@ -207,7 +207,7 @@ try {
   await p.go("/bagrut/track/4"); check((await p.text()).length > 200 && await p.path() === "/bagrut/track/4", "track 4 opens");
   await p.go("/bagrut/C/1"); check(await p.path() === "/bagrut/C/1", "a practice set opens", await p.path());
   check(trial(e) === "null", "reading a set does not start the trial", trial(e));
-  check(await p.click(`document.querySelector('[id^="q-"] button')`), "touches one question");
+  check(await p.click(`document.querySelector('[id^="q-"] button[dir]')`), "touches one question");
   await sleep(2500); check(trial(e) === "72", "one answer in an unfinished set starts it", trial(e));
   sql(`update subscriptions set trial_ends_at=now()-interval '1 hour' where profile_id='${idOf(e)}'`);
   await p.go("/profile"); check((await p.text()).includes("תקופת הניסיון הסתיימה ב-"), "profile says when the trial ended");
