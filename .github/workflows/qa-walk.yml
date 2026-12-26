@@ -22,7 +22,7 @@ jobs:
         with: { version: latest }
       - name: Local database (nothing real)
         run: |
-          mkdir -p /tmp/sb && cd /tmp/sb && yes n | supabase init --force >/dev/null || true
+          mkdir -p /tmp/sb && cd /tmp/sb && supabase init --force </dev/null; ls supabase
           sed -i 's/^enable_confirmations = false/enable_confirmations = true/; s/^email_sent = .*/email_sent = 100/; s/^max_frequency = .*/max_frequency = "1s"/' supabase/config.toml
           sed -i 's#^site_url = .*#site_url = "http://127.0.0.1:3000"#; s#^additional_redirect_urls = .*#additional_redirect_urls = ["http://127.0.0.1:3000/auth/callback?next=/dashboard"]#' supabase/config.toml
           supabase start -x studio,imgproxy,vector,logflare,edge-runtime,realtime,storage-api,postgres-meta
