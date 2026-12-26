@@ -36,8 +36,9 @@ export default function TrialCarryover() {
         ...vocabularyItemIds.map((v) => updateSrsForVocabularyItem(profileId, v, false)),
         ...grammarTopicIds.map((g) => touchMistakeReviewItem(profileId, "grammar_topic", g, false)),
       ]);
-      clearTrialMistakes();
       const saved = results.filter((r) => r.status === "fulfilled").length;
+      // When nothing was saved the ids stay for the next visit.
+      if (saved > 0 || results.length === 0) clearTrialMistakes();
       if (saved > 0) setCount(saved);
     })().catch(() => undefined);
   }, [profile?.id]);

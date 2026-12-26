@@ -161,7 +161,8 @@ export default function SpeakingTest({ steps, onRestart }: SpeakingTestProps) {
     setPhase("finished");
     playCompleteSound();
     if (!profile) return;
-    await Promise.all(pendingRef.current);
+    // Points that didn't save must not cost the whole test's result.
+    await Promise.allSettled(pendingRef.current);
     const correctCount = outcomes.filter((o) => o.isCorrect).length;
     await supabase.from("vocabulary_game_sessions").insert({
       profile_id: profile.id,

@@ -27,13 +27,15 @@ export async function trialTeacherConversationIds(supabase: SupabaseClient, prof
     // A conversation is used once the learner has said something in it. A row
     // is made on every tap on a scenario, so counting rows spent both trial
     // conversations on someone who only opened two scenarios to look.
-    const { data: conversations } = await supabase
+    const { data: conversations, error } = await supabase
       .from("conversations")
       .select("id, conversation_messages!inner(id)")
       .eq("profile_id", profileId)
       .eq("conversation_messages.role", "user")
       .order("created_at", { ascending: true })
       .limit(TRIAL_TEACHER_CONVERSATIONS);
+    // Not read is not the same as none used.
+    if (error) return null;
     return ((conversations ?? []) as { id: string }[]).map((c) => c.id);
   } catch {
     return null;

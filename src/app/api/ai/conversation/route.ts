@@ -213,6 +213,7 @@ export async function POST(request: Request) {
         let raw = "";
         let sent = "";
         let lastBlock: string | null = null;
+        let failed = false;
         try {
           for await (const event of claudeStream) {
             // A blank line only where a search came between two texts; the
@@ -233,9 +234,16 @@ export async function POST(request: Request) {
           await finish(await claudeStream.finalMessage());
         } catch (err) {
           console.error("conversation stream failed", err);
+          failed = !replyStored;
           await takeMessageBack();
         } finally {
-          if (listening) controller.close();
+          // A stream that just ends looks like a whole reply: the page would
+          // drop the learner's message without a word. An error makes it say
+          // so and give the text back.
+          if (listening) {
+            if (failed) controller.error(new Error("no reply"));
+            else controller.close();
+          }
         }
       },
       cancel() {
