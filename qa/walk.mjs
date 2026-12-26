@@ -196,7 +196,7 @@ await part("after the trial", async () => {
 await part("a minor", async () => {
   const u = await user("minor", { age: 14 }); const page = (globalThis.cur = await open()); await quiet(page); await login(page, u.email);
   for (const p of ["/dashboard", "/practice", "/course", "/placement", "/speaking", "/bagrut", "/upgrade", "/games", "/review"]) { await page.goto(B + p); if (!page.url().includes("/parental-consent")) ok(`minor is stopped at ${p}`, false, page.url()); }
-  ok("a minor without consent reaches only the consent screen", page.url().includes("/parental-consent")); await shot(page, "minor");
+  ok("a minor without consent reaches only the consent screen", page.url().includes("/parental-consent")); await page.getByText("אישור הורה").first().waitFor(); await shot(page, "minor");
 });
 
 await part("computer", async () => {
@@ -205,4 +205,16 @@ await part("computer", async () => {
   await login(page, adult.email); await page.waitForTimeout(2000); await shot(page, "pc-dashboard"); for (const p of ["/speaking", "/bagrut/B/1", "/profile", "/course"]) { await page.goto(B + p); await page.waitForTimeout(1200); const w = await wide(page); if (w) ok(`${p} fits a computer`, false, w); await shot(page, "pc" + p.replace(/\W/g, "-")); }
   ok("computer pages opened", true);
 });
+await part("small phone", async () => {
+  // The narrowest phones still in use: nothing may stick out of the screen.
+  const page = (globalThis.cur = await open(wk, { viewport: { width: 320, height: 568 } })); await quiet(page);
+  const out1 = (p) => p.evaluate(() => [...document.querySelectorAll("main button, main input, main a, main textarea, header button, header a")].filter((e) => { const r = e.getBoundingClientRect(); if (!r.width || !r.height || e.closest(".overflow-x-auto, .overflow-hidden, [aria-hidden=true], .sr-only") || e.className.toString().includes("sr-only")) return false; return r.left < -1 || r.right > innerWidth + 1; }).slice(0, 4).map((e) => `${e.tagName} "${(e.innerText || e.id || "").slice(0, 30)}"`).join(" | "));
+  const look = async (p) => { await page.goto(B + p); await page.waitForLoadState("networkidle").catch(() => {}); const w = (await wide(page)) || (await out1(page)); ok(`${p.slice(0, 40)} fits 320 pixels`, !w, w); };
+  for (const p of ["/", "/try", "/signup", "/login", "/pricing", "/english-bagrut"]) await look(p);
+  const u = await user("small"); await login(page, u.email);
+  for (const p of ["/dashboard", "/course", "/bagrut", "/bagrut/B/1", "/speaking", "/profile", "/progress"]) await look(p);
+  const [c] = await db("conversations", { method: "POST", body: JSON.stringify({ profile_id: u.id, status: "active" }) });
+  await look(`/speaking/chat/${c.id}`); await shot(page, "small-chat");
+});
+
 out(`\n${bad ? bad + " FAILED" : "ALL OK"}`); await wk.close(); await cr.close();
