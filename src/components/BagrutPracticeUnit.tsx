@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/context/AuthProvider";
 import { supabase } from "@/lib/supabase/browserClient";
+import { startTrialClock } from "@/lib/subscriptions/trialClock";
 import EnglishText from "@/components/EnglishText";
 import MixedText from "@/components/MixedText";
 import PrintedPage from "@/components/PrintedPage";
@@ -117,10 +118,12 @@ export default function BagrutPracticeUnit({ unit, format, nextUnit, writingExam
   const marked = selfMarks.right + selfMarks.partial + selfMarks.wrong;
 
   function choose(key: string, index: number) {
+    startTrialClock();
     setAnswers((a) => (key in a ? a : { ...a, [key]: index }));
   }
 
   function rate(key: string, value: SelfMark) {
+    startTrialClock();
     setMarks((m) => ({ ...m, [key]: value }));
   }
 
@@ -373,7 +376,10 @@ export default function BagrutPracticeUnit({ unit, format, nextUnit, writingExam
           wordCountRange={unit.writingTask.wordCountRange}
           example={writingExample}
           value={writing}
-          onChange={setWriting}
+          onChange={(text) => {
+            startTrialClock();
+            setWriting(text);
+          }}
         />
       )}
 
@@ -665,7 +671,15 @@ function QuestionCard({
         </div>
       ) : (
         <div className="mt-3">
-          <button type="button" aria-expanded={showAnswer} onClick={() => setOpenedAnswer(!showAnswer)} className={linkButton}>
+          <button
+            type="button"
+            aria-expanded={showAnswer}
+            onClick={() => {
+              startTrialClock();
+              setOpenedAnswer(!showAnswer);
+            }}
+            className={linkButton}
+          >
             <Eye size={15} aria-hidden="true" /> {showAnswer ? "להסתיר את התשובה לדוגמה" : "להציג תשובה לדוגמה"}
           </button>
           {showAnswer && (

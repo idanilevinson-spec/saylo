@@ -13,7 +13,7 @@ import MotionLink from "@/components/MotionLink";
 import PushSubscribeButton from "@/components/PushSubscribeButton";
 import GuardianReportRequestForm from "@/components/GuardianReportRequestForm";
 import { CONTACT_EMAIL } from "@/lib/legal/siteInfo";
-import { trialNotStarted } from "@/lib/subscriptions/entitlements";
+import { isPremiumActive, trialNotStarted } from "@/lib/subscriptions/entitlements";
 import { TRIAL_DAYS } from "@/lib/subscriptions/plans";
 
 interface ProfileStats {
@@ -228,6 +228,10 @@ export default function ProfilePage() {
               <p className="text-sm">
                 {trialNotStarted(subscription) ? (
                   <>{TRIAL_DAYS} ימי הניסיון החינמי מתחילים בתרגול הראשון שלכם</>
+                ) : !isPremiumActive(subscription) ? (
+                  <>
+                    תקופת הניסיון הסתיימה ב-<strong>{formatDate(subscription.trial_ends_at)}</strong>
+                  </>
                 ) : (
                   <>
                     אתם בתקופת ניסיון עד <strong>{formatDate(subscription.trial_ends_at)}</strong>
