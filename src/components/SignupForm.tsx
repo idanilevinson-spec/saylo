@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Play } from "lucide-react";
 import { Capacitor } from "@capacitor/core";
 import { supabase } from "@/lib/supabase/browserClient";
+import { useTypedEarly } from "@/lib/forms/useTypedEarly";
 import { deriveAgeBand } from "@/lib/auth/ageBand";
 import { TRIAL_DAYS } from "@/lib/subscriptions/plans";
 import { ensureTrialRow } from "@/lib/subscriptions/startTrial";
@@ -37,6 +38,13 @@ export default function SignupForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [accepted, setAccepted] = useState(false);
+  useTypedEarly({
+    "signup-name": setDisplayName,
+    "signup-age": setAge,
+    "signup-email": setEmail,
+    "signup-password": setPassword,
+    [TERMS_CHECKBOX_ID]: { ticked: setAccepted },
+  });
   const [socialError, setSocialError] = useState<string | null>(null);
   const [termsError, setTermsError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
