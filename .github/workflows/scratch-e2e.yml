@@ -42,6 +42,8 @@ jobs:
           run supabase/schema.sql
           for f in $(ls supabase/migrations/*.sql | grep -v -E '/00[1-8]_|/087_'); do run $f; done
           for f in supabase/seed/*.sql; do run $f; done
+          # In migration 006, which schema.sql otherwise replaces.
+          psql "$DB" -v ON_ERROR_STOP=1 -c "create policy \"users create their own trial subscription\" on public.subscriptions for insert to authenticated with check (auth.uid() = profile_id and status = 'trialing')"
           psql "$DB" -c "notify pgrst, 'reload schema'"
           . ../sb.env
           echo "NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321" >> $GITHUB_ENV
