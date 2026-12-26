@@ -218,6 +218,7 @@ export default function DashboardPage() {
   const todayXp = stats?.todayXp ?? 0;
   const firstSteps = showFirstStepsOnly(stats?.totalXp ?? null);
   const placed = !!plan?.overall;
+  const paymentPending = paidJustNow && stats !== null && !(subscription && isPremiumActive(subscription));
   // The course leads once there is a level, or a unit under way without one.
   const courseLeads = !!course && (placed || hasStartedCourse(course));
 
@@ -348,6 +349,8 @@ export default function DashboardPage() {
         )}
       </div>
 
+      {paymentPending && <PaymentPending />}
+
       {/* The lead: where the learner is in the course and the next thing to
           do there. Without a level-test result it is a first practice to
           choose, then the unit they started; the test is offered under it
@@ -376,12 +379,7 @@ export default function DashboardPage() {
       {/* After placement, when there is a course to come back to. */}
       {placed && !firstSteps && <ReminderOptIn />}
 
-      {stats !== null &&
-        (paidJustNow && !(subscription && isPremiumActive(subscription)) ? (
-          <PaymentPending />
-        ) : (
-          <SubscriptionBanner subscription={subscription} />
-        ))}
+      {stats !== null && !paymentPending && <SubscriptionBanner subscription={subscription} />}
 
       {!firstSteps && practiceNow}
       {allAreas}
