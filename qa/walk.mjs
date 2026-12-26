@@ -117,6 +117,7 @@ await part("practice", async () => {
     const skip = page.getByRole("button", { name: "לא יודעים? דלגו" });
     if (await skip.count()) { await skip.first().click(); await page.waitForTimeout(400); }
     const next = page.locator("main").getByRole("link", { name: /השאלה הבאה|הבא|לסיכום|סיום/ }).or(page.locator("main").getByRole("button", { name: /השאלה הבאה|לסיכום|סיום/ }));
+    if ((await page.locator("#practice-done").count()) > 0) break;
     if (await next.count()) await next.first().click();
   }
   await page.locator("#practice-done").waitFor(); await shot(page, "practice-done"); ok(`a whole set can be finished by skipping (${n} screens)`, n < 40);
@@ -125,6 +126,8 @@ await part("practice", async () => {
   // one mistake, on the last question
   const at = await db(`exercise_attempts?profile_id=eq.${adult.id}&select=id`); ok("answers were saved", at.length > 3, String(at.length));
   const sub = await db(`subscriptions?profile_id=eq.${adult.id}&select=status,trial_ends_at`); ok("the trial clock started with the first practice", !!sub[0].trial_ends_at, JSON.stringify(sub));
+  const other = await page.context().newPage(); await other.addInitScript(() => { try { sessionStorage.setItem("saylo-intro-seen", "1"); localStorage.removeItem("saylo:review-invite-shown"); sessionStorage.removeItem("saylo:review-invite-shown"); } catch {} }); await other.goto(`${B}/dashboard`);
+  ok("after a practice the rating window does open", await other.locator("dialog[open]").waitFor({ timeout: 30000 }).then(() => true, () => false)); await other.close(); await quiet(page);
   await page.route("**/rest/v1/subscriptions*", (r) => r.abort()); await page.reload(); await page.waitForTimeout(12000); ok("no connection isn't 'your trial is over'", !(await text(page)).includes("תקופת הניסיון הסתיימה")); await page.unroute("**/rest/v1/subscriptions*");
   for (const p of ["/dashboard", "/course", "/learn", "/learn/today", "/vocabulary", "/grammar", "/reading", "/listening", "/writing", "/idioms", "/games", "/review", "/mistakes", "/progress", "/patterns", "/profile", "/profile/review", "/bagrut", "/bagrut/B", "/bagrut/B/1", "/bagrut/oral", "/bagrut/exam-guide", "/bagrut/skills", "/speaking", "/speaking/voice", "/speaking-test", "/placement", "/upgrade"]) {
     const t0 = Date.now(); await page.goto(B + p); await page.waitForLoadState("networkidle").catch(() => {}); const ms = Date.now() - t0; const w = await wide(page), tx = await text(page);
