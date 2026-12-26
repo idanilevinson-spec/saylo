@@ -1,0 +1,78 @@
+== A. new code, database as it is today (the minutes between deploy and migration)
+FAIL a new adult lands on the dashboard, not the test  [/profile/setup]
+FAIL and sees the first practice
+ok   trial is dated from sign-up, as today
+ok   the migration gives this unpractised trial its days back
+== B. new adult, after the migration
+FAIL lands on the dashboard  [/profile/setup]
+FAIL first practice, Bagrut and the optional test are there
+FAIL told that the 3 days start with the first practice
+ok   nothing says the trial ended
+ok   trial has not started
+ok   no sideways scroll
+     lead starts at undefinedpx of 664
+ok   opens /placement without a level
+ok   opens /course without a level
+ok   opens /vocabulary without a level
+ok   opens /reading without a level
+ok   opens /games without a level
+ok   opens /speaking without a level
+ok   opens /writing without a level
+ok   opens /learn/today without a level
+     today's lesson: A1
+ok   opens /bagrut without a level
+ok   opens /progress without a level
+ok   opens /profile without a level
+ok   profile says the trial has not started
+ok   opens /mistakes without a level
+ok   opens /review without a level
+ok   opens /listening without a level
+ok   opens /grammar without a level
+ok   opens /idioms without a level
+ok   browsing alone does not start the trial
+ok   one tap on a level opens a question
+ok   answers it
+ok   the answer is saved
+ok   the first answer starts 3 full days
+ok   dashboard now continues the unit they started
+ok   the test is still offered
+ok   banner counts 3 days
+ok   keeps practising elsewhere
+== C. the same person, when the 3 days are over, test never done
+ok   /dashboard goes to the payment screen
+ok   /practice goes to the payment screen
+ok   /games goes to the payment screen
+ok   /placement goes to the payment screen
+ok   /bagrut goes to the payment screen
+ok   /speaking goes to the payment screen
+== D. minor without a parent's consent
+FAIL lands on the consent screen  [/profile/setup]
+ok   /dashboard stays closed
+ok   /practice stays closed
+ok   /vocabulary stays closed
+ok   /bagrut stays closed
+ok   /placement stays closed
+ok   /speaking stays closed
+ok   /course stays closed
+ok   /games stays closed
+ok   /upgrade stays closed
+ok   no trial days are lost while waiting for the parent
+ok   after consent: first practice
+== E. stopped in the middle of the level test
+ok   gets practice, not a forced test
+ok   the test waits where they stopped
+ok   the test itself does not start the trial
+== F. finished the test earlier, in the middle of a trial (existing learner)
+ok   sees their B1 course as before
+ok   their days are unchanged
+== G. paying learner
+ok   no trial banner, everything open
+== H. Bagrut path
+FAIL opens the choice of 3, 4 or 5 units  [/profile/setup]
+ok   track 4 opens
+== I. other screens
+FAIL 360x640: fits
+FAIL light: fits
+FAIL desktop: fits
+page errors: none
+10 FAILED
