@@ -8,6 +8,14 @@ concurrency:
   group: qa-walk
   cancel-in-progress: true
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck & a=$!; npm test & b=$!; wait $a && wait $b
   walk:
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -16,10 +24,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20, cache: npm }
       - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
       - uses: supabase/setup-cli@v1
-        with: { version: latest }
+        with: { version: 2.65.0 }
       - name: Local database (nothing real)
         run: |
           mkdir -p /tmp/sb && cd /tmp/sb && supabase init --force </dev/null; ls supabase
