@@ -603,7 +603,7 @@ function SupportChatPanel({ userId, userEmail, pathname }: PanelProps) {
                     }}
                     rows={1}
                     placeholder="כתבו שאלה…"
-                    className="flex-1 max-h-32 min-h-10 px-3 py-2 rounded-lg border border-card-border bg-background text-base sm:text-sm resize-none [field-sizing:content] placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary/40 [unicode-bidi:plaintext]"
+                    className="min-w-0 flex-1 max-h-32 min-h-10 px-3 py-2 rounded-lg border border-card-border bg-background text-base sm:text-sm resize-none [field-sizing:content] placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary/40 [unicode-bidi:plaintext]"
                   />
                   {streaming ? (
                     <button
