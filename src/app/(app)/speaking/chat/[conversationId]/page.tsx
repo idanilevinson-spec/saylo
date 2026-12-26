@@ -688,14 +688,14 @@ function SpeakingChatInner() {
               onKeyDown={(e) => e.key === "Enter" && handleSend()}
               disabled={sending}
               placeholder="באנגלית, או שאלה בעברית"
-              className="flex-1 px-4 py-2.5 rounded-lg border border-card-border bg-card font-content focus:outline-none focus:ring-2 focus:ring-primary/40 disabled:opacity-70"
+              className="min-w-0 flex-1 px-4 py-2.5 rounded-lg border border-card-border bg-card font-content focus:outline-none focus:ring-2 focus:ring-primary/40 disabled:opacity-70"
             />
             <motion.button
               whileHover={input.trim() && !sending ? { scale: 1.05 } : undefined}
               whileTap={input.trim() && !sending ? { scale: 0.95 } : undefined}
               onClick={handleSend}
               disabled={!input.trim() || sending}
-              className="px-5 py-2.5 rounded-lg bg-primary text-primary-ink font-medium disabled:opacity-40 hover:bg-primary-hover transition-colors"
+              className="shrink-0 px-5 py-2.5 rounded-lg bg-primary text-primary-ink font-medium disabled:opacity-40 hover:bg-primary-hover transition-colors"
             >
               שליחה
             </motion.button>
