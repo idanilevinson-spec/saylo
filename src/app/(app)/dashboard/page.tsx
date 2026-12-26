@@ -167,7 +167,7 @@ export default function DashboardPage() {
       // A failed read isn't "0 points, no streak, no subscription". Try again
       // in a moment, and leave the page's loading state until it works.
       if ([xpRes, streakRes, subRes, todayXpRes, placementRes].some((r) => r.error)) {
-        if (attempt < 5) retry = setTimeout(() => void load(attempt + 1), 1000 * attempt);
+        if (attempt < 3) retry = setTimeout(() => void load(attempt + 1), 2000 * attempt);
         return;
       }
       setStats({

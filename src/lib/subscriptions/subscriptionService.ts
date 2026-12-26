@@ -1,21 +1,17 @@
 import { supabase } from "@/lib/supabase/browserClient";
 import { isPremiumActive, isPaidActive, type EntitlementCheckInput } from "./entitlements";
 
-// undefined: the read failed, twice. That says nothing about the learner, and
-// it used to count as "no subscription": one dropped request in the middle of
-// an exercise put "your trial is over, choose a plan" in front of someone on
-// their first day.
+// undefined: the read failed (the client has already tried a few times by
+// then). That says nothing about the learner, and it used to count as "no
+// subscription": a bad connection in the middle of an exercise put "your trial
+// is over, choose a plan" in front of someone on their first day.
 async function readSubscription(profileId: string): Promise<EntitlementCheckInput | null | undefined> {
-  for (const waitMs of [0, 800]) {
-    if (waitMs) await new Promise((resolve) => setTimeout(resolve, waitMs));
-    const { data, error } = await supabase
-      .from("subscriptions")
-      .select("status, trial_ends_at, current_period_end")
-      .eq("profile_id", profileId)
-      .maybeSingle();
-    if (!error) return data;
-  }
-  return undefined;
+  const { data, error } = await supabase
+    .from("subscriptions")
+    .select("status, trial_ends_at, current_period_end")
+    .eq("profile_id", profileId)
+    .maybeSingle();
+  return error ? undefined : data;
 }
 
 // null: couldn't be checked. No row (shouldn't normally happen, it is created

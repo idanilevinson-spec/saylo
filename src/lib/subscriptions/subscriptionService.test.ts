@@ -11,35 +11,24 @@ const trial = { status: "trialing", trial_ends_at: new Date(Date.now() + 86_400_
 const ended = { ...trial, trial_ends_at: new Date(Date.now() - 86_400_000).toISOString() };
 const failure = { data: null, error: { message: "Failed to fetch" } };
 
-async function settled<T>(p: Promise<T>): Promise<T> {
-  await vi.runAllTimersAsync();
-  return p;
-}
-
 describe("subscription checks", () => {
   beforeEach(() => {
-    vi.useFakeTimers();
     maybeSingle.mockReset();
   });
 
   it("answers from the row", async () => {
     maybeSingle.mockResolvedValue({ data: trial, error: null });
-    expect(await settled(isUserPremium("p"))).toBe(true);
-    expect(await settled(isUserPaidSubscriber("p"))).toBe(false);
+    expect(await isUserPremium("p")).toBe(true);
+    expect(await isUserPaidSubscriber("p")).toBe(false);
     maybeSingle.mockResolvedValue({ data: ended, error: null });
-    expect(await settled(isUserPremium("p"))).toBe(false);
+    expect(await isUserPremium("p")).toBe(false);
     maybeSingle.mockResolvedValue({ data: null, error: null });
-    expect(await settled(isUserPremium("p"))).toBe(false);
-  });
-
-  it("tries again after a dropped request", async () => {
-    maybeSingle.mockResolvedValueOnce(failure).mockResolvedValue({ data: trial, error: null });
-    expect(await settled(isUserPremium("p"))).toBe(true);
+    expect(await isUserPremium("p")).toBe(false);
   });
 
   it("never says the trial is over because the network failed", async () => {
     maybeSingle.mockResolvedValue(failure);
-    expect(await settled(isUserPremium("p"))).toBeNull();
-    expect(await settled(isUserPaidSubscriber("p"))).toBeNull();
+    expect(await isUserPremium("p")).toBeNull();
+    expect(await isUserPaidSubscriber("p")).toBeNull();
   });
 });

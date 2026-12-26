@@ -50,14 +50,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const loadProfile = useCallback(
     async (userId: string) => {
       setProfileFailed(false);
-      for (const waitMs of [0, 700, 2000]) {
-        if (waitMs) await new Promise((resolve) => setTimeout(resolve, waitMs));
-        if (await readProfile(userId)) {
-          setLoading(false);
-          return;
-        }
-      }
-      setProfileFailed(true);
+      // The client retries a dropped read by itself a few times first.
+      if (await readProfile(userId)) setLoading(false);
+      else setProfileFailed(true);
     },
     [readProfile],
   );
