@@ -101,7 +101,7 @@ await part("first day of an adult", async () => {
   const sub = await db(`subscriptions?profile_id=eq.${adult.id}&select=status,trial_ends_at`); ok("a dropped connection at setup still opens the trial", sub?.length === 1, JSON.stringify(sub));
   out("  trial row: " + JSON.stringify(sub)); ok("dashboard fits", !(await wide(page)), await wide(page));
   const t = await text(page); out("  dashboard: " + t.replace(/\n+/g, " / ").slice(0, 600));
-  await page.getByRole("link", { name: /A2/ }).or(page.getByRole("button", { name: /A2/ })).first().click(); await page.waitForURL((u) => !/dashboard/.test(u.pathname)); await page.waitForTimeout(1500); await shot(page, "first-unit-step"); out("  first practice opens " + page.url());
+  await page.waitForTimeout(20000); ok("no rating window before the first practice", (await page.locator("dialog[open]").count()) === 0); await page.getByRole("link", { name: /בסיסי/ }).first().click(); await page.waitForURL((u) => !/dashboard/.test(u.pathname)); await page.waitForTimeout(1500); await shot(page, "first-unit-step"); out("  first practice opens " + page.url());
   out("  " + (await text(page)).replace(/\n+/g, " / ").slice(0, 400));
 });
 
