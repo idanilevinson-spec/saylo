@@ -7,6 +7,7 @@ import { useAuth } from "@/context/AuthProvider";
 import { GameHud, type RoundResult } from "@/components/games/GameKit";
 import GameResults, { withReplay, type MissedWord } from "@/components/games/GameResults";
 import { recordGameAnswer } from "@/lib/games/recordGameAnswer";
+import { withTimeout, GAME_SAVE_TIMEOUT_MS } from "@/lib/utils/withTimeout";
 import { getMatchPairs, type MatchPair, type MatchRoundType } from "@/lib/games/matchContent";
 import { playCorrectSound, playIncorrectSound, playCompleteSound } from "@/lib/sound/effects";
 import { supabase } from "@/lib/supabase/browserClient";
@@ -161,7 +162,7 @@ function MatchGamePage({ onReplay }: { onReplay: () => void }) {
       selectedEndpointRef.current = null;
       setAnnouncement(`נכון! ${pair.source} = ${pair.target}`);
       try {
-        const res = await recordGameAnswer(profile.id, sourceId, true, "vocab_game_match");
+        const res = await withTimeout(recordGameAnswer(profile.id, sourceId, true, "vocab_game_match"), GAME_SAVE_TIMEOUT_MS);
         xpAwardedRef.current += res.xpAwarded;
       } catch (err) {
         console.error("recordGameAnswer failed", err);
@@ -185,7 +186,7 @@ function MatchGamePage({ onReplay }: { onReplay: () => void }) {
       selectedEndpointRef.current = null;
       setAnnouncement("לא נכון, נסו שוב");
       try {
-        const res = await recordGameAnswer(profile.id, sourceId, false, "vocab_game_match");
+        const res = await withTimeout(recordGameAnswer(profile.id, sourceId, false, "vocab_game_match"), GAME_SAVE_TIMEOUT_MS);
         xpAwardedRef.current += res.xpAwarded;
       } catch (err) {
         console.error("recordGameAnswer failed", err);

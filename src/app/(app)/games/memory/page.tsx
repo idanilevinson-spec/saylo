@@ -8,6 +8,7 @@ import { GameHud, type RoundResult } from "@/components/games/GameKit";
 import GameResults, { withReplay } from "@/components/games/GameResults";
 import { getDailyReview } from "@/lib/srs/queue";
 import { recordGameAnswer } from "@/lib/games/recordGameAnswer";
+import { withTimeout, GAME_SAVE_TIMEOUT_MS } from "@/lib/utils/withTimeout";
 import { playCorrectSound, playIncorrectSound, playCompleteSound } from "@/lib/sound/effects";
 import { supabase } from "@/lib/supabase/browserClient";
 import { shuffle } from "@/lib/utils/shuffle";
@@ -92,7 +93,10 @@ function MemoryGamePage({ onReplay }: { onReplay: () => void }) {
           setAnnouncement(`זוג נמצא! ${first.label} = ${second?.label}`);
           if (profile) {
             try {
-              const res = await recordGameAnswer(profile.id, first.vocabularyItemId, true, "vocab_game_memory");
+              const res = await withTimeout(
+                recordGameAnswer(profile.id, first.vocabularyItemId, true, "vocab_game_memory"),
+                GAME_SAVE_TIMEOUT_MS
+              );
               xpAwardedRef.current += res.xpAwarded;
             } catch (err) {
               console.error("recordGameAnswer failed", err);

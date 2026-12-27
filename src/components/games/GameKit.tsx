@@ -310,8 +310,12 @@ export function WordReveal({ word, verdict, compact = false, onNext, nextLabel =
     onNextRef.current = onNext;
   });
 
+  // Bound once per reveal, as soon as there is a way on. That can come a
+  // moment after the reveal (the learn game waits for the word's save to
+  // know its next level), so this keys on whether onNext exists.
+  const hasNext = !!onNext;
   useEffect(() => {
-    if (!onNext) return;
+    if (!hasNext) return;
     nextRef.current?.focus({ preventScroll: true });
     function onKey(e: KeyboardEvent) {
       if (e.key === "Enter" && document.activeElement?.tagName !== "BUTTON") {
@@ -321,9 +325,7 @@ export function WordReveal({ word, verdict, compact = false, onNext, nextLabel =
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-    // Bound once per reveal.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [hasNext]);
 
   const good = verdict === "correct";
   const VerdictIcon = good ? CheckCircle2 : verdict === "timeout" ? Clock : XCircle;

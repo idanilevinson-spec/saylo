@@ -6,6 +6,7 @@ import { CalendarCheck, Star } from "lucide-react";
 import { useAuth } from "@/context/AuthProvider";
 import GameResults, { withReplay, type MissedWord } from "@/components/games/GameResults";
 import { supabase } from "@/lib/supabase/browserClient";
+import { withTimeout, GAME_SAVE_TIMEOUT_MS } from "@/lib/utils/withTimeout";
 import { getDailyReview, type DueReviewItem } from "@/lib/srs/queue";
 import { startAttempt } from "@/lib/exercises/recordAttempt";
 import { runSerially } from "@/lib/gamification/answerTail";
@@ -85,15 +86,22 @@ function DailyChallengePage({ onReplay }: { onReplay: () => void }) {
 
   async function finishRound(finalCorrect: number) {
     if (!profile || !items) return;
-    await supabase.from("vocabulary_game_sessions").insert({
-      profile_id: profile.id,
-      game_type: "daily_challenge",
-      total_questions: items.length,
-      correct_count: finalCorrect,
-      xp_awarded: alreadyDoneToday ? 0 : COMPLETION_BONUS_XP,
-    });
+    // Results must not wait on a save that hangs (a weak signal).
+    await withTimeout(
+      supabase.from("vocabulary_game_sessions").insert({
+        profile_id: profile.id,
+        game_type: "daily_challenge",
+        total_questions: items.length,
+        correct_count: finalCorrect,
+        xp_awarded: alreadyDoneToday ? 0 : COMPLETION_BONUS_XP,
+      }),
+      GAME_SAVE_TIMEOUT_MS
+    ).catch(() => undefined);
     if (!alreadyDoneToday) {
-      await runSerially(() => awardXp(profile.id, "vocab_game_daily_bonus", COMPLETION_BONUS_XP)).catch(() => undefined);
+      await withTimeout(
+        runSerially(() => awardXp(profile.id, "vocab_game_daily_bonus", COMPLETION_BONUS_XP)),
+        GAME_SAVE_TIMEOUT_MS
+      ).catch(() => undefined);
     }
     playCompleteSound();
     setFinished(true);
