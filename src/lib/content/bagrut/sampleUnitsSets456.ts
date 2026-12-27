@@ -32,7 +32,7 @@ Two years ago, the school's parents' committee suggested an experiment: for one 
 
 Not everyone supported the plan. Some parents worried that a later start would mean a later finish, leaving less time for sports, part-time jobs and homework. Bus companies had to change their timetables, and a few teachers who had young children of their own found the new schedule difficult.
 
-The school decided to measure the results carefully. Teachers kept records of lateness and absence, and students filled in short questionnaires about how tired they felt during the day. At the end of the semester, the results were clear enough to persuade the staff. Lateness to the first lesson had dropped sharply, and most students reported feeling more awake in class. Teachers described the morning lessons as "a completely different atmosphere."
+The school decided to measure the results carefully. Teachers kept records of lateness and absence, and students filled out short questionnaires about how tired they felt during the day. At the end of the semester, the results were clear enough to persuade the staff. Lateness to the first lesson had dropped sharply, and most students reported feeling more awake in class. Teachers said that the morning lessons now had "a completely different atmosphere."
 
 The later start is now permanent, although the school made one change in response to the criticism: the long lunch break was shortened, so the school day ends only half an hour later than before. The principal admits that the new schedule is not perfect for everyone. "But when students are awake," she says, "everything else we do works better."`;
 
@@ -98,7 +98,7 @@ None of this means that translation technology is a threat to be resisted. Used 
 
 const ONLINE_RATINGS_PASSAGE = `Before choosing a restaurant, a hotel or even a plumber, millions of people now consult the same source: the opinions of strangers. Online ratings, usually expressed as a number of stars, have become one of the most influential forces in modern consumer life. Their attraction is obvious. Instead of relying on advertising, which is written by the seller, or on the advice of a single friend, we can draw on the experience of hundreds of previous customers. In theory, the crowd should be wiser than any individual.
 
-In practice, the system is more fragile than it appears. The first problem is who writes reviews at all. Most satisfied customers never bother; those who do tend to be people with unusually strong reactions, either delighted or furious. As a result, ratings often reflect the extremes of experience rather than its ordinary middle. A small café may receive a string of one-star reviews after a single bad evening, while hundreds of pleasant, unremarkable visits leave no trace.
+In practice, the system is more fragile than it appears. The first problem is who writes reviews at all. Most customers who are simply satisfied never bother; those who do write tend to be people with unusually strong reactions, either delighted or furious. As a result, ratings often reflect the extremes of experience rather than its ordinary middle. A small café may receive a string of one-star reviews after a single bad evening, while hundreds of pleasant, unremarkable visits leave no trace.
 
 The second problem is that reviews influence one another. A customer who reads ten enthusiastic comments before arriving may enjoy a meal more, or at least feel reluctant to disagree in public. Early reviews thus carry disproportionate weight, and a business that receives a few negative ratings at the start may struggle to recover, however much it improves.
 
@@ -572,7 +572,7 @@ export const BAGRUT_SAMPLE_UNITS_SETS_4_TO_6: BagrutSampleUnit[] = [
           "The classrooms were too cold",
           "The students were tired and slow to answer",
           "The teachers arrived late",
-          "The lesson was always a difficult subject",
+          "The lesson was always in a difficult subject",
         ],
         correctOptionIndex: 1,
         modelAnswerHe: "תשובה נכונה: B. ראשים היו מונחים על השולחנות, וגם על שאלות פשוטות ענו לאט.",
@@ -599,7 +599,7 @@ export const BAGRUT_SAMPLE_UNITS_SETS_4_TO_6: BagrutSampleUnit[] = [
         options: [
           "By comparing exam grades with other schools",
           "By asking the bus companies",
-          "With records of lateness and absence, and student questionnaires",
+          "By recording lateness and absence and giving students questionnaires",
           "By counting how many students ate lunch",
         ],
         correctOptionIndex: 2,
@@ -607,14 +607,14 @@ export const BAGRUT_SAMPLE_UNITS_SETS_4_TO_6: BagrutSampleUnit[] = [
       },
       {
         formatHe: "השלמת משפט",
-        promptEn: "Teachers described the morning lessons after the change as ___.",
+        promptEn: "Teachers said that after the change, the morning lessons had ___.",
         modelAnswerHe: "תשובה: a completely different atmosphere.",
       },
       {
         formatHe: "רב-ברירה",
         promptEn: "What change did the school make in response to the criticism?",
         options: [
-          "It cancelled the experiment",
+          "It canceled the experiment",
           "It started at 7:45 again on Fridays",
           "It added a lesson at the end of the day",
           "It shortened the long lunch break",
@@ -624,8 +624,8 @@ export const BAGRUT_SAMPLE_UNITS_SETS_4_TO_6: BagrutSampleUnit[] = [
       },
       {
         formatHe: "שאלה פתוחה",
-        promptEn: "How much later does the school day end now, and why only that much?",
-        modelAnswerHe: "תשובה: רק חצי שעה מאוחר יותר, כי הפסקת הצהריים הארוכה קוצרה.",
+        promptEn: "The principal admits that the new schedule is not perfect for everyone. Why does she support it anyway?",
+        modelAnswerHe: "תשובה מקובלת: כי כשהתלמידים ערניים, כל שאר הדברים שעושים בבית הספר עובדים טוב יותר.",
       },
       {
         formatHe: "אוצר מילים בהקשר",
@@ -645,7 +645,7 @@ export const BAGRUT_SAMPLE_UNITS_SETS_4_TO_6: BagrutSampleUnit[] = [
       },
       {
         formatHe: "השלמת משפט",
-        promptEn: "Lateness to the first lesson dropped __________ (sharp).",
+        promptEn: "The price of vegetables rose __________ (sharp) after the storm.",
         modelAnswerHe: "תשובה: sharply.",
       },
       {
@@ -663,7 +663,7 @@ export const BAGRUT_SAMPLE_UNITS_SETS_4_TO_6: BagrutSampleUnit[] = [
       {
         formatHe: "התאמה",
         promptEn:
-          "Match: (1) semester (2) timetable (3) atmosphere — (a) a list showing when buses or lessons happen (b) the feeling or mood in a place (c) half of a school year",
+          "Match: (1) semester (2) timetable (3) atmosphere — (a) a list showing when buses leave or lessons begin (b) the feeling or mood in a place (c) half of a school year",
         modelAnswerHe: "תשובה: 1-c, 2-a, 3-b.",
       },
     ],
@@ -747,7 +747,7 @@ export const BAGRUT_SAMPLE_UNITS_SETS_4_TO_6: BagrutSampleUnit[] = [
       },
       {
         formatHe: "שאלה פתוחה",
-        promptEn: 'Explain in your own words why ratings often "reflect the extremes of experience rather than its ordinary middle".',
+        promptEn: 'Explain in your own words why ratings often "reflect the extremes of experience rather than its ordinary middle."',
         modelAnswerHe:
           "תשובה מקובלת: רוב הלקוחות המרוצים בכלל לא כותבים ביקורת. כותבים בעיקר מי שהתלהבו מאוד או כעסו מאוד, ולכן הדירוג משקף את הקצוות ולא את החוויה הרגילה.",
       },
@@ -765,17 +765,17 @@ export const BAGRUT_SAMPLE_UNITS_SETS_4_TO_6: BagrutSampleUnit[] = [
       },
       {
         formatHe: "שאלה פתוחה",
-        promptEn: 'What is the "most subtle effect" of ratings on businesses, according to paragraph 5? Mention TWO points.',
+        promptEn: 'According to paragraph 5, how can ratings affect the workers and the owners of a business? Mention ONE point about each.',
         modelAnswerHe:
-          "תשובה: העובדים מרגישים ששופטים אותם כל הזמן, והלחץ לרצות כל לקוח מתיש; בעלי עסקים נמנעים מדברים חריגים או ניסיוניים, כך שמערכת שנועדה לתגמל איכות מתגמלת גם זהירות.",
+          "תשובה: עובדים: מרגישים ששופטים אותם כל הזמן, והלחץ לרצות כל לקוח מתיש. בעלי עסקים: נמנעים מדברים חריגים או ניסיוניים, כך שמערכת שנועדה לתגמל איכות מתגמלת גם זהירות.",
       },
       {
         formatHe: "רב-ברירה",
         promptEn: "Which of the following is NOT presented in the text as a problem with online ratings?",
         options: [
-          "Some businesses buy positive reviews",
-          "Reviews influence one another",
-          "Satisfied customers rarely write reviews",
+          "Some businesses are tempted to buy positive reviews",
+          "It is hard to prove that a particular review is fake",
+          "One bad evening can lead to many one-star reviews",
           "Most ratings are written by professional critics",
         ],
         correctOptionIndex: 3,

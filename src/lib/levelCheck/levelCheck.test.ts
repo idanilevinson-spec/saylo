@@ -73,6 +73,16 @@ describe("LEVEL_CHECK_QUESTIONS", () => {
     }
   });
 
+  it("puts the right answers in places that follow no repeating pattern", () => {
+    const places = all.map((q) => q.correct);
+    for (let cycle = 1; cycle <= places.length / 2; cycle++) {
+      expect(places.every((p, i) => i < cycle || p === places[i - cycle]), `cycle of ${cycle}`).toBe(false);
+    }
+    for (const place of [0, 1, 2, 3]) {
+      expect(places.filter((p) => p === place).length, `place ${place}`).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   it("never asks the same question twice", () => {
     expect(new Set(all.map((q) => q.prompt)).size).toBe(all.length);
   });
