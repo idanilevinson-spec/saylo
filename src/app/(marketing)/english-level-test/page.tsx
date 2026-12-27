@@ -14,9 +14,9 @@ import type { CefrLevel } from "@/types/database";
 
 // Public page for "מבחן רמה באנגלית" searches and for "what's your level?"
 // posts: a quick check right on the page with no sign-up, then what the full
-// test adds, what each level means, and what opens up after it. The per-level content
-// counts come from the database (cached), the can-do lines from the same
-// statements the app shows learners.
+// test adds, what each level means, and what opens up after it. The
+// per-level content counts come from the database (cached), the can-do lines
+// from the same statements the app shows learners.
 
 const DESCRIPTION =
   "מבחן רמה קצר באנגלית, בחינם ובלי הרשמה: עד 12 שאלות, ובסופן הרמה המשוערת שלכם מ-A1 עד C2. באפליקציה מחכה מבחן מלא, גם בקריאה ובהאזנה.";

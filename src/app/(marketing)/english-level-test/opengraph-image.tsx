@@ -7,6 +7,6 @@ export const contentType = "image/png";
 export default function Image() {
   return shareCard({
     title: "מבחן רמה באנגלית",
-    subtitle: "כ-10 דקות, רמה נפרדת לכל מיומנות מ-A1 עד C2, ותוכנית יומית בדיוק ברמה שלכם",
+    subtitle: "עד 12 שאלות, בלי הרשמה, והרמה שלכם מ-A1 עד C2 מופיעה מיד בסוף",
   });
 }

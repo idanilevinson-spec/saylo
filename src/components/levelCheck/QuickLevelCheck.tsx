@@ -72,10 +72,10 @@ export default function QuickLevelCheck() {
   if (step.done) return <LevelCheckResult level={step.level} given={given} headingRef={headingRef} />;
 
   const question = LEVEL_CHECK_QUESTIONS[step.level][step.question];
-  const answer = (choice: number | null) => {
-    const now = performance.now();
-    if (now - lastAnswerRef.current < TAP_GUARD_MS) return;
-    lastAnswerRef.current = now;
+  // `at` is the click's own time.
+  const answer = (choice: number | null, at: number) => {
+    if (at - lastAnswerRef.current < TAP_GUARD_MS) return;
+    lastAnswerRef.current = at;
     trackStep("try_start", "level");
     setGiven((g) => [...g, { question, choice }]);
   };
@@ -95,7 +95,7 @@ export default function QuickLevelCheck() {
           <button
             key={`${question.prompt}-${option}`}
             type="button"
-            onClick={() => answer(i)}
+            onClick={(e) => answer(i, e.timeStamp)}
             className="game-press min-h-13 rounded-lg border border-card-border bg-background px-4 py-3 text-left font-content text-lg transition-[border-color,transform] duration-150 hover:border-primary/60 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
           >
             {option}
@@ -104,7 +104,7 @@ export default function QuickLevelCheck() {
       </div>
       <button
         type="button"
-        onClick={() => answer(null)}
+        onClick={(e) => answer(null, e.timeStamp)}
         className="mt-3 inline-flex min-h-11 items-center rounded text-sm font-bold text-muted underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-primary"
       >
         לא יודעים? לדלג
