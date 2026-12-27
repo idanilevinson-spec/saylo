@@ -142,6 +142,8 @@ function DailyChallengePage({ onReplay }: { onReplay: () => void }) {
   function submitSpelling() {
     if (!profile || !items || locked || !input.trim()) return;
     setLocked(true);
+    // Read-only, not disabled, so focus stays in the field (see Spelling).
+    inputRef.current?.focus({ preventScroll: true });
     const item = items[index];
     const isCorrect = checkSpelling(input, item.headword);
     setWasCorrect(isCorrect);
@@ -237,15 +239,16 @@ function DailyChallengePage({ onReplay }: { onReplay: () => void }) {
               >
                 <input
                   ref={inputRef}
+                  autoFocus
                   type="text"
                   {...ENGLISH_WORD_INPUT}
                   aria-label={`איך כותבים באנגלית ${item.translationHe}`}
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  disabled={locked}
+                  readOnly={locked}
                   maxLength={item.headword.length + 4}
                   placeholder="הקלידו את כל המילה"
-                  className="flex-1 min-w-0 min-h-12 px-4 rounded-lg border border-card-border bg-background text-center font-content text-lg focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:opacity-70 placeholder:text-muted"
+                  className="flex-1 min-w-0 min-h-12 px-4 rounded-lg border border-card-border bg-background text-center font-content text-lg focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 read-only:opacity-70 placeholder:text-muted"
                 />
                 <SpeakButton text={item.headword} label="רמז קולי: השמעת המילה" />
               </form>

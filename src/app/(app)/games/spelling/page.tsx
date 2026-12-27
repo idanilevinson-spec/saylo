@@ -79,7 +79,9 @@ function SpellingChallengePage({ onReplay }: { onReplay: () => void }) {
   }, [profile, topicSlug]);
 
   // Auto-focus the input for every new word so the learner can keep
-  // typing without having to click into the field each round.
+  // typing without having to click into the field each round. The first
+  // word's field mounts later (after PracticeGate's check), so the input
+  // also has autoFocus.
   useEffect(() => {
     if (!locked) inputRef.current?.focus();
   }, [index, locked]);
@@ -87,6 +89,10 @@ function SpellingChallengePage({ onReplay }: { onReplay: () => void }) {
   function handleSubmit() {
     if (!profile || !items || locked || !input.trim()) return;
     setLocked(true);
+    // The field turns read-only, not disabled, and keeps focus while the
+    // answer shows (also after a click on "בדיקה", which then goes away),
+    // so focus never drops to the page and the verdict is read out.
+    inputRef.current?.focus({ preventScroll: true });
     const item = items[index];
     const isCorrect = checkSpelling(input, item.headword);
     setWasCorrect(isCorrect);
@@ -198,16 +204,17 @@ function SpellingChallengePage({ onReplay }: { onReplay: () => void }) {
           >
             <input
               ref={inputRef}
+              autoFocus
               type="text"
               {...ENGLISH_WORD_INPUT}
               enterKeyHint="done"
               aria-label={`איך כותבים באנגלית ${item.translationHe}`}
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              disabled={locked}
+              readOnly={locked}
               maxLength={item.headword.length + 4}
               placeholder="הקלידו את כל המילה"
-              className="flex-1 min-w-0 min-h-12 px-4 rounded-lg border border-card-border bg-background text-center font-content text-lg focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:opacity-70 placeholder:text-muted"
+              className="flex-1 min-w-0 min-h-12 px-4 rounded-lg border border-card-border bg-background text-center font-content text-lg focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 read-only:opacity-70 placeholder:text-muted"
             />
             <SpeakButton text={item.headword} label="רמז קולי: השמעת המילה" />
           </form>

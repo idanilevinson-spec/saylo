@@ -199,6 +199,8 @@ function LearnModePageInner({ onReplay }: { onReplay: () => void }) {
   function submitRecall() {
     if (question?.type !== "recall" || !input.trim()) return;
     submitAnswer(checkSpelling(input, question.item.headword));
+    // Read-only, not disabled, so focus stays in the field (see Spelling).
+    inputRef.current?.focus({ preventScroll: true });
   }
 
   if (authLoading || phase === "loading") {
@@ -299,14 +301,15 @@ function LearnModePageInner({ onReplay }: { onReplay: () => void }) {
                   <div className="flex gap-2">
                     <input
                       ref={inputRef}
+                      autoFocus
                       type="text"
                       {...ENGLISH_WORD_INPUT}
                       aria-label={`איך כותבים באנגלית ${question.item.translationHe}`}
                       value={input}
                       onChange={(e) => setInput(e.target.value)}
-                      disabled={locked}
+                      readOnly={locked}
                       placeholder="Type the word"
-                      className="flex-1 min-w-0 min-h-12 px-4 rounded-lg border border-card-border bg-background text-center font-content text-lg focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:opacity-70 placeholder:text-muted"
+                      className="flex-1 min-w-0 min-h-12 px-4 rounded-lg border border-card-border bg-background text-center font-content text-lg focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 read-only:opacity-70 placeholder:text-muted"
                     />
                     <SpeakButton text={question.item.headword} label="רמז קולי: השמעת המילה" />
                   </div>
