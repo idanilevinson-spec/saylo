@@ -46,10 +46,17 @@ export default async function BagrutSkillPage({ params, searchParams }: PageProp
         <MixedText>{skill.summaryHe}</MixedText>
       </p>
       <p className="mt-3 text-sm text-muted">
-        {BAGRUT_SKILL_KIND_LABEL[skill.kind]} · שימושי בשאלונים{" "}
-        <span dir="ltr" className="chyron text-base text-foreground">
-          {skill.modules.join(" · ")}
-        </span>
+        {BAGRUT_SKILL_KIND_LABEL[skill.kind]} ·{" "}
+        {skill.modules.length > 0 ? (
+          <>
+            שימושי בשאלונים{" "}
+            <span dir="ltr" className="chyron text-base text-foreground">
+              {skill.modules.join(" · ")}
+            </span>
+          </>
+        ) : (
+          "תרגול נוסף, לא חלק מהשאלונים הכתובים"
+        )}
       </p>
 
       <section aria-labelledby="what-title" className="mt-8">

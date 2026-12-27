@@ -31,11 +31,23 @@ export interface BagrutModuleFormat {
   percentOfFinalGrade?: number;
   timeMinutes?: number;
   sections: BagrutModuleSection[];
+  // Set for the literature questionnaires: at school they have no written
+  // exam at all, only a school grade. The sections describe the exam that
+  // external examinees sit.
+  schoolGradeHe?: string;
+  // How our practice sets differ from the exam, said on every page that
+  // offers them. Absent when they match.
+  setsDifferHe?: string;
+  // Passage length in our own sets, where it differs from the exam's.
+  setsPassageWords?: [number, number];
   // false = structure not yet confirmed against a solid enough source; do
   // not build sample content for this module until it is.
   verified: boolean;
   sourceNotesHe: string;
 }
+
+const SCHOOL_GRADE_HE =
+  "לתלמידי בית ספר אין בחינה כתובה בשאלון הזה: הציון ניתן בבית הספר, לפי תוכנית הספרות. הבחינה שמתוארת כאן היא לנבחנים אקסטרניים.";
 
 export const BAGRUT_MODULE_FORMATS: Record<BagrutModuleCode, BagrutModuleFormat> = {
   A: {
@@ -44,31 +56,31 @@ export const BAGRUT_MODULE_FORMATS: Record<BagrutModuleCode, BagrutModuleFormat>
     timeMinutes: 75,
     sections: [
       {
-        nameHe: "הבנת הנשמע",
-        points: 30,
-        notesHe: "קטע שמע קצר, כ-3 דקות: שיחה, ראיון, תיאור או דוח.",
-      },
-      {
         nameHe: "הבנת הנקרא",
-        points: 70,
-        wordCountRange: [300, 350],
-        notesHe: "שני קטעי קריאה נפרדים, כל אחד כ-300–350 מילים.",
+        points: 100,
+        wordCountRange: [180, 200],
+        questionCount: 15,
+        notesHe: "שני קטעים נפרדים, וזה האורך של כל אחד. מאז 2025 אין בשאלון הזה הבנת הנשמע.",
       },
     ],
+    setsDifferHe: "הקטעים בערכות כאן ארוכים יותר מאשר בבחינה, 300 עד 350 מילים כל אחד, ולכן קחו יותר זמן. חלק ההאזנה שבהן הוא תרגול נוסף, כי בבחינה עצמה אין האזנה.",
+    setsPassageWords: [300, 350],
     verified: true,
     sourceNotesHe:
-      "kidum.com (מדריך 3 יח\"ל) + high-q.co.il (סקירת שאלונים). שני מקורות עצמאיים מסכימים על 30/70 ו-75 דק'. ראו docs/specs/bagrut-track.md §2.1.",
+      "משרד החינוך: חוברת 3 יח\"ל 2025 (שני קטעים של 180–200 מילים, 15 שאלות, 75 דק') ומכתב העדכונים מ-6.11.2024 (חלק ההאזנה הוסר). נבדק ב-27.12.2026. ראו docs/specs/bagrut-track.md §2.3.",
   },
   B: {
     code: "B",
     studyUnitTracks: [3],
     percentOfFinalGrade: 26,
-    sections: [
-      { nameHe: "הבנת הנקרא", points: 70, wordCountRange: [220, 260] },
-      { nameHe: "כתיבה", points: 30, wordCountRange: [35, 40] },
-    ],
+    timeMinutes: 90,
+    sections: [{ nameHe: "הבנת הנקרא", points: 100, wordCountRange: [250, 300], notesHe: "קטע אחד. אין בבחינה הזו כתיבה." }],
+    schoolGradeHe: SCHOOL_GRADE_HE,
+    setsDifferHe: "הקטעים בערכות כאן קצרים מעט מאשר בבחינה, 220 עד 260 מילים. מטלת הכתיבה הקצרה שבהן היא תרגול נוסף, כי בבחינה עצמה אין כתיבה.",
+    setsPassageWords: [220, 260],
     verified: true,
-    sourceNotesHe: "kidum.com, מדריך מודול B (3 יח\"ל). ראו docs/specs/bagrut-track.md §2.1.",
+    sourceNotesHe:
+      "משרד החינוך: מידע לנבחנים אקסטרניים, נובמבר 2024 (16384: קטע של 250–300 מילים, 100 נק', 90 דק'), וחוברת 3 יח\"ל 2025 (16383: ציון בית ספרי בלבד). נבדק ב-27.12.2026. ראו docs/specs/bagrut-track.md §2.3.",
   },
   C: {
     code: "C",
@@ -85,18 +97,17 @@ export const BAGRUT_MODULE_FORMATS: Record<BagrutModuleCode, BagrutModuleFormat>
   D: {
     code: "D",
     studyUnitTracks: [4],
-    timeMinutes: 75,
+    timeMinutes: 90,
     sections: [
-      {
-        nameHe: "הבנת הנקרא",
-        points: 70,
-        notesHe: "קטעי ספרות (סיפור קצר ושיר, מתוך רשימה שמתעדכנת מדי מחזור) שנלמדים מראש, ולא טקסט שרואים לראשונה בבחינה.",
-      },
-      { nameHe: "כתיבה", points: 30, wordCountRange: [100, 120] },
+      { nameHe: "הבנת הנקרא", points: 70, notesHe: "קטע אחד של כ-300 מילים, שלא ראיתם קודם." },
+      { nameHe: "כתיבה", points: 30, wordCountRange: [80, 100], notesHe: "כותבים בתגובה לקטע." },
     ],
+    schoolGradeHe: SCHOOL_GRADE_HE,
+    setsDifferHe:
+      "הטקסטים בערכות כאן הם סיפור או שיר מקוריים, לתרגול ניתוח ספרותי, והם אינם תחליף ליצירות שלומדים בכיתה. בבחינה לאקסטרניים הקטע הוא תיאור או כתבה, ולא יצירה ספרותית.",
     verified: true,
     sourceNotesHe:
-      "kidum.com + limudnaim.co.il. שני מדריכי הכנה עצמאיים מסכימים על 70/30, 100–120 מילים ו-75 דק'. מקור שלישי (matic.co.il) תיאר את המודול כציון פנימי של בית הספר בלבד; זה לא תואם את ארכיון הבחינות הרשמי של משרד החינוך (pop.education.gov.il), שמראה שמדובר בבחינה חיצונית מלאה עם קוד שאלון (16483/16484). לכן המקור הזה נפסל. ראו docs/specs/bagrut-track.md §2.1.",
+      "משרד החינוך: מידע לנבחנים אקסטרניים, נובמבר 2024 (16484: 70/30, קטע של כ-300 מילים, כתיבה של 80–100 מילים בתגובה לקטע, 90 דק'), וחוברת 4 יח\"ל 2025 (16483: ציון בית ספרי בלבד). נבדק ב-27.12.2026. ראו docs/specs/bagrut-track.md §2.3.",
   },
   E: {
     code: "E",
@@ -128,10 +139,12 @@ export const BAGRUT_MODULE_FORMATS: Record<BagrutModuleCode, BagrutModuleFormat>
     timeMinutes: 90,
     sections: [
       { nameHe: "הבנת הנקרא", points: 60, wordCountRange: [400, 450] },
-      { nameHe: "חיבור", points: 40, wordCountRange: [120, 140], notesHe: "מאז 2020 אין בשאלון הזה ספרות, רק חיבורים." },
+      { nameHe: "חיבור", points: 40, wordCountRange: [100, 120], notesHe: "כותבים בתגובה לקטע." },
     ],
+    schoolGradeHe: SCHOOL_GRADE_HE,
     verified: true,
-    sourceNotesHe: "jpostlite.co.il, מדריך מודולים E/F/G. ראו docs/specs/bagrut-track.md §2.1.",
+    sourceNotesHe:
+      "משרד החינוך: מידע לנבחנים אקסטרניים, נובמבר 2024 (16584: 60/40, קטע של 400–450 מילים, כתיבה של 100–120 מילים בתגובה לקטע, 90 דק'), וחוברת 5 יח\"ל 2025 (16583: ציון בית ספרי בלבד). נבדק ב-27.12.2026. ראו docs/specs/bagrut-track.md §2.3.",
   },
   G: {
     code: "G",

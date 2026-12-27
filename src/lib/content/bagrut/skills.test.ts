@@ -14,15 +14,18 @@ describe("Bagrut skills library", () => {
     }
   });
 
-  it("only links listening to the one module that has a listening section", () => {
+  it("links listening to no questionnaire: A has had no listening since 2025", () => {
     const listening = BAGRUT_SKILLS.filter((s) => s.kind === "listening").flatMap((s) => s.modules);
-    expect(listening).toEqual(["A"]);
+    expect(listening).toEqual([]);
   });
 
   it("never links writing skills to module E, which has no writing section", () => {
     const writingModules = BAGRUT_SKILLS.filter((s) => s.kind === "writing").flatMap((s) => s.modules);
     expect(writingModules).not.toContain("E");
     expect(writingModules).not.toContain("A");
+    // B's exam has no writing either; only the connectors skill, which also
+    // helps reading, points to it.
+    expect(BAGRUT_SKILLS.filter((s) => s.kind === "writing" && s.modules.includes("B")).map((s) => s.slug)).toEqual(["connectors"]);
   });
 
   for (const skill of BAGRUT_SKILLS) {

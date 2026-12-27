@@ -72,9 +72,29 @@ describe("POST /api/ai/bagrut-oral-grade", () => {
     expect(res.status).toBe(200);
     const json = await res.json();
     expect(json.part).toBe("B");
-    expect(json.grade).toBe(94);
-    expect(json.lengthDeduction).toBe(0.1);
+    expect(json.grade).toBe(80);
+    expect(json.units).toBe(4);
+    expect(json.lengthDeduction).toBe(0.2);
     expect(logAiUsage).toHaveBeenCalledWith(expect.anything(), "u1", "bagrut_oral_grade", 1, 1);
+  });
+
+  it("grades by the level's own weights, and halves the topic for a question left out", async () => {
+    createMessage.mockResolvedValue({
+      text: JSON.stringify({ ...reply, missedQuestions: [2] }),
+      usage: { input_tokens: 1, output_tokens: 1 },
+    });
+    const body = { setId: "a-food", transcript: "I like pasta.", seconds: 40 };
+    expect((await (await post(body)).json()).grade).toBe(70);
+    const five = await (await post({ ...body, units: 5 })).json();
+    expect(five.grade).toBe(75);
+    expect(five.units).toBe(5);
+    expect(createMessage.mock.calls[1][0].messages[0].content).toContain("5-point exam");
+  });
+
+  it("an answer under 20 seconds is zero in any part", async () => {
+    const json = await (await post({ setId: "a-food", transcript: "I like pasta.", seconds: 19 })).json();
+    expect(json.grade).toBe(0);
+    expect(json.lengthDeduction).toBe(1);
   });
 
   it("puts the bank's questions in the prompt, never the request's", async () => {

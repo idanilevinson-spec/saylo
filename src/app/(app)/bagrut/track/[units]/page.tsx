@@ -15,6 +15,7 @@ import { nextSet, type SetRef } from "@/lib/content/bagrut/studyHelpers";
 import { STRONG_PERCENT } from "@/lib/bagrut/examPlan";
 import SetBagrutTrackButton from "@/components/SetBagrutTrackButton";
 import BagrutCredit from "@/components/BagrutCredit";
+import BagrutFormatNotes from "@/components/bagrut/BagrutFormatNotes";
 
 interface PageProps {
   params: Promise<{ units: string }>;
@@ -65,7 +66,7 @@ export default async function BagrutTrackPage({ params }: PageProps) {
       </div>
       <p className="mt-2 text-muted leading-relaxed max-w-prose">
         הבחינה מורכבת משלושה שאלונים: <span dir="ltr">{codes.join(" + ")}</span>. לכל שאלון כאן: איך הוא בנוי, מה כדאי
-        לחזק לקראתו, וערכות תרגול באותו מבנה. ברוב הערכות אפשר להפעיל שעון באורך הבחינה האמיתית.
+        לחזק לקראתו, וערכות תרגול. בכל ערכה אפשר להפעיל שעון באורך הבחינה האמיתית.
       </p>
 
 
@@ -163,6 +164,8 @@ function ModuleBlock({
         </ul>
       </div>
 
+      <BagrutFormatNotes format={format} className="mt-3" />
+
       {/* 2. Skills worth strengthening */}
       {skills.length > 0 && (
         <div className="mt-4">
@@ -184,10 +187,10 @@ function ModuleBlock({
         </div>
       )}
 
-      {/* 3. Practice sets in the questionnaire's own format */}
+      {/* 3. Practice sets */}
       <div className="mt-4">
         <h3 className="flex items-center gap-1.5 text-sm font-bold text-muted">
-          <Timer size={14} aria-hidden="true" /> ערכות תרגול במבנה השאלון
+          <Timer size={14} aria-hidden="true" /> ערכות תרגול לשאלון
         </h3>
         {sets.length === 0 ? (
           <p className="mt-2 text-sm text-muted">עוד אין ערכות תרגול לשאלון הזה.</p>

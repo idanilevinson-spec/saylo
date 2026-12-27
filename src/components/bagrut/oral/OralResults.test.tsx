@@ -19,8 +19,8 @@ const base: Omit<GradedSet, "setId" | "part" | "labelHe" | "result"> = {
 };
 
 const sets: GradedSet[] = [
-  { ...base, setId: "a", part: "A", labelHe: "A", result: { status: "ok", grade: 80, lengthDeduction: 0, feedback } },
-  { ...base, setId: "b", part: "B", labelHe: "B", result: { status: "ok", grade: 49, lengthDeduction: 0.1, feedback } },
+  { ...base, setId: "a", part: "A", labelHe: "A", result: { status: "ok", units: 4, grade: 80, lengthDeduction: 0, feedback } },
+  { ...base, setId: "b", part: "B", labelHe: "B", result: { status: "ok", units: 4, grade: 49, lengthDeduction: 0.2, feedback } },
   { ...base, setId: "c1", part: "C", labelHe: "C1", result: { status: "error", message: "לא הצלחנו לבדוק", retryable: true } },
   { ...base, setId: "c2", part: "C", labelHe: "C2", result: { status: "loading" } },
 ];
@@ -35,9 +35,22 @@ describe("OralResults", () => {
   it("shows criteria, the missed question, the length deduction and the error with its retry", () => {
     expect(html).toContain("פיתוח הנושא");
     expect(html).toContain("What was the hardest part?");
-    expect(html).toContain("ירדו 10%");
+    expect(html).toContain("ירדו 20% מהציון של החלק הזה");
     expect(html).toContain("לא הצלחנו לבדוק");
     expect(html).toContain("לבדוק שוב");
+  });
+
+  it("shows the level's own weights", () => {
+    expect(html).toContain("(60%)");
+    const five = [{ ...sets[0], result: { status: "ok" as const, units: 5 as const, grade: 80, lengthDeduction: 0, feedback } }];
+    const fiveHtml = renderToStaticMarkup(<OralResults sets={five} examGrade={null} onRetry={() => {}} />);
+    expect(fiveHtml).toContain("(50%)");
+    expect(fiveHtml).not.toContain("(60%)");
+  });
+
+  it("explains a zero for an answer under 20 seconds", () => {
+    const short = [{ ...sets[0], result: { status: "ok" as const, units: 4 as const, grade: 0, lengthDeduction: 1, feedback } }];
+    expect(renderToStaticMarkup(<OralResults sets={short} examGrade={null} onRetry={() => {}} />)).toContain("קצרה מ-20 שניות");
   });
 
   it("marks only what changed in the improved answer", () => {
@@ -61,7 +74,7 @@ describe("OralResults", () => {
   });
 
   it("shows the total once all four sets are graded", () => {
-    const done = sets.map((s) => ({ ...s, result: { status: "ok" as const, grade: 70, lengthDeduction: 0, feedback } }));
+    const done = sets.map((s) => ({ ...s, result: { status: "ok" as const, units: 4 as const, grade: 70, lengthDeduction: 0, feedback } }));
     expect(renderToStaticMarkup(<OralResults sets={done} examGrade={70} onRetry={() => {}} />)).toContain(">70<");
   });
 });

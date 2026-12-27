@@ -10,16 +10,17 @@ import { getModuleFormat, type BagrutModuleCode } from "./moduleFormats";
 import { countWords } from "@/lib/patterns/textAnalysis";
 
 describe("BAGRUT_SAMPLE_UNITS", () => {
-  it("keeps every reading passage within its verified module's word-count range, where one is defined", () => {
+  it("keeps every reading passage within the module's word-count range, or the sets' own range where the page says they differ", () => {
     for (const unit of BAGRUT_SAMPLE_UNITS) {
       const format = getModuleFormat(unit.moduleCode);
       const readingSection = format.sections.find((s) => s.nameHe === "הבנת הנקרא");
       expect(unit.readingPassages.length).toBeGreaterThan(0);
-      // Module D is pre-assigned literature, not a word-count-controlled
-      // passage — its format intentionally has no wordCountRange, so there's
-      // nothing to check it against here (see moduleFormats.ts).
-      if (!readingSection?.wordCountRange) continue;
-      const [min, max] = readingSection.wordCountRange;
+      // Module D's sets are literary texts, not a word-count-controlled
+      // passage, so there's nothing to check them against here.
+      if (format.setsPassageWords) expect(format.setsDifferHe).toBeTruthy();
+      const range = format.setsPassageWords ?? readingSection?.wordCountRange;
+      if (!range) continue;
+      const [min, max] = range;
       // Module A has two separate passages, each independently expected to
       // fall in range (not their combined word count) — every other
       // verified module has exactly one passage, where this is equivalent
@@ -101,6 +102,14 @@ describe("BAGRUT_SAMPLE_UNITS", () => {
         expect(unit.writingTask).toBeDefined();
         expect(unit.vocabularyQuestions).toBeUndefined();
       }
+    }
+  });
+
+  it("asks for the length each questionnaire's exam asks for", () => {
+    for (const unit of BAGRUT_SAMPLE_UNITS) {
+      const section = getModuleFormat(unit.moduleCode).sections.find((s) => s.nameHe === "כתיבה" || s.nameHe === "חיבור");
+      if (!section || !unit.writingTask) continue;
+      expect(unit.writingTask.wordCountRange, `${unit.moduleCode}${unit.unitSlug}`).toEqual(section.wordCountRange);
     }
   });
 

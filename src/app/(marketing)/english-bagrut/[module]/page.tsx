@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { Timer, ChevronRight, CheckCircle2 } from "lucide-react";
 import SiteFooter from "@/components/SiteFooter";
 import BagrutCredit from "@/components/BagrutCredit";
+import BagrutFormatNotes from "@/components/bagrut/BagrutFormatNotes";
 import TextRights from "@/components/TextRights";
 import { BAGRUT_MODULE_FORMATS, type BagrutModuleCode } from "@/lib/content/bagrut/moduleFormats";
 import { BAGRUT_SAMPLE_UNITS } from "@/lib/content/bagrut/sampleUnits";
@@ -40,7 +41,7 @@ export async function generateMetadata({ params }: { params: Promise<{ module: s
     `שאלון ${code} בבגרות באנגלית (${tracks}): מבנה ותרגול`,
     `שאלון ${code} בבגרות באנגלית: מבנה ותרגול`,
   ]);
-  const description = `איך בנוי שאלון ${code} בבגרות באנגלית: ${f.sections.map((s) => `${s.nameHe} (${s.points} נק׳)`).join(", ")}${f.timeMinutes ? `, ${f.timeMinutes} דקות` : ""}. מיומנויות עם דוגמה פתורה וערכות תרגול באותו מבנה.`;
+  const description = `איך בנוי שאלון ${code} בבגרות באנגלית: ${f.sections.map((s) => `${s.nameHe} (${s.points} נק׳)`).join(", ")}${f.timeMinutes ? `, ${f.timeMinutes} דקות` : ""}. מיומנויות עם דוגמה פתורה וערכות תרגול.`;
   const path = `/english-bagrut/${code.toLowerCase()}`;
   return {
     title: `${title} | Saylo`,
@@ -105,6 +106,7 @@ export default async function BagrutModulePage({ params }: { params: Promise<{ m
               <Timer size={14} aria-hidden="true" /> {f.timeMinutes} דקות לכל השאלון
             </p>
           )}
+          <BagrutFormatNotes format={f} className="mt-5" />
         </section>
 
         {skills.length > 0 && (
@@ -166,7 +168,7 @@ export default async function BagrutModulePage({ params }: { params: Promise<{ m
 
         <section className="mt-12 rounded-lg bg-primary px-6 py-7 text-primary-ink">
           <h2 className="text-2xl font-black">
-            {sets.length} ערכות תרגול במבנה של שאלון {code}
+            {sets.length} ערכות תרגול לשאלון {code}
           </h2>
           <p className="mt-1 text-primary-ink/90">{f.timeMinutes ? "עם שעון באורך הבחינה האמיתית ומעקב" : "עם מעקב"} אחרי הציון הכי טוב שלכם.</p>
           <Link href="/signup" className="game-press mt-4 inline-flex min-h-12 items-center px-6 rounded-lg bg-background text-foreground font-bold">
