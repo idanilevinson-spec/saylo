@@ -115,7 +115,7 @@ try {
   p = await phone({ height: 664 });
   await p.go("/english-level-test");
   const bottom = await p.ev(`(()=>{const b=[...${card}.querySelectorAll("div[dir=ltr] button")];return Math.round(b[b.length-1].getBoundingClientRect().bottom)})()`);
-  check(bottom <= 664, "all four answers are on the first phone screen", bottom);
+  check(bottom <= 600, "all four answers are on the first phone screen, clear of the corner buttons", bottom);
   check(await p.ev("scrollY===0 && document.activeElement===document.body"), "nothing moves on arrival");
   await p.shot("level-1-phone");
   check(await fits(p), "no sideways scroll");
@@ -128,6 +128,7 @@ try {
     const r = await levelRun(p, (q) => (order.indexOf(q.level) <= i ? q.correct : null));
     check(r.level === level && r.asked >= 4 && r.asked <= 12, `someone who knows up to ${level} gets ${level}, after ${r.asked} questions`, JSON.stringify(r));
   }
+  await p.go("/english-level-test", 600); for (let k = 0; k < 2; k++) await levelAnswer(p, (q) => q.correct); for (let k = 0; k < 2; k++) await levelAnswer(p, (q) => q.correct); for (let k = 0; k < 2; k++) await levelAnswer(p, (q) => q.correct); await p.shot("level-3-long-phone"); check(await fits(p), "long answers fit");
   await p.go("/english-level-test", 600);
   let r = await levelRun(p, (q) => (q.level === "B1" ? (q.options.indexOf("since") >= 0 || q.options.indexOf("get") >= 0 ? q.correct : (q.correct + 1) % 4) : q.level === "A1" || q.level === "A2" ? q.correct : (q.correct + 1) % 4));
   t = await p.text();
