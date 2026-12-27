@@ -86,11 +86,11 @@ export default function QuickLevelCheck() {
         <span className="font-bold">שאלה {given.length + 1}</span>
         <span className="font-normal text-muted">לכל היותר {MAX_QUESTIONS}</span>
       </h2>
-      <p className="mt-4 text-sm text-muted">{hasBlank(question.prompt) ? "איזו מילה חסרה?" : "בחרו את התשובה הנכונה"}</p>
+      <p className="mt-3 text-sm text-muted">{hasBlank(question.prompt) ? "איזו מילה חסרה?" : "בחרו את התשובה הנכונה"}</p>
       <EnglishText as="p" className="mt-1 text-xl font-bold leading-relaxed">
         <Prompt text={question.prompt} />
       </EnglishText>
-      <div dir="ltr" lang="en" className="mt-5 grid gap-2 sm:grid-cols-2">
+      <div dir="ltr" lang="en" className="mt-4 grid gap-2 sm:grid-cols-2">
         {question.options.map((option, i) => (
           <button
             key={`${question.prompt}-${option}`}

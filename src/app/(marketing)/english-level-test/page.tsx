@@ -66,7 +66,9 @@ export default async function EnglishLevelTestPage() {
       </HubHeader>
 
       <div className="max-w-4xl mx-auto px-4 pb-16">
-        <div className="mt-6 max-w-2xl">
+        {/* Close under the header on a phone, so all four answers are on the
+            first screen. */}
+        <div className="mt-2 max-w-2xl sm:mt-6">
           <QuickLevelCheck />
         </div>
 
