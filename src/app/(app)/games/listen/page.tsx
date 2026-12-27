@@ -5,6 +5,7 @@ import { Ear, Headphones, Star, Volume2, Snail, RotateCcw } from "lucide-react";
 import { useAuth } from "@/context/AuthProvider";
 import GameResults, { withReplay, type MissedWord } from "@/components/games/GameResults";
 import { supabase } from "@/lib/supabase/browserClient";
+import { withTimeout, GAME_SAVE_TIMEOUT_MS } from "@/lib/utils/withTimeout";
 import { getListeningGameWords, type ListeningItem } from "@/lib/games/listeningWords";
 import { recordGameAnswer } from "@/lib/games/recordGameAnswer";
 import { speak, speechSupported } from "@/lib/speech/browserTts";
@@ -114,13 +115,17 @@ function ListenGamePage({ onReplay }: { onReplay: () => void }) {
   async function advance() {
     if (!profile || !items) return;
     if (index + 1 >= items.length) {
-      await supabase.from("vocabulary_game_sessions").insert({
-        profile_id: profile.id,
-        game_type: "listening",
-        total_questions: items.length,
-        correct_count: correctCountRef.current,
-        xp_awarded: xpAwardedRef.current,
-      });
+      // Results must not wait on a save that hangs (a weak signal).
+      await withTimeout(
+        supabase.from("vocabulary_game_sessions").insert({
+          profile_id: profile.id,
+          game_type: "listening",
+          total_questions: items.length,
+          correct_count: correctCountRef.current,
+          xp_awarded: xpAwardedRef.current,
+        }),
+        GAME_SAVE_TIMEOUT_MS
+      ).catch(() => undefined);
       playCompleteSound();
       setFinished(true);
     } else {
