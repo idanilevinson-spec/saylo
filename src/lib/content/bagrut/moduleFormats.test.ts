@@ -38,6 +38,29 @@ describe("BAGRUT_MODULE_FORMATS", () => {
   });
 });
 
+// The Ministry's current structure, so a later edit can't drift back to the
+// prep guides' older one (docs/specs/bagrut-track.md §2.3).
+describe("the current questionnaires", () => {
+  const shape = (code: "A" | "B" | "D" | "F") => {
+    const f = getModuleFormat(code);
+    return [f.timeMinutes, ...f.sections.map((s) => s.points)];
+  };
+
+  it("A is reading only, with no listening", () => {
+    expect(shape("A")).toEqual([75, 100]);
+    expect(getModuleFormat("A").sections[0].nameHe).toBe("הבנת הנקרא");
+  });
+
+  it("B, D and F: 90 minutes for external examinees, a school grade for everyone else", () => {
+    expect(shape("B")).toEqual([90, 100]);
+    expect(shape("D")).toEqual([90, 70, 30]);
+    expect(shape("F")).toEqual([90, 60, 40]);
+    for (const f of Object.values(BAGRUT_MODULE_FORMATS)) {
+      expect(!!f.schoolGradeHe, f.code).toBe(["B", "D", "F"].includes(f.code));
+    }
+  });
+});
+
 describe("modulesForUnits", () => {
   it("maps 3 יח\"ל to A, B, C", () => {
     expect(modulesForUnits(3).sort()).toEqual(["A", "B", "C"]);

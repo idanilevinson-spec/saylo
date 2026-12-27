@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { BookOpenText, Headphones, PenLine, BookOpen, CheckCircle2, Circle, ChevronLeft, ChevronRight, type LucideIcon } from "lucide-react";
+import { BookOpenText, PenLine, BookOpen, CheckCircle2, Circle, ChevronLeft, ChevronRight, type LucideIcon } from "lucide-react";
 import { BAGRUT_MODULE_FORMATS, type BagrutModuleCode } from "@/lib/content/bagrut/moduleFormats";
+import BagrutFormatNotes from "@/components/bagrut/BagrutFormatNotes";
 import { getPublishableSampleUnits } from "@/lib/content/bagrut/sampleUnits";
 import { bestScore, getBagrutLearnerState } from "@/lib/content/bagrut/learnerState";
 import { nextSet } from "@/lib/content/bagrut/studyHelpers";
@@ -18,8 +19,8 @@ function isModuleCode(value: string): value is BagrutModuleCode {
 // Same mapping as the index page — kept local rather than shared, same as
 // every other small per-page icon map in this codebase.
 const MODULE_ICON: Record<BagrutModuleCode, LucideIcon> = {
-  A: Headphones,
-  B: PenLine,
+  A: BookOpenText,
+  B: BookOpenText,
   C: BookOpenText,
   D: BookOpenText,
   E: BookOpen,
@@ -73,8 +74,10 @@ export default async function BagrutModulePage({ params }: PageProps) {
       </div>
 
       <p className="mt-4 leading-relaxed text-muted">
-        {units.length} ערכות תרגול, כולן באותו מבנה של הבחינה. עשיתם {doneCount} מתוך {units.length}.
+        {units.length} ערכות תרגול. עשיתם {doneCount} מתוך {units.length}.
       </p>
+
+      <BagrutFormatNotes format={format} className="mt-4" />
 
       <ol className="mt-6 divide-y divide-card-border rounded-lg border border-card-border bg-card">
         {units.map((unit) => {

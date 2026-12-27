@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BAGRUT_MODULE_FORMATS, type BagrutModuleCode } from "@/lib/content/bagrut/moduleFormats";
 import { getPublishableSampleUnits } from "@/lib/content/bagrut/sampleUnits";
-import { skillsForModule } from "@/lib/content/bagrut/skills";
+import { writingExampleFor } from "@/lib/content/bagrut/skills";
 import {
   countWords,
   gradeWriting,
@@ -36,6 +36,11 @@ describe("the two published rubrics", () => {
       expect(!!rules, code).toBe(hasTask);
       if (!rules) continue;
       const section = BAGRUT_MODULE_FORMATS[code].sections.find((s) => s.nameHe === "כתיבה" || s.nameHe === "חיבור");
+      // B's exam has no writing: the short task in its sets is an extra.
+      if (code === "B") {
+        expect(section).toBeUndefined();
+        continue;
+      }
       expect(section?.points, code).toBe(WRITING_RUBRICS[rules.rubric].total);
     }
   });
@@ -55,7 +60,7 @@ describe("the two published rubrics", () => {
   it("every module with a writing task has a model answer to show", () => {
     for (const code of MODULES) {
       if (!writingRulesFor(code)) continue;
-      expect(skillsForModule(code).some((s) => s.kind === "writing" && s.example.modelAnswerEn), code).toBe(true);
+      expect(writingExampleFor(code), code).not.toBeNull();
     }
   });
 });

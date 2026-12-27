@@ -10,7 +10,7 @@ import { reportAiParseFailure } from "@/lib/ai/reportParseFailure";
 import { AI_CONSENT_REQUIRED_ERROR, hasAiConsent } from "@/lib/ai/consent";
 import { isPaidServer, isPremiumServer } from "@/lib/subscriptions/requirePremium";
 import { parseOralFeedback, resolveSet } from "@/lib/bagrut/oralSets";
-import { MAX_ANSWER_SECONDS, partBLengthDeduction, setGrade } from "@/lib/bagrut/oralRules";
+import { lengthDeduction, MAX_ANSWER_SECONDS, setGrade, type OralUnits } from "@/lib/bagrut/oralRules";
 import { ORAL_GRADE_FEATURE, ORAL_LIMIT_ERROR, ORAL_REVIEW_FEATURE, oralGradeAllowed, oralSimulationAvailable } from "@/lib/bagrut/oralAllowance";
 
 const MAX_TRANSCRIPT_CHARS = 4000;
@@ -51,7 +51,8 @@ export async function GET() {
 
 // Grades one question set of the oral Bagrut simulation
 // (docs/specs/bagrut-oral.md). The browser sends only the set id, the
-// transcript, its length in seconds and (Part B) the project's topic; the
+// transcript, its length in seconds, the level (4 or 5 points) and (Part B)
+// the project's topic; the
 // questions come from the bank, the rubric arithmetic from oralRules.ts.
 // Nothing is stored except the usage row every AI call writes.
 export async function POST(request: Request) {
@@ -62,7 +63,7 @@ export async function POST(request: Request) {
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   if (!hasAiConsent(user)) return NextResponse.json({ error: AI_CONSENT_REQUIRED_ERROR }, { status: 403 });
 
-  let body: { setId?: unknown; transcript?: unknown; seconds?: unknown; projectTopic?: unknown };
+  let body: { setId?: unknown; transcript?: unknown; seconds?: unknown; projectTopic?: unknown; units?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -74,6 +75,7 @@ export async function POST(request: Request) {
     typeof body.seconds === "number" && Number.isFinite(body.seconds)
       ? Math.round(Math.min(MAX_ANSWER_SECONDS, Math.max(0, body.seconds)))
       : null;
+  const units: OralUnits = body.units === 5 ? 5 : 4;
   if (!set || !transcript || seconds === null) return NextResponse.json({ error: "bad request" }, { status: 400 });
   const projectTopic =
     set.part === "B" && typeof body.projectTopic === "string" && body.projectTopic.trim()
@@ -96,7 +98,7 @@ export async function POST(request: Request) {
       // (This model takes no temperature; steadiness comes from the prompt.)
       max_tokens: 2000,
       thinking: { type: "disabled" },
-      messages: [{ role: "user", content: buildBagrutOralGradePrompt(set, transcript, seconds, projectTopic) }],
+      messages: [{ role: "user", content: buildBagrutOralGradePrompt(set, transcript, seconds, projectTopic, units) }],
     });
   } catch (err) {
     console.error("bagrut-oral-grade: AI call failed", err instanceof Error ? err.message : err);
@@ -137,12 +139,13 @@ export async function POST(request: Request) {
 
   const grade = setGrade(
     Object.entries(feedback.scores).map(([key, score]) => ({ key: key as keyof typeof feedback.scores, score })),
-    { part: set.part, seconds, recordings: 1 },
+    { part: set.part, seconds, units, missed: feedback.missedQuestions.length, questions: set.questions.length },
   );
   return NextResponse.json({
     part: set.part,
     grade,
-    lengthDeduction: set.part === "B" ? partBLengthDeduction(seconds) : 0,
+    units,
+    lengthDeduction: lengthDeduction(set.part, seconds),
     feedback,
   });
 }

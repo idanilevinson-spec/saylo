@@ -92,7 +92,7 @@ export interface BagrutSampleUnit {
   aiContentDisclosed: boolean;
   // A module's own verified format (moduleFormats.ts) says how many
   // passages this should be and what each one's word-count range is — A has
-  // two separate ~300–350 word passages, B/E/F/G have one, D has one
+  // two separate ~300–350 word passages (longer than the exam's 180–200), B/E/F/G have one, D has one
   // (literature) story. Always at least one entry.
   readingPassages: string[];
   readingQuestions: BagrutReadingQuestion[];
@@ -543,7 +543,7 @@ export const BAGRUT_SAMPLE_UNITS: readonly BagrutSampleUnit[] = [
     writingTask: {
       promptEn:
         "Write a short composition about a teacher, coach, or mentor who had an impact on you — even if they never knew it. Describe what they did and why it mattered to you.",
-      wordCountRange: [100, 120],
+      wordCountRange: [80, 100],
     },
   },
   {
@@ -708,7 +708,7 @@ export const BAGRUT_SAMPLE_UNITS: readonly BagrutSampleUnit[] = [
     writingTask: {
       promptEn:
         "Describe a public place in your town or city (such as a library, park, or community center) that you think should be improved or changed. Explain what you would change and why.",
-      wordCountRange: [120, 140],
+      wordCountRange: [100, 120],
     },
   },
   {
@@ -1013,7 +1013,7 @@ export const BAGRUT_SAMPLE_UNITS: readonly BagrutSampleUnit[] = [
     writingTask: {
       promptEn:
         "Write a short composition about a place that holds special memories for you. Describe the place and explain why it matters to you.",
-      wordCountRange: [100, 120],
+      wordCountRange: [80, 100],
     },
   },
   {
@@ -1182,7 +1182,7 @@ export const BAGRUT_SAMPLE_UNITS: readonly BagrutSampleUnit[] = [
     writingTask: {
       promptEn:
         "Write a composition about an unusual or unexpected place where nature (plants, animals, or insects) has found a way to thrive. Describe it and explain why it interests you.",
-      wordCountRange: [120, 140],
+      wordCountRange: [100, 120],
     },
   },
   {

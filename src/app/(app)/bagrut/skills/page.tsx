@@ -52,10 +52,16 @@ export default function BagrutSkillsIndexPage() {
                         </span>
                       </span>
                       <span className="shrink-0 text-sm text-muted">
-                        <span className="sr-only">בשאלונים </span>
-                        <span dir="ltr" className="chyron tracking-wide">
-                          {s.modules.join(" ")}
-                        </span>
+                        {s.modules.length > 0 ? (
+                          <>
+                            <span className="sr-only">בשאלונים </span>
+                            <span dir="ltr" className="chyron tracking-wide">
+                              {s.modules.join(" ")}
+                            </span>
+                          </>
+                        ) : (
+                          "תרגול נוסף"
+                        )}
                       </span>
                       <ChevronLeft size={18} aria-hidden="true" className="text-muted shrink-0 transition-transform group-hover:-translate-x-0.5" />
                     </Link>

@@ -2,7 +2,16 @@
 
 import { AlertTriangle, ArrowLeft, RotateCcw } from "lucide-react";
 import EnglishText from "@/components/EnglishText";
-import { CRITERIA, PART_POINTS, partName, type OralPart } from "@/lib/bagrut/oralRules";
+import {
+  CRITERIA,
+  CRITERIA_WEIGHTS,
+  MIN_ANSWER_SECONDS,
+  missedQuestionDeduction,
+  PART_POINTS,
+  partName,
+  type OralPart,
+  type OralUnits,
+} from "@/lib/bagrut/oralRules";
 import type { OralSetFeedback } from "@/lib/bagrut/oralSets";
 import { markChanges } from "@/lib/bagrut/oralPick";
 import type { RecordedAnswer } from "./OralRecorder";
@@ -10,7 +19,7 @@ import type { RecordedAnswer } from "./OralRecorder";
 export type SetResult =
   | { status: "loading" }
   | { status: "error"; message: string; retryable: boolean }
-  | { status: "ok"; grade: number; lengthDeduction: number; feedback: OralSetFeedback };
+  | { status: "ok"; grade: number; units: OralUnits; lengthDeduction: number; feedback: OralSetFeedback };
 
 export interface GradedSet {
   setId: string;
@@ -122,7 +131,12 @@ function SetCard({ set, onRetry }: { set: GradedSet; onRetry: (setId: string) =>
             <div className="mt-4 flex gap-2.5 rounded-lg bg-danger/10 px-4 py-3 text-sm">
               <AlertTriangle size={17} aria-hidden="true" className="mt-0.5 shrink-0 text-danger-hover" />
               <div>
-                <p className="font-bold text-danger-hover">לא עניתם על כל השאלות בקבוצה. בבחינה זה עולה בנקודות.</p>
+                <p className="font-bold text-danger-hover">
+                  לא עניתם על כל השאלות בקבוצה.
+                  {missedQuestionDeduction(r.feedback.missedQuestions.length, set.questions.length) > 0
+                    ? " לכן ירדה מחצית מהנקודות על פיתוח הנושא, כמו בבחינה."
+                    : " בבחינה זה עולה בנקודות."}
+                </p>
                 <ul className="mt-1 space-y-0.5">
                   {r.feedback.missedQuestions.map((i) => (
                     <li key={i}>
@@ -136,7 +150,9 @@ function SetCard({ set, onRetry }: { set: GradedSet; onRetry: (setId: string) =>
 
           {r.lengthDeduction > 0 && (
             <p className="mt-4 rounded-lg bg-background-2 px-4 py-3 text-sm">
-              התשובה הייתה קצרה מדקה, ולכן ירדו {Math.round(r.lengthDeduction * 100)}% מהציון על פיתוח הנושא.
+              {r.lengthDeduction === 1
+                ? `התשובה הייתה קצרה מ-${MIN_ANSWER_SECONDS} שניות. בבחינה תשובה כזו מקבלת 0, ולכן זה הציון גם כאן. ההערות למטה הן על מה שכן אמרתם.`
+                : `התשובה הייתה קצרה מדקה, ולכן ירדו ${Math.round(r.lengthDeduction * 100)}% מהציון של החלק הזה.`}
             </p>
           )}
 
@@ -145,7 +161,7 @@ function SetCard({ set, onRetry }: { set: GradedSet; onRetry: (setId: string) =>
               <div key={c.key}>
                 <dt className="flex items-baseline justify-between gap-3 text-sm">
                   <span className="font-bold">
-                    {c.labelHe} <span className="font-normal text-muted">({c.weight}%)</span>
+                    {c.labelHe} <span className="font-normal text-muted">({CRITERIA_WEIGHTS[r.units][c.key]}%)</span>
                   </span>
                   <span className="tabular-nums">{r.feedback.scores[c.key]}</span>
                 </dt>

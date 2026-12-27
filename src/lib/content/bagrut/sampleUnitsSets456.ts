@@ -264,7 +264,7 @@ export const BAGRUT_SAMPLE_UNITS_SETS_4_TO_6: BagrutSampleUnit[] = [
     writingTask: {
       promptEn:
         "Should schools teach students to find their way without a phone? Write an essay presenting your opinion. Support it with reasons and an example.",
-      wordCountRange: [120, 140],
+      wordCountRange: [100, 120],
     },
   },
   {
@@ -491,7 +491,7 @@ export const BAGRUT_SAMPLE_UNITS_SETS_4_TO_6: BagrutSampleUnit[] = [
     writingTask: {
       promptEn:
         "Should community service be a requirement for finishing high school? Write an essay presenting your opinion. Support it with reasons and an example.",
-      wordCountRange: [120, 140],
+      wordCountRange: [100, 120],
     },
   },
   {
@@ -722,7 +722,7 @@ export const BAGRUT_SAMPLE_UNITS_SETS_4_TO_6: BagrutSampleUnit[] = [
     writingTask: {
       promptEn:
         "Describe one change you would like young people in your community to make in the way they buy or use things. Explain why it matters and how it could be done.",
-      wordCountRange: [120, 140],
+      wordCountRange: [100, 120],
     },
   },
   {

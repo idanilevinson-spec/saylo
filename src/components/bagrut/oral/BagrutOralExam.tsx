@@ -5,9 +5,10 @@ import Link from "next/link";
 import { ChevronLeft, Headphones, Mic, Pause, Play, RotateCcw } from "lucide-react";
 import EnglishText from "@/components/EnglishText";
 import BagrutCredit from "@/components/BagrutCredit";
+import { useAuth } from "@/context/AuthProvider";
 import { useNeuralSpeech } from "@/lib/speech/useNeuralSpeech";
 import { pickSimulation, type OralSimulation } from "@/lib/bagrut/oralPick";
-import { examGrade, ORAL_EXAM_MINUTES, formatSeconds, partName, type OralPart } from "@/lib/bagrut/oralRules";
+import { examGrade, ORAL_EXAM_MINUTES, formatSeconds, partName, type OralPart, type OralUnits } from "@/lib/bagrut/oralRules";
 import { ORAL_LIMIT_ERROR } from "@/lib/bagrut/oralAllowance";
 import { startTrialClock } from "@/lib/subscriptions/trialClock";
 import type { PartATopic } from "@/lib/content/bagrutOral";
@@ -40,6 +41,11 @@ const PART_TITLE: Record<OralPart, string> = {
 export default function BagrutOralExam() {
   const [sim, setSim] = useState<OralSimulation | null>(null);
   const [step, setStep] = useState<Step>("intro");
+  // The two levels have different rubrics. The learner's own track is the
+  // starting choice; the intro lets them change it.
+  const { profile } = useAuth();
+  const [chosenUnits, setChosenUnits] = useState<OralUnits | null>(null);
+  const units: OralUnits = chosenUnits ?? (profile?.bagrut_units === 5 ? 5 : 4);
   const [topicA, setTopicA] = useState<PartATopic | null>(null);
   const [projectTopic, setProjectTopic] = useState("");
   const [answers, setAnswers] = useState<Record<string, RecordedAnswer>>({});
@@ -115,11 +121,12 @@ export default function BagrutOralExam() {
           setId: set.setId,
           transcript: set.answer.transcript,
           seconds: set.answer.seconds,
+          units,
           projectTopic: set.part === "B" ? projectTopic : undefined,
         }),
       });
       const body = await res.json().catch(() => ({}));
-      if (res.ok) result = { status: "ok", grade: body.grade, lengthDeduction: body.lengthDeduction, feedback: body.feedback };
+      if (res.ok) result = { status: "ok", units: body.units === 5 ? 5 : 4, grade: body.grade, lengthDeduction: body.lengthDeduction, feedback: body.feedback };
       else
         result = {
           status: "error",
@@ -152,7 +159,7 @@ export default function BagrutOralExam() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-8 sm:py-10">
       {step === "intro" ? (
-        <Intro onStart={start} avail={avail} />
+        <Intro onStart={start} avail={avail} units={units} onUnits={setChosenUnits} />
       ) : (
         <>
           <header className="mb-6">
@@ -228,7 +235,7 @@ export default function BagrutOralExam() {
                 placeholder="למשל: דבורים בעיר"
                 className="mt-1.5 mb-5 w-full px-4 py-2.5 rounded-lg border border-card-border bg-background focus:outline-none focus:ring-2 focus:ring-primary/40"
               />
-              <p className="mb-3 text-sm text-muted">מדברים בין דקה לשתי דקות. מתחת לדקה יורדות נקודות.</p>
+              <p className="mb-3 text-sm text-muted">מדברים בין דקה לשתי דקות. מתחת לדקה יורדים 20% מהציון של החלק, ומתחת ל-40 שניות 50%.</p>
               <OralRecorder key={sim.partB.id} questions={sim.partB.questions} lengthMeter onDone={(a) => save(sim.partB.id, a, "c-listen")} />
             </Stage>
           )}
@@ -354,7 +361,17 @@ function Listen({ script, titleHe, onNext }: { script: string; titleHe: string; 
   );
 }
 
-function Intro({ onStart, avail }: { onStart: () => void; avail: "checking" | "ok" | "day" | "trial" }) {
+function Intro({
+  onStart,
+  avail,
+  units,
+  onUnits,
+}: {
+  onStart: () => void;
+  avail: "checking" | "ok" | "day" | "trial";
+  units: OralUnits;
+  onUnits: (units: OralUnits) => void;
+}) {
   return (
     <div>
       <h1 className="text-3xl sm:text-4xl font-black tracking-tight">סימולציה: בגרות בעל פה</h1>
@@ -375,6 +392,28 @@ function Intro({ onStart, avail }: { onStart: () => void; avail: "checking" | "o
           </li>
         ))}
       </ol>
+      <fieldset className="mt-6">
+        <legend className="text-sm font-bold">לאיזו בחינה מתכוננים? המחוון שונה בין הרמות.</legend>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {([4, 5] as const).map((u) => (
+            <label
+              key={u}
+              className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-4 text-sm font-bold transition-colors focus-within:outline-2 focus-within:outline-primary focus-within:outline-offset-2 ${
+                units === u ? "border-primary bg-primary/10" : "border-card-border bg-card hover:border-primary/50"
+              }`}
+            >
+              <input
+                type="radio"
+                name="oral-units"
+                checked={units === u}
+                onChange={() => onUnits(u)}
+                className="accent-primary"
+              />
+              {u} יח״ל
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <ul className="mt-5 space-y-1.5 text-sm text-muted">
         <li>כדאי מקום שקט ואוזניות עם מיקרופון.</li>
         <li>ההקלטות והתשובות לא נשמרות אצלנו. הן נשלחות רק לזיהוי הדיבור ולבדיקה, ונעלמות כשסוגרים את הדף.</li>

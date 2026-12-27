@@ -44,7 +44,7 @@ const SCENES = [
   { icon: BookOpenText, title: "קריאה", body: "טקסטים מקוריים לפי רמה, תרגום בלחיצה על מילה, ושאלה פתוחה עם משוב.", href: "/reading" },
   { icon: Brain, title: "חזרה חכמה", body: "המערכת מחזירה לכם מילים במרווחי זמן מתוכננים, כדי שיישארו בזיכרון.", href: "/review" },
   { icon: Gamepad2, title: "משחקים", body: "שמונה משחקים על המילים שלכם: מהירות, האזנה, איות, זיכרון ועוד.", href: "/games" },
-  { icon: GraduationCap, title: "הכנה לבגרות", body: "3, 4 ו-5 יח״ל: מבנה השאלונים, מיומנויות וערכות תרגול באותו מבנה.", href: "/bagrut" },
+  { icon: GraduationCap, title: "הכנה לבגרות", body: "3, 4 ו-5 יח״ל: מבנה השאלונים, מיומנויות וערכות תרגול לכל שאלון.", href: "/bagrut" },
 ];
 
 // A small ballistic level meter, not a spinner or a static icon — the one
