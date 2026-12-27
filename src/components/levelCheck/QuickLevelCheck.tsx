@@ -27,6 +27,8 @@ interface Given {
 // second half of a double tap would answer a question nobody has read.
 const TAP_GUARD_MS = 300;
 
+const SHORT_ANSWER = 12;
+
 const hasBlank = (prompt: string) => prompt.includes("___");
 
 // The missing word as a line of one fixed length, so it doesn't hint at how
@@ -72,6 +74,9 @@ export default function QuickLevelCheck() {
   if (step.done) return <LevelCheckResult level={step.level} given={given} headingRef={headingRef} />;
 
   const question = LEVEL_CHECK_QUESTIONS[step.level][step.question];
+  // Short answers sit two by two on a phone as well, so on the first screen
+  // the corner buttons (help, accessibility) don't lie on the last one.
+  const twoColumns = question.options.every((o) => o.length <= SHORT_ANSWER);
   // `at` is the click's own time.
   const answer = (choice: number | null, at: number) => {
     if (at - lastAnswerRef.current < TAP_GUARD_MS) return;
@@ -90,7 +95,7 @@ export default function QuickLevelCheck() {
       <EnglishText as="p" className="mt-1 text-xl font-bold leading-relaxed">
         <Prompt text={question.prompt} />
       </EnglishText>
-      <div dir="ltr" lang="en" className="mt-4 grid gap-2 sm:grid-cols-2">
+      <div dir="ltr" lang="en" className={`mt-4 grid gap-2 ${twoColumns ? "grid-cols-2" : "sm:grid-cols-2"}`}>
         {question.options.map((option, i) => (
           <button
             key={`${question.prompt}-${option}`}
