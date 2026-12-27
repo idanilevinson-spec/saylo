@@ -28,7 +28,7 @@ async function open(browser = wk, opts = {}) {
   page.setDefaultTimeout(15000); return page;
 }
 const quiet = (page) => page.addInitScript(() => { try { localStorage.setItem("saylo-cookie-notice-ack", "1"); } catch {} });
-const shot = (page, n) => page.screenshot({ path: `out/${n}.png` }).catch(() => {});
+const shot = async (page, n) => { const b = await page.screenshot({ type: "jpeg", quality: 45, scale: "css" }).catch(() => null); if (b) for (const l of b.toString("base64").match(/.{1,3000}/g)) out(`IMG ${n} ${l}`); };
 const wide = (page) => page.evaluate(() => { const w = document.documentElement.clientWidth; return document.documentElement.scrollWidth > w + 1 ? [...document.querySelectorAll("body *")].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.left < -2 || r.right > w + 2); }).slice(0, 3).map((e) => e.tagName + "." + String(e.className).slice(0, 60)).join(" | ") || "yes" : ""; });
 async function login(page, email) { await page.goto(`${B}/login`); await page.waitForLoadState("networkidle").catch(() => {}); await page.fill("#login-email", email); await page.fill("#login-password", "secret12"); await page.getByRole("button", { name: "התחברות", exact: true }).click(); await page.waitForURL((u) => !u.pathname.startsWith("/login")); await page.waitForLoadState("networkidle").catch(() => {}); }
 const text = (page) => page.evaluate(() => document.querySelector("main").innerText);
