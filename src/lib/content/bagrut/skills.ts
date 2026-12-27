@@ -38,7 +38,11 @@ export interface BagrutSkill {
   stepsHe: string[];
   trapsHe: string[];
   example: BagrutSkillExample;
+  // The questionnaires whose exam tests this. Empty when none does today.
   modules: BagrutModuleCode[];
+  // Questionnaires whose practice sets include it as an extra, although the
+  // exam itself doesn't.
+  extraIn?: BagrutModuleCode[];
 }
 
 export const BAGRUT_SKILL_KIND_LABEL: Record<BagrutSkillKind, string> = {
@@ -273,7 +277,7 @@ export const BAGRUT_SKILLS: readonly BagrutSkill[] = [
     titleHe: "הבנת הנשמע",
     summaryHe: "להקשיב לקטע קצר ולענות עליו, כשאי אפשר לחזור אחורה בטקסט.",
     whatHe:
-      "בחלק ההאזנה שומעים קטע (שיחה, ראיון או דיווח) ועונים על שאלות. בניגוד לקריאה, אי אפשר לחזור לשורה מסוימת, ולכן ההכנה לפני ההאזנה חשובה במיוחד.",
+      "שומעים קטע (שיחה, ראיון או דיווח) ועונים על שאלות. מאז 2025 אין חלק האזנה בשאלון A, אבל בבגרות בעל פה, בחלק C, עונים על שאלות אחרי קטע ששומעים. בניגוד לקריאה, אי אפשר לחזור לשורה מסוימת, ולכן ההכנה לפני ההאזנה חשובה במיוחד.",
     stepsHe: [
       "לפני ההאזנה, קראו את כל השאלות וסמנו מה לחפש: שמות, מספרים, סיבות.",
       "בהאזנה הראשונה, הבינו מי מדבר ועל מה. בשנייה, השלימו פרטים.",
@@ -290,9 +294,10 @@ export const BAGRUT_SKILLS: readonly BagrutSkill[] = [
       options: ["The rent was low.", "It is close to the school.", "Her family lives there.", "There was no other bakery."],
       correctOptionIndex: 1,
       explanationHe:
-        "הבעלים אומרת I wanted to be near the school ומסבירה שילדים והורים עוברים שם. אין שום אזכור לשכר דירה או למשפחה. בבחינה שומעים את זה ולא קוראים, ולכן כדאי לשמוע את הקטע כאן בהשמעה.",
+        "הבעלים אומרת I wanted to be near the school ומסבירה שילדים והורים עוברים שם. אין שום אזכור לשכר דירה או למשפחה. בהאזנה אמיתית לא רואים את הטקסט, ולכן כדאי לשמוע את הקטע כאן בהשמעה.",
     },
-    modules: ["A"],
+    modules: [],
+    extraIn: ["A"],
   },
   {
     slug: "literature",
@@ -300,7 +305,7 @@ export const BAGRUT_SKILLS: readonly BagrutSkill[] = [
     titleHe: "ניתוח סיפור ושיר",
     summaryHe: "לדבר על דמות, קונפליקט, נושא ואמצעים ספרותיים, עם עוגן ביצירה.",
     whatHe:
-      "בשאלון D לומדים מראש יצירות שנבחרו על ידי משרד החינוך, ושואלים עליהן שאלות ניתוח. ההכנה היא בעיקר להכיר היטב את היצירות שנלמדות בבית הספר. מה שמתורגל כאן הוא סוג החשיבה שהשאלות מבקשות.",
+      "בתוכנית הספרות לומדים בבית הספר סיפורים ושירים ועונים עליהם על שאלות ניתוח. לתלמידי בית ספר זה הציון של שאלון D, והוא ניתן בבית הספר. ההכנה היא בעיקר להכיר היטב את היצירות שלומדים בכיתה. מה שמתורגל כאן הוא סוג החשיבה שהשאלות מבקשות.",
     stepsHe: [
       "דמות: מה הדמות רוצה, מה מונע ממנה, ואיך היא משתנה מתחילת היצירה ועד סופה.",
       "קונפליקט ונושא: מה המאבק המרכזי, ומה היצירה אומרת על החיים דרכו.",
@@ -312,7 +317,7 @@ export const BAGRUT_SKILLS: readonly BagrutSkill[] = [
         "Every evening, Mr. Adler fed the pigeons in the square, alone. When the city put up a sign forbidding it, he kept coming — but now he only sat and watched them, the bag of bread untouched beside him.",
       questionEn: "What does the untouched bag of bread show about Mr. Adler?",
       explanationHe:
-        "השקית שלא נפתחה מראה שהוא מציית לחוק, אבל ממשיך להגיע. ההרגל חשוב לו גם כשהוא כבר לא יכול לעשות את מה שאהב. זו דמות בודדה, שהשגרה הזו היא אולי הקשר היחיד שלה. ניתוח טוב מצביע על פרט אחד, השקית, ומסביר מה הוא אומר על הדמות. (הסיפור מקורי ונכתב לתרגול. בבחינה עונים על היצירות שנלמדו בכיתה.)",
+        "השקית שלא נפתחה מראה שהוא מציית לחוק, אבל ממשיך להגיע. ההרגל חשוב לו גם כשהוא כבר לא יכול לעשות את מה שאהב. זו דמות בודדה, שהשגרה הזו היא אולי הקשר היחיד שלה. ניתוח טוב מצביע על פרט אחד, השקית, ומסביר מה הוא אומר על הדמות. (הסיפור מקורי ונכתב לתרגול. בבית הספר עונים על היצירות שנלמדו בכיתה.)",
       modelAnswerEn:
         "The untouched bag shows that he obeys the new rule, but he still comes every evening. The routine matters to him even without feeding the birds, which suggests he is lonely.",
     },
@@ -346,7 +351,7 @@ export const BAGRUT_SKILLS: readonly BagrutSkill[] = [
     titleHe: "כתיבה קצרה (35–40 מילים)",
     summaryHe: "לכתוב תשובה קצרה וממוקדת שעונה על כל מה שהמשימה מבקשת.",
     whatHe:
-      "בשאלון B כותבים טקסט קצר של 35–40 מילים. באורך כזה כל משפט צריך לעשות עבודה: לענות על חלק מהמשימה. בודקים בעיקר אם עניתם על הכול, ואם הכתיבה ברורה.",
+      "טקסט קצר של 35–40 מילים הוא אימון טוב לפני המטלות הארוכות. בבחינה של שאלון B אין כתיבה, והמטלה הקצרה בערכות שלו היא תרגול נוסף. באורך כזה כל משפט צריך לעשות עבודה: לענות על חלק מהמשימה. בודקים בעיקר אם עניתם על הכול, ואם הכתיבה ברורה.",
     stepsHe: [
       "סמנו במשימה כל דבר שמבקשים לכתוב (למשל: מה, למה ומתי). כל אחד מהם הוא משפט.",
       "כתבו 3–4 משפטים פשוטים ומדויקים, עם מילת קישור אחת או שתיים.",
@@ -360,15 +365,16 @@ export const BAGRUT_SKILLS: readonly BagrutSkill[] = [
       modelAnswerEn:
         "Last week I went to Hayarkon Park with my cousins. We rented bikes and rode along the river, and later we had a picnic on the grass. I really recommend it because it is green, quiet and free.",
     },
-    modules: ["B"],
+    modules: [],
+    extraIn: ["B"],
   },
   {
     slug: "writing-paragraph",
     kind: "writing",
-    titleHe: "כתיבת פסקה (70–120 מילים)",
+    titleHe: "כתיבת פסקה (70–100 מילים)",
     summaryHe: "לבנות פסקה עם משפט פתיחה, תוכן שתומך בו וסגירה.",
     whatHe:
-      "בשאלון C כותבים 70–90 מילים ובשאלון D 100–120 מילים. באורך כזה כבר צריך מבנה: משפט פתיחה שאומר את הרעיון, שני-שלושה משפטים שמפתחים אותו עם דוגמה, ומשפט סיום.",
+      "בשאלון C כותבים 70–90 מילים, ובשאלון D של הנבחנים האקסטרניים 80–100 מילים. באורך כזה כבר צריך מבנה: משפט פתיחה שאומר את הרעיון, שני-שלושה משפטים שמפתחים אותו עם דוגמה, ומשפט סיום.",
     stepsHe: [
       "תכננו דקה לפני הכתיבה: מה הרעיון, ומה שתי הדוגמאות או הסיבות.",
       "פתחו במשפט שעונה ישירות על המשימה.",
@@ -379,7 +385,7 @@ export const BAGRUT_SKILLS: readonly BagrutSkill[] = [
     example: {
       questionEn: "Should students have less homework? Write a paragraph giving your opinion.",
       explanationHe:
-        "המבנה: משפט פתיחה עם הדעה, שתי סיבות שכל אחת נפתחת במילת קישור, ומשפט סיום שמסכם. האורך כ-80 מילים, בטווח של שאלון C. בשאלון D מרחיבים לאותו מבנה עם דוגמה נוספת.",
+        "המבנה: משפט פתיחה עם הדעה, שתי סיבות שכל אחת נפתחת במילת קישור, ומשפט סיום שמסכם. האורך כ-80 מילים, בטווח של שאלון C. בשאלון D מוסיפים לאותו מבנה עוד משפט או שניים.",
       modelAnswerEn:
         "In my opinion, students should have less homework, but not none at all. First, after a long school day, many students also have sports, music or jobs, and too much homework leaves no time to rest. In addition, a few well-planned tasks help more than many repetitive ones. For example, one short reading task can teach more than three pages of copying. To sum up, less but better homework would help students learn and stay healthy.",
     },
@@ -388,10 +394,10 @@ export const BAGRUT_SKILLS: readonly BagrutSkill[] = [
   {
     slug: "essay",
     kind: "writing",
-    titleHe: "חיבור (120–140 מילים)",
+    titleHe: "חיבור (100–140 מילים)",
     summaryHe: "חיבור דעה או תיאור עם פתיחה, גוף וסיום, בטווח המילים.",
     whatHe:
-      "בשאלונים F ו-G כותבים חיבור של 120–140 מילים. ב-G סוגי החיבור הם בדרך כלל תיאורי או חיבור דעה, ולעיתים נדירות מכתב רשמי. החיבור נבדק על התוכן, הארגון והשפה, ולכן תכנון קצר לפני הכתיבה משתלם.",
+      "בשאלון G כותבים חיבור של 120–140 מילים, ובשאלון F של הנבחנים האקסטרניים 100–120 מילים. ב-G סוגי החיבור הם בדרך כלל תיאורי או חיבור דעה, ולעיתים נדירות מכתב רשמי. החיבור נבדק על התוכן, הארגון והשפה, ולכן תכנון קצר לפני הכתיבה משתלם.",
     stepsHe: [
       "פתיחה (2 משפטים): הצגת הנושא ועמדה ברורה, או מה מתארים ולמה.",
       "גוף (2 פסקאות קצרות): בכל פסקה רעיון אחד עם דוגמה או פירוט.",
@@ -406,7 +412,7 @@ export const BAGRUT_SKILLS: readonly BagrutSkill[] = [
     example: {
       questionEn: "Some people say that smartphones bring families closer, others say the opposite. What do you think?",
       explanationHe:
-        "פתיחה עם עמדה, שתי פסקאות גוף שכל אחת מפתחת צד אחד, וסיום שמסכם בלי רעיון חדש. האורך כ-130 מילים. כדאי לשים לב איך מילות הקישור (On the one hand, However, In conclusion) מובילות את הקורא.",
+        "פתיחה עם עמדה, שתי פסקאות גוף שכל אחת מפתחת צד אחד, וסיום שמסכם בלי רעיון חדש. האורך כ-130 מילים, בטווח של שאלון G. כדאי לשים לב איך מילות הקישור (On the one hand, However, In conclusion) מובילות את הקורא.",
       modelAnswerEn:
         "Smartphones are part of almost every family's life, and I believe they can bring families closer, but only when they are used with care.\n\nOn the one hand, phones help relatives stay in touch. My grandparents live far away, yet we talk to them on video every week and share photos from school events they cannot attend.\n\nHowever, at home phones often do the opposite. When everyone looks at a screen during dinner, nobody really listens. In our house we decided to leave phones in another room while we eat, and the conversations became longer and funnier.\n\nIn conclusion, a smartphone is just a tool. It connects families across distance, but around the table it is better to put it away.",
     },
@@ -455,7 +461,9 @@ export interface BagrutWritingExample {
 }
 
 export function writingExampleFor(code: BagrutModuleCode): BagrutWritingExample | null {
-  const skill = skillsForModule(code).find((s) => s.kind === "writing" && s.example.modelAnswerEn);
+  const skill = BAGRUT_SKILLS.find(
+    (s) => (s.modules.includes(code) || s.extraIn?.includes(code)) && s.kind === "writing" && s.example.modelAnswerEn,
+  );
   if (!skill?.example.modelAnswerEn) return null;
   return {
     slug: skill.slug,

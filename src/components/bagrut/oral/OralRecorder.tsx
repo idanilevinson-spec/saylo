@@ -6,9 +6,10 @@ import { useLongAnswerRecognition } from "@/lib/speech/useLongAnswerRecognition"
 import {
   formatSeconds,
   MAX_ANSWER_SECONDS,
+  lengthDeduction,
+  MIN_ANSWER_SECONDS,
   PART_B_MIN_SECONDS,
   PART_B_TARGET_SECONDS,
-  partBLengthDeduction,
 } from "@/lib/bagrut/oralRules";
 
 export interface RecordedAnswer {
@@ -44,7 +45,7 @@ export default function OralRecorder({
           </li>
         ))}
       </ol>
-      <p className="mt-2 text-sm text-muted">עונים על כל השאלות בהקלטה אחת, בפירוט ועם דוגמאות.</p>
+      <p className="mt-2 text-sm text-muted">עונים על כל השאלות בהקלטה אחת, בפירוט ועם דוגמאות. תשובה קצרה מ-{MIN_ANSWER_SECONDS} שניות מקבלת 0, כמו בבחינה.</p>
 
       {lengthMeter && (rec.status === "listening" || rec.status === "finishing" || rec.status === "done") && (
         <LengthMeter seconds={rec.seconds} />
@@ -136,7 +137,7 @@ export default function OralRecorder({
               <RotateCcw size={15} aria-hidden="true" /> להקליט מחדש
             </button>
           </div>
-          <p className="mt-2 text-xs text-muted">הקלטה חדשה מחליפה את הקודמת, כמו בבחינה.</p>
+          <p className="mt-2 text-xs text-muted">הקלטה חדשה מחליפה את הקודמת. בבחינה עצמה אפשר להקליט עד שתי הקלטות לכל שאלה.</p>
         </div>
       )}
     </div>
@@ -146,11 +147,11 @@ export default function OralRecorder({
 // Part B: one to two minutes. The track shows the full recording window;
 // the 1:00-2:00 band is where the answer loses nothing.
 function LengthMeter({ seconds }: { seconds: number }) {
-  const deduction = partBLengthDeduction(seconds);
+  const deduction = lengthDeduction("B", seconds);
   const pct = (s: number) => `${(s / MAX_ANSWER_SECONDS) * 100}%`;
   const message =
     seconds < PART_B_MIN_SECONDS
-      ? `עוד ${PART_B_MIN_SECONDS - seconds} שניות עד הדקה הראשונה${deduction > 0 ? `. עכשיו זה ${deduction === 1 ? "בלי ניקוד על פיתוח הנושא" : `הורדה של ${Math.round(deduction * 100)}% מפיתוח הנושא`}` : ""}`
+      ? `עוד ${PART_B_MIN_SECONDS - seconds} שניות עד הדקה הראשונה${deduction > 0 ? `. עכשיו זה ${deduction === 1 ? "בלי ניקוד על החלק הזה" : `הורדה של ${Math.round(deduction * 100)}% מהציון של החלק הזה`}` : ""}`
       : seconds <= PART_B_TARGET_SECONDS
         ? "באורך הנכון. אפשר לסיים בכל רגע עד שתי דקות."
         : "עברתם את שתי הדקות. כדאי לסגור במשפט אחד.";

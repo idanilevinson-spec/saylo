@@ -315,7 +315,7 @@ export const BAGRUT_SAMPLE_UNITS_SET3: BagrutSampleUnit[] = [
     writingTask: {
       promptEn:
         "Write about a person you see often but do not really know (a driver, a guard, a shop owner). Describe what you notice about them and what you imagine about their life.",
-      wordCountRange: [100, 120],
+      wordCountRange: [80, 100],
     },
   },
   {
@@ -463,7 +463,7 @@ export const BAGRUT_SAMPLE_UNITS_SET3: BagrutSampleUnit[] = [
     writingTask: {
       promptEn:
         "\"Young people today are never bored, and that is a problem.\" Do you agree? Write an essay presenting your opinion, with reasons and an example.",
-      wordCountRange: [120, 140],
+      wordCountRange: [100, 120],
     },
   },
   {

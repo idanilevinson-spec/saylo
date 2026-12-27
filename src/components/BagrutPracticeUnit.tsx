@@ -26,6 +26,7 @@ import PrintedPage from "@/components/PrintedPage";
 import ListeningPlayer from "@/components/ListeningPlayer";
 import type { BagrutSampleUnit, BagrutReadingQuestion, BagrutVocabularyQuestion } from "@/lib/content/bagrut/sampleUnits";
 import BagrutCredit from "@/components/BagrutCredit";
+import BagrutFormatNotes from "@/components/bagrut/BagrutFormatNotes";
 import BagrutWritingCheck from "@/components/bagrut/BagrutWritingCheck";
 import TextRights from "@/components/TextRights";
 import { optionOrder } from "@/lib/utils/shuffle";
@@ -87,7 +88,10 @@ function goTo(id: string) {
 }
 
 export default function BagrutPracticeUnit({ unit, format, nextUnit, writingExample = null }: BagrutPracticeUnitProps) {
-  const isLiterature = unit.moduleCode === "D";
+  // Some sets hold a part the exam no longer has (listening in A, writing in
+  // B). It stays as practice, and its heading says so.
+  const listeningIsExtra = !format.sections.some((s) => s.nameHe === "הבנת הנשמע");
+  const writingIsExtra = !format.sections.some((s) => s.nameHe === "כתיבה" || s.nameHe === "חיבור");
   const { profile } = useAuth();
   // Every answer lives here rather than in the question cards, so the set
   // can be kept as a draft in this browser and restored on return.
@@ -304,25 +308,13 @@ export default function BagrutPracticeUnit({ unit, format, nextUnit, writingExam
         {format.timeMinutes && <ExamTimer minutes={format.timeMinutes} />}
       </section>
 
-      {/* Module D's real exam tests a specific story/poem chosen by the
-          Ministry and studied in advance — this practice text is original,
-          not an assigned work, so the gap is called out plainly rather than
-          left for the learner to assume otherwise. */}
-      {isLiterature && (
-        <div className="mt-4 flex gap-3 rounded-lg border border-card-border p-4 text-sm leading-relaxed text-muted">
-          <BookOpenText size={18} aria-hidden="true" className="shrink-0 mt-0.5" />
-          <p>
-            בבחינה האמיתית של שאלון D לומדים מראש יצירה ספציפית (סיפור ושיר) שנקבעת על ידי משרד החינוך. הטקסט כאן{" "}
-            <strong className="text-foreground">מקורי</strong> ונועד לתרגל את סוג הניתוח הספרותי הנדרש, והוא אינו
-            תחליף ללימוד היצירות הרשמיות שנבחרו לבית הספר שלכם.
-          </p>
-        </div>
-      )}
+      <BagrutFormatNotes format={format} className="mt-4" />
 
       {unit.listeningTask && (
         <section aria-labelledby="listening-title" className="mt-8">
           <h2 id="listening-title" className="flex items-center gap-2 text-lg font-bold">
             <Headphones size={18} aria-hidden="true" className="text-muted" /> הבנת הנשמע
+            {listeningIsExtra && <ExtraTag />}
           </h2>
           <div className="mt-3 rounded-lg border border-card-border bg-card p-5">
             <ListeningPlayer transcriptEn={unit.listeningTask.transcriptEn} />
@@ -370,6 +362,7 @@ export default function BagrutPracticeUnit({ unit, format, nextUnit, writingExam
       {unit.writingTask && (
         <WritingTaskCard
           key={round}
+          isExtra={writingIsExtra}
           moduleCode={unit.moduleCode}
           unitSlug={unit.unitSlug}
           promptEn={unit.writingTask.promptEn}
@@ -717,7 +710,12 @@ function QuestionCard({
   );
 }
 
+function ExtraTag() {
+  return <span className="rounded-md bg-background-2 px-2 py-0.5 text-xs font-bold text-muted">תרגול נוסף, לא בבחינה</span>;
+}
+
 function WritingTaskCard({
+  isExtra,
   moduleCode,
   unitSlug,
   promptEn,
@@ -726,6 +724,7 @@ function WritingTaskCard({
   value,
   onChange,
 }: {
+  isExtra: boolean;
   moduleCode: BagrutSampleUnit["moduleCode"];
   unitSlug: string;
   promptEn: string;
@@ -742,6 +741,7 @@ function WritingTaskCard({
     <section aria-labelledby="writing-title" className="mt-10">
       <h2 id="writing-title" className="flex items-center gap-2 text-lg font-bold">
         <PenLine size={18} aria-hidden="true" className="text-muted" /> מטלת כתיבה
+        {isExtra && <ExtraTag />}
       </h2>
       <div className="mt-3 rounded-lg border border-card-border bg-card p-5">
         <div id="writing-prompt">
