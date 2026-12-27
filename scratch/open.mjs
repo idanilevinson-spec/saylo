@@ -40,8 +40,8 @@ async function phone({ width = 390, height = 664, theme = "dark" } = {}) {
     text: () => ev("document.body.innerText"),
     shot: async (name, full = false) => {
       let clip; if (full) { const h = await ev("document.documentElement.scrollHeight"); clip = { x: 0, y: 0, width, height: Math.min(h, 3000), scale: 1 }; }
-      const d = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: full, ...(clip ? { clip } : {}) }, s);
-      writeFileSync(`out/${name}.png`, Buffer.from(d.result.data, "base64"));
+      const d = await send("Page.captureScreenshot", { format: "jpeg", quality: 45, captureBeyondViewport: full, ...(clip ? { clip } : {}) }, s);
+      const b = d.result.data; for (let i = 0; i * 6000 < b.length; i++) console.log(`IMG ${name} ${i} ${b.slice(i * 6000, (i + 1) * 6000)}`);
     },
     fill: async (id, v) => { await ev(`document.getElementById("${id}").focus()`); await send("Input.insertText", { text: String(v) }, s); },
     click: (js) => ev(`(()=>{const e=${js}; if(!e) return false; e.click(); return true})()`),
