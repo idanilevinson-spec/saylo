@@ -58,7 +58,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "איך יודעים באיזה מסלול להתחיל?",
-    a: "אחרי ההרשמה בוחרים באזור הבגרות 3, 4 או 5 יח״ל ומתחילים לתרגל. מי שלא בטוח ברמה שלו יכול לעשות את מבחן הרמה באתר, שיש בו גם קטע קריאה קצר בפורמט הבגרות.",
+    a: "אחרי ההרשמה בוחרים באזור הבגרות 3, 4 או 5 יח״ל ומתחילים לתרגל. מי שלא בטוח ברמה שלו יכול לעשות את מבחן הרמה באפליקציה, שיש בו גם קטע קריאה קצר בפורמט הבגרות.",
   },
 ];
 
@@ -101,7 +101,7 @@ export default function EnglishBagrutPage() {
             href="/english-level-test"
             className="game-press inline-flex items-center gap-2 min-h-12 px-5 rounded-lg border border-card-border bg-card font-bold hover:border-primary/50 transition-[border-color,transform] duration-150"
           >
-            על מבחן הרמה
+            מבחן רמה קצר
           </Link>
         </div>
         <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1">

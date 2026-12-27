@@ -3,27 +3,29 @@ import { jsonLdHtml } from "@/lib/site/breadcrumbs";
 import { webPageJsonLd } from "@/lib/site/structuredData";
 import { pageOpenGraph } from "@/lib/og/meta";
 import Link from "next/link";
-import { BookOpen, PenLine, BookOpenText, Headphones, NotebookPen, ChevronLeft, type LucideIcon } from "lucide-react";
+import { BookOpen, PenLine, BookOpenText, Headphones, NotebookPen, type LucideIcon } from "lucide-react";
 import SiteFooter from "@/components/SiteFooter";
 import HubHeader from "@/components/HubHeader";
+import QuickLevelCheck from "@/components/levelCheck/QuickLevelCheck";
 import { getCanDoStatement } from "@/lib/content/canDoStatements";
 import { CEFR_NAME_HE } from "@/lib/content/levelOrder";
 import { getLevelCatalog } from "@/lib/content/levelCatalog";
 import type { CefrLevel } from "@/types/database";
 
-// Public page for "מבחן רמה באנגלית" searches: what the test checks, what
-// each level means, and what opens up after it. The per-level content
+// Public page for "מבחן רמה באנגלית" searches and for "what's your level?"
+// posts: a quick check right on the page with no sign-up, then what the full
+// test adds, what each level means, and what opens up after it. The per-level content
 // counts come from the database (cached), the can-do lines from the same
 // statements the app shows learners.
 
 const DESCRIPTION =
-  "מבחן רמה באנגלית של כ-10 דקות: אוצר מילים, דקדוק, קריאה והאזנה. בסופו רמה מ-A1 עד C2 לכל מיומנות בנפרד, ותוכנית תרגול יומית שבנויה עליה.";
+  "מבחן רמה קצר באנגלית, בחינם ובלי הרשמה: עד 12 שאלות, ובסופן הרמה המשוערת שלכם מ-A1 עד C2. באפליקציה מחכה מבחן מלא, גם בקריאה ובהאזנה.";
 
 export const metadata: Metadata = {
-  title: "מבחן רמה באנגלית לפי CEFR | Saylo",
+  title: "מבחן רמה באנגלית, חינם ובלי הרשמה | Saylo",
   description: DESCRIPTION,
   alternates: { canonical: "/english-level-test" },
-  openGraph: pageOpenGraph("מבחן רמה באנגלית לפי CEFR", DESCRIPTION, "/english-level-test"),
+  openGraph: pageOpenGraph("מבחן רמה באנגלית, חינם ובלי הרשמה", DESCRIPTION, "/english-level-test"),
 };
 
 const LEVELS: CefrLevel[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
@@ -46,7 +48,7 @@ export default async function EnglishLevelTestPage() {
         dangerouslySetInnerHTML={{
           __html: jsonLdHtml(
             webPageJsonLd({
-              name: "מבחן רמה באנגלית לפי CEFR",
+              name: "מבחן רמה באנגלית, חינם ובלי הרשמה",
               description: DESCRIPTION,
               path: "/english-level-test",
               trail: [
@@ -57,34 +59,25 @@ export default async function EnglishLevelTestPage() {
           ),
         }}
       />
-      <HubHeader title="מבחן רמה באנגלית">
+      <HubHeader title="מבחן רמה באנגלית: מה הרמה שלכם?" compact>
         <p className="mt-3 max-w-2xl text-lg text-muted leading-relaxed">
-          כ-10 דקות. בסוף מקבלים רמה לפי הסולם הבינלאומי (CEFR) לכל מיומנות בנפרד, כי קריאה ודיבור לא תמיד באותה רמה,
-          ותוכנית תרגול יומית שבנויה על התוצאה.
+          בלי הרשמה. עד 12 שאלות שמתאימות את עצמן לתשובות שלכם, והרמה מופיעה מיד בסוף.
         </p>
       </HubHeader>
 
       <div className="max-w-4xl mx-auto px-4 pb-16">
-        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-          <Link
-            href="/signup"
-            className="game-press inline-flex items-center gap-2 min-h-12 px-6 rounded-lg bg-primary text-primary-ink font-bold hover:bg-primary-hover transition-[background-color,transform] duration-150"
-          >
-            להתחיל את המבחן בחינם <ChevronLeft size={17} aria-hidden="true" />
-          </Link>
-          {/* Not ready to sign up yet: a few minutes of the real thing first. */}
-          <Link
-            href="/try"
-            className="font-bold text-primary-hover underline underline-offset-4 decoration-primary/40 hover:decoration-primary rounded focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
-          >
-            לנסות קודם שיעור קצר, בלי הרשמה
-          </Link>
+        <div className="mt-6 max-w-2xl">
+          <QuickLevelCheck />
         </div>
 
         <section aria-labelledby="parts" className="mt-14">
           <h2 id="parts" className="text-2xl sm:text-3xl font-black tracking-tight">
-            מה המבחן בודק
+            המבחן המלא, באפליקציה
           </h2>
+          <p className="mt-2 max-w-2xl text-muted leading-relaxed">
+            כ-10 דקות. בסופו רמה לכל מיומנות בנפרד, כי קריאה והאזנה לא תמיד באותה רמה, ותוכנית תרגול יומית שבנויה על
+            התוצאה. אפשר לעצור באמצע ולהמשיך אחר כך.
+          </p>
           <ul className="mt-5 grid grid-cols-2 sm:grid-cols-5 gap-px overflow-hidden rounded-lg border border-card-border bg-card-border">
             {/* Five parts in two columns on a phone: the last one spans the
                 row instead of leaving an empty grey cell beside it. */}
