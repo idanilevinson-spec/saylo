@@ -8,6 +8,7 @@ import HubHeader from "@/components/HubHeader";
 import BagrutCredit from "@/components/BagrutCredit";
 import { BAGRUT_MODULE_FORMATS, modulesForUnits, type BagrutStudyUnits } from "@/lib/content/bagrut/moduleFormats";
 import { BAGRUT_SAMPLE_UNITS } from "@/lib/content/bagrut/sampleUnits";
+import { OPEN_SET_CODES } from "@/lib/content/bagrut/openSets";
 import { BAGRUT_SKILLS, BAGRUT_SKILL_KIND_LABEL, type BagrutSkillKind } from "@/lib/content/bagrut/skills";
 import { TRIAL_DAYS } from "@/lib/subscriptions/plans";
 import { ORAL_EXAM_MINUTES, PART_POINTS, partName, type OralPart } from "@/lib/bagrut/oralRules";
@@ -103,6 +104,18 @@ export default function EnglishBagrutPage() {
             על מבחן הרמה
           </Link>
         </div>
+        <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span className="font-bold">ערכת בגרות פתוחה, בלי הרשמה:</span>
+          {OPEN_SET_CODES.map((code) => (
+            <Link
+              key={code}
+              href={`/english-bagrut/${code.toLowerCase()}#practice`}
+              className="inline-flex min-h-11 items-center font-bold text-primary underline-offset-4 hover:underline"
+            >
+              שאלון {code}
+            </Link>
+          ))}
+        </p>
 
         {/* The three tracks and their questionnaires */}
         <section aria-labelledby="tracks" className="mt-14">
