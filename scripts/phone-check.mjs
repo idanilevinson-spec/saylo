@@ -3,7 +3,7 @@ const base = "http://localhost:3100";
 const log = [];
 const note = (name, ok, extra = "") => log.push(`${ok ? "ok  " : "FAIL"} ${name} ${extra}`);
 const browser = await chromium.launch({ channel: "chrome" });
-const ctx = await browser.newContext({ viewport: { width: 390, height: 664 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, locale: "he-IL" });
+const ctx = await browser.newContext({ viewport: { width: 390, height: 664 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: "he-IL" });
 const page = await ctx.newPage();
 const steps = [];
 let mic = 0;
@@ -12,7 +12,7 @@ page.on("request", (r) => { if (r.url().includes("/api/funnel")) steps.push(r.po
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 const pics = {};
-const shot = async (n, full = false) => { pics[n] = (await page.screenshot({ type: "jpeg", quality: 45, fullPage: full })).toString("base64"); };
+const shot = async (n, full = false) => { pics[n] = (await page.screenshot({ type: "jpeg", quality: 40, fullPage: full })).toString("base64"); };
 await page.clock.install();
 await page.goto(`${base}/oral`);
 await page.clock.runFor(4000);
@@ -28,7 +28,7 @@ async function talk(seconds) {
   await page.clock.runFor(seconds * 1000 + 300);
 }
 const stop = () => page.getByRole("button", { name: "סיימתי" }).click();
-await talk(12); await shot("2-talking"); await stop(); await page.clock.runFor(500);
+await talk(12); await shot("2-talking"); const sb = await page.getByRole("button", { name: "סיימתי" }).boundingBox(); note("stop button above the corner buttons", sb.y + sb.height <= 608, JSON.stringify(sb)); await stop(); await page.clock.runFor(500);
 note("12 seconds gives 0", await page.getByText("0 נקודות על החלק הזה", { exact: true }).isVisible());
 await shot("3-result-12");
 await page.getByRole("button", { name: "עוד שאלה" }).click();

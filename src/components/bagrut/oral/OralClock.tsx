@@ -84,15 +84,16 @@ export default function OralClock() {
 
   return (
     <section aria-label="שעון דיבור לבגרות בעל פה" className="lit-plate rounded-lg border border-card-border bg-card p-4 sm:p-6">
-      <div role="group" aria-label="איזה חלק מתרגלים" className="grid grid-cols-2 gap-2">
+      {/* Out of the way while talking, so on a small phone the stop button
+          stands above the two corner launchers. */}
+      <div role="group" aria-label="איזה חלק מתרגלים" className={step === "talking" ? "hidden" : "grid grid-cols-2 gap-2"}>
         {(["A", "B"] as const).map((p) => (
           <button
             key={p}
             type="button"
             aria-pressed={part === p}
-            disabled={step === "talking"}
             onClick={() => reset(p, 0)}
-            className={`min-h-11 rounded-lg border px-2 text-sm font-bold transition-colors disabled:opacity-60 ${
+            className={`min-h-11 rounded-lg border px-2 text-sm font-bold transition-colors ${
               part === p ? "border-primary bg-primary text-primary-ink" : "border-card-border hover:border-primary/50"
             }`}
           >
@@ -101,7 +102,7 @@ export default function OralClock() {
         ))}
       </div>
 
-      <ol className="mt-4 space-y-2">
+      <ol className={step === "talking" ? "space-y-2" : "mt-4 space-y-2"}>
         {set.questions.map((q) => (
           <li key={q} className="rounded-lg bg-background-2 px-4 py-3">
             <EnglishText as="p" className="font-medium leading-relaxed">
