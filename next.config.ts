@@ -26,6 +26,13 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // Said and shown in the videos about the oral Bagrut. The tag is how a
+      // visitor who typed the address is told apart from any other visit.
+      {
+        source: "/oral",
+        destination: "/english-bagrut/oral?utm_source=video&utm_medium=social&utm_campaign=oral",
+        permanent: false,
+      },
       // A short address to say or show in TikTok videos (the profile has no
       // link). Lands on the trial lesson with a tag, so the visit counts in
       // marketing_visits like a tagged bio link. 307, so it can change later.

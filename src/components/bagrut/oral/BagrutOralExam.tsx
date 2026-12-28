@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ChevronLeft, Headphones, Mic, Pause, Play, RotateCcw } from "lucide-react";
 import EnglishText from "@/components/EnglishText";
@@ -11,6 +11,9 @@ import { pickSimulation, type OralSimulation } from "@/lib/bagrut/oralPick";
 import { examGrade, ORAL_EXAM_MINUTES, formatSeconds, partName, type OralPart, type OralUnits } from "@/lib/bagrut/oralRules";
 import { ORAL_LIMIT_ERROR } from "@/lib/bagrut/oralAllowance";
 import { startTrialClock } from "@/lib/subscriptions/trialClock";
+import { clearGoal } from "@/lib/access/signupGoal";
+import { googleRefusesBrowser } from "@/lib/site/inAppBrowser";
+import { Capacitor } from "@capacitor/core";
 import type { PartATopic } from "@/lib/content/bagrutOral";
 import OralRecorder, { type RecordedAnswer } from "./OralRecorder";
 import OralResults, { type GradedSet, type SetResult } from "./OralResults";
@@ -74,6 +77,7 @@ export default function BagrutOralExam() {
   // On first load the state already says "checking"; only the answer is set.
   useEffect(() => {
     fetchAvailability();
+    clearGoal();
   }, []);
 
   // The exam's own 30-minute clock, as information: practice is never cut off.
@@ -361,6 +365,9 @@ function Listen({ script, titleHe, onNext }: { script: string; titleHe: string; 
   );
 }
 
+const subscribeNever = () => () => {};
+const readInAppBrowser = () => !Capacitor.isNativePlatform() && googleRefusesBrowser(navigator.userAgent);
+
 function Intro({
   onStart,
   avail,
@@ -372,6 +379,9 @@ function Intro({
   units: OralUnits;
   onUnits: (units: OralUnits) => void;
 }) {
+  // The browsers inside Instagram and TikTok may refuse the microphone. Said
+  // before the start button, so the trial's one simulation isn't opened there.
+  const inAppBrowser = useSyncExternalStore(subscribeNever, readInAppBrowser, () => false);
   return (
     <div>
       <h1 className="text-3xl sm:text-4xl font-black tracking-tight">סימולציה: בגרות בעל פה</h1>
@@ -419,6 +429,12 @@ function Intro({
         <li>ההקלטות והתשובות לא נשמרות אצלנו. הן נשלחות רק לזיהוי הדיבור ולבדיקה, ונעלמות כשסוגרים את הדף.</li>
         <li>השאלות והקטעים נכתבו על ידי Saylo במבנה של הבחינה. הם לא שאלות של משרד החינוך.</li>
       </ul>
+      {inAppBrowser && (
+        <p role="note" className="mt-5 rounded-lg border border-card-border bg-background-2 px-4 py-3 text-sm leading-relaxed">
+          פתחתם את האתר מתוך אפליקציה אחרת, ושם המיקרופון לא תמיד עובד. כדאי לפתוח את saylolearn.com ב-Safari או
+          ב-Chrome, להתחבר ולהתחיל משם.
+        </p>
+      )}
       {(avail === "day" || avail === "trial") && (
         <p role="status" className="mt-7 rounded-lg bg-background-2 px-4 py-3 text-sm">
           {avail === "trial"
