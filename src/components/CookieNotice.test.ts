@@ -36,6 +36,10 @@ describe("sitsInPage", () => {
     expect(sitsInPage("/login")).toBe(true);
   });
 
+  it("keeps it off the oral exam's clock", () => {
+    expect(sitsInPage("/english-bagrut/oral")).toBe(true);
+  });
+
   it("floats everywhere else", () => {
     for (const p of ["/", "/signup-something", "/english-bagrut", "/try-something", "/dashboard", null]) {
       expect(sitsInPage(p), String(p)).toBe(false);
