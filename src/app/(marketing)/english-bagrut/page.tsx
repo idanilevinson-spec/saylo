@@ -8,6 +8,7 @@ import HubHeader from "@/components/HubHeader";
 import BagrutCredit from "@/components/BagrutCredit";
 import { BAGRUT_MODULE_FORMATS, modulesForUnits, type BagrutStudyUnits } from "@/lib/content/bagrut/moduleFormats";
 import { BAGRUT_SAMPLE_UNITS } from "@/lib/content/bagrut/sampleUnits";
+import { OPEN_SET_CODES } from "@/lib/content/bagrut/openSets";
 import { BAGRUT_SKILLS, BAGRUT_SKILL_KIND_LABEL, type BagrutSkillKind } from "@/lib/content/bagrut/skills";
 import { TRIAL_DAYS } from "@/lib/subscriptions/plans";
 import { ORAL_EXAM_MINUTES, PART_POINTS, partName, type OralPart } from "@/lib/bagrut/oralRules";
@@ -57,7 +58,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "איך יודעים באיזה מסלול להתחיל?",
-    a: "אחרי ההרשמה בוחרים באזור הבגרות 3, 4 או 5 יח״ל ומתחילים לתרגל. מי שלא בטוח ברמה שלו יכול לעשות את מבחן הרמה באתר, שיש בו גם קטע קריאה קצר בפורמט הבגרות.",
+    a: "אחרי ההרשמה בוחרים באזור הבגרות 3, 4 או 5 יח״ל ומתחילים לתרגל. מי שלא בטוח ברמה שלו יכול לעשות את מבחן הרמה באפליקציה, שיש בו גם קטע קריאה קצר בפורמט הבגרות.",
   },
 ];
 
@@ -112,9 +113,21 @@ export default function EnglishBagrutPage() {
             href="/english-level-test"
             className="game-press inline-flex items-center gap-2 min-h-12 px-5 rounded-lg border border-card-border bg-card font-bold hover:border-primary/50 transition-[border-color,transform] duration-150"
           >
-            על מבחן הרמה
+            מבחן רמה קצר
           </Link>
         </div>
+        <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span className="font-bold">ערכת בגרות פתוחה, בלי הרשמה:</span>
+          {OPEN_SET_CODES.map((code) => (
+            <Link
+              key={code}
+              href={`/english-bagrut/${code.toLowerCase()}#practice`}
+              className="inline-flex min-h-11 items-center font-bold text-primary underline-offset-4 hover:underline"
+            >
+              שאלון {code}
+            </Link>
+          ))}
+        </p>
 
         {/* The three tracks and their questionnaires */}
         <section aria-labelledby="tracks" className="mt-14">

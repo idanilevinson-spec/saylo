@@ -9,7 +9,7 @@ export default function LandingFreeResources({ grammarTopics, words }: { grammar
   const items = [
     { href: "/english-grammar", title: "דקדוק באנגלית", detail: `${grammarTopics} נושאים, לכל אחד הסבר בעברית ודוגמאות` },
     { href: "/english-vocabulary", title: "אוצר מילים לפי נושא", detail: `${words} מילים עם תרגום, הגייה ומשפט לדוגמה` },
-    { href: "/english-level-test", title: "מה לומדים בכל רמה", detail: "מ-A1 עד C2, עם המילים והנושאים של כל רמה" },
+    { href: "/english-level-test", title: "מה הרמה שלכם באנגלית?", detail: "מבחן קצר בלי הרשמה, והרמה מופיעה מיד בסוף" },
     { href: "/english-bagrut", title: "הכנה לבגרות", detail: "איך בנוי כל שאלון, A עד G, ומה הוא בודק" },
   ];
 
@@ -19,7 +19,7 @@ export default function LandingFreeResources({ grammarTopics, words }: { grammar
         <h2 id="free-title" className="reveal-wipe text-2xl sm:text-3xl font-black tracking-tight">
           אפשר להציץ גם בלי חשבון
         </h2>
-        <p className="mt-2 max-w-xl text-muted leading-relaxed">ההסברים והמילים שבאפליקציה פתוחים לכולם. התרגול, החזרה והמורה מחכים אחרי ההרשמה.</p>
+        <p className="mt-2 max-w-xl text-muted leading-relaxed">ההסברים, המילים ומבחן רמה קצר פתוחים לכולם. התרגול, החזרה והמורה מחכים אחרי ההרשמה.</p>
         <ul className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-2">
           {items.map((item, i) => (
             <li key={item.href} className="reveal-item" style={{ "--col": i % 2 } as CSSProperties}>

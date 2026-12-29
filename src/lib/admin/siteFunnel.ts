@@ -23,9 +23,9 @@ export interface SiteFunnelSummary {
 const MAIN_STEPS: [FunnelStep, string][] = [
   ["visit", "נכנסו לאתר"],
   ["try_view", "ראו את שיעור הניסיון"],
-  ["try_start", "ענו על שאלה ראשונה"],
-  ["try_finish", "סיימו את שיעור הניסיון"],
-  ["try_signup_click", "לחצו \"ליצור חשבון\" בסוף השיעור"],
+  ["try_start", "ענו על שאלה ראשונה (שיעור ניסיון, בדיקת רמה או ערכת בגרות)"],
+  ["try_finish", "סיימו שיעור ניסיון, בדיקת רמה או ערכת בגרות"],
+  ["try_signup_click", "לחצו \"ליצור חשבון\" בסוף התרגול הפתוח"],
   ["signup_view", "ראו את טופס ההרשמה"],
   ["signup_terms_blocked", "נעצרו כי לא סימנו את התנאים"],
   ["signup_submit", "שלחו הרשמה"],

@@ -41,6 +41,13 @@ const nextConfig: NextConfig = {
         destination: "/try?utm_source=tiktok&utm_medium=social&utm_campaign=short-link",
         permanent: false,
       },
+      // The same for videos that ask "what's your level?": lands on the quick
+      // level check.
+      {
+        source: "/level",
+        destination: "/english-level-test?utm_source=video&utm_medium=social&utm_campaign=level-link",
+        permanent: false,
+      },
     ];
   },
 };

@@ -55,15 +55,16 @@ export function isQuestionScreen(pathname: string | null): boolean {
   return !!pathname && QUESTION_SCREENS.some((re) => re.test(pathname));
 }
 
-// The trial lesson is where people from a social post land, so its first
-// screen is the first thing they see of Saylo. Floating, the notice lay on
-// the teacher's question on a phone and on the send button on a laptop. They
+// The trial lesson and the quick level check are where people from a social
+// post land, so the first screen there is the first thing they see of Saylo.
+// Floating, the notice lay on the teacher's question on a phone and on the
+// send button on a laptop. They
 // may never open another page, so it isn't put off as on the screens above:
 // it stands at the end of the page instead of floating over it.
 //
 // The sign-up and login cards run past the bottom of a phone screen too, and
 // the notice lay on the Google button and the email fields.
-const IN_PAGE_SCREENS = [/^\/(try|signup|login)$/];
+const IN_PAGE_SCREENS = [/^\/(try|english-level-test|signup|login)$/];
 
 export function sitsInPage(pathname: string | null): boolean {
   // The oral exam's clock is where its videos lead, like the trial lesson.

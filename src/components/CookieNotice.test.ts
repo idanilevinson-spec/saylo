@@ -31,6 +31,10 @@ describe("sitsInPage", () => {
     expect(isQuestionScreen("/try")).toBe(false);
   });
 
+  it("keeps it off the level check's answers", () => {
+    expect(sitsInPage("/english-level-test")).toBe(true);
+  });
+
   it("keeps it off the sign-up and login forms", () => {
     expect(sitsInPage("/signup")).toBe(true);
     expect(sitsInPage("/login")).toBe(true);

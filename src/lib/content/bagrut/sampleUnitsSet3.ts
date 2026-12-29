@@ -50,13 +50,13 @@ Now the program includes school news, interviews with teachers and short music r
 
 The station has also changed the way the school shares information. Instead of long announcements over the loudspeaker, important news is now presented by students in a short and friendly way. Last month the team interviewed the school's oldest teacher before she retired, and many students said it was the first time they had heard her story. The team now hopes to record a weekly program that families can listen to at home.`;
 
-const PHONE_LUNCH_PASSAGE = `For one month last spring, the cafeteria at Givat Oranim High School became a phone-free zone during lunch. The idea did not come from the principal but from the student council, after a survey showed that many students felt their lunch break was "quiet but not relaxing." Most tables, they noticed, were full of people sitting together while looking at separate screens.
+const PHONE_LUNCH_PASSAGE = `For one month last spring, the cafeteria at Givat Oranim High School became a phone-free zone during lunch. The idea did not come from the principal but from the student council, after a survey showed that many students felt their lunch break was "quiet but not relaxing." Most tables, the council noticed, were full of people sitting together while looking at separate screens.
 
 The rules were simple. Phones stayed in bags or in a basket at the entrance, and anyone who needed to make an urgent call could step outside. To make the break more interesting, the council placed board games, card games and a few puzzles on the tables. At first many students complained. Some said it was unfair to treat teenagers like children, and others simply ate quickly and left. A few even tried to hide their phones under the table until a friend reminded them of the rules.
 
 After the first week, however, something changed. Groups that had never spoken before began playing cards together, and the noise level in the cafeteria went up in a way the staff described as "the good kind of noisy." A few students who usually sat alone found themselves invited into games. Teachers on lunch duty said that arguments became less common, although nobody could say for certain whether the phones were the reason.
 
-When the month ended, the council asked students to vote on whether to continue. The result was close: a small majority chose to keep phone-free lunches on two days a week rather than every day. The council felt this was a reasonable compromise, because it allowed students to decide for themselves instead of having a rule imposed on them.`;
+When the month ended, the council asked students to vote on whether to continue, and how often. The result was close: a small majority chose to keep phone-free lunches on two days a week rather than every day. The council felt this was a reasonable compromise, because it allowed students to decide for themselves instead of having a rule imposed on them.`;
 
 const BUS_DRIVER_STORY = `Every morning at 6:40, Avner started the number 12 bus and drove the same route through the quiet streets of the town. He had done it for twenty-two years. Passengers rarely looked at him; they looked at their phones, out of the window, or at nothing at all.
 
@@ -267,7 +267,7 @@ export const BAGRUT_SAMPLE_UNITS_SET3: BagrutSampleUnit[] = [
       {
         formatHe: "שאלה פתוחה",
         promptEn: "Why did the council see the final decision as a reasonable compromise?",
-        modelAnswerHe: "תשובה מקובלת: כי התלמידים בחרו בעצמם, בהצבעה, במקום שכלל ייכפה עליהם.",
+        modelAnswerHe: "תשובה מקובלת: כי התלמידים בחרו בעצמם, בהצבעה, במקום שכלל ייכפה עליהם. אפשר להוסיף: יומיים בשבוע הם אמצע הדרך בין כל יום לבין בכלל לא.",
       },
     ],
     writingTask: {
