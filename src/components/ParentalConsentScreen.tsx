@@ -32,6 +32,13 @@ export default function ParentalConsentScreen() {
           ההורה כבר אישר? להמשיך
         </button>
         <p className="mt-2">
+          {/* Open to everyone and records nothing, so there is something to do
+              while the parent's approval is on its way. */}
+          <Link href="/english-bagrut/oral" className="text-primary hover:underline">
+            בינתיים: שעון דיבור לבגרות בעל פה
+          </Link>
+        </p>
+        <p className="mt-2">
           <Link href="/profile" className="text-muted hover:underline">
             לפרופיל ולהגדרות החשבון
           </Link>

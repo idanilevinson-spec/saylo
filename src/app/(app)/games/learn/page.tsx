@@ -15,6 +15,7 @@ import {
   type MasteryTier,
 } from "@/lib/games/learn";
 import { recordGameAnswer } from "@/lib/games/recordGameAnswer";
+import { withTimeout, GAME_SAVE_TIMEOUT_MS } from "@/lib/utils/withTimeout";
 import { checkSpelling } from "@/lib/games/spelling";
 import { supabase } from "@/lib/supabase/browserClient";
 import { playCorrectSound, playIncorrectSound, playCompleteSound } from "@/lib/sound/effects";
@@ -162,11 +163,15 @@ function LearnModePageInner({ onReplay }: { onReplay: () => void }) {
     const item = question.item;
     // A save that fails (a moment without signal) must not leave the word
     // on the screen with no way on; it then keeps the level it had.
-    const res = await recordGameAnswer(
-      profile.id,
-      item.vocabularyItemId,
-      isCorrect,
-      question.type === "mcq" ? "vocab_learn_mcq" : "vocab_learn_recall"
+    // So must one that hangs: after GAME_SAVE_TIMEOUT_MS the round goes on.
+    const res = await withTimeout(
+      recordGameAnswer(
+        profile.id,
+        item.vocabularyItemId,
+        isCorrect,
+        question.type === "mcq" ? "vocab_learn_mcq" : "vocab_learn_recall"
+      ),
+      GAME_SAVE_TIMEOUT_MS
     ).catch(() => null);
     xpAwardedRef.current += res?.xpAwarded ?? 0;
     const repetitions = res?.repetitions ?? item.repetitions;

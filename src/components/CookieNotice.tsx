@@ -67,7 +67,8 @@ export function isQuestionScreen(pathname: string | null): boolean {
 const IN_PAGE_SCREENS = [/^\/(try|english-level-test|signup|login)$/];
 
 export function sitsInPage(pathname: string | null): boolean {
-  return !!pathname && IN_PAGE_SCREENS.some((re) => re.test(pathname));
+  // The oral exam's clock is where its videos lead, like the trial lesson.
+  return !!pathname && (pathname === "/english-bagrut/oral" || IN_PAGE_SCREENS.some((re) => re.test(pathname)));
 }
 
 const FLOATING =

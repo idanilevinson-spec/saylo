@@ -7,6 +7,7 @@ import { useAuth } from "@/context/AuthProvider";
 import GameResults, { withReplay, type MissedWord } from "@/components/games/GameResults";
 import { getDailyReview, type DueReviewItem } from "@/lib/srs/queue";
 import { recordGameAnswer } from "@/lib/games/recordGameAnswer";
+import { withTimeout, GAME_SAVE_TIMEOUT_MS } from "@/lib/utils/withTimeout";
 import { playCorrectSound, playIncorrectSound, playCompleteSound, playLevelUpSound } from "@/lib/sound/effects";
 import { supabase } from "@/lib/supabase/browserClient";
 import { shuffle } from "@/lib/utils/shuffle";
@@ -205,7 +206,10 @@ function WordCatchPage({ onReplay }: { onReplay: () => void }) {
         scoreRef.current += POINTS_PER_CATCH * (waveIndex + 1);
         setScore(scoreRef.current);
         if (streakRef.current >= STREAK_BONUS_THRESHOLD) {
-          await runSerially(() => awardXp(profile.id, "vocab_game_catch_streak", STREAK_BONUS_XP)).catch(() => undefined);
+          await withTimeout(
+            runSerially(() => awardXp(profile.id, "vocab_game_catch_streak", STREAK_BONUS_XP)),
+            GAME_SAVE_TIMEOUT_MS
+          ).catch(() => undefined);
           xpAwardedRef.current += STREAK_BONUS_XP;
           setStreakBonus((b) => b + STREAK_BONUS_XP);
         }
@@ -214,8 +218,11 @@ function WordCatchPage({ onReplay }: { onReplay: () => void }) {
         streakRef.current = 0;
         setMissed((m) => [...m, { headword: item.headword, translationHe: item.translationHe }]);
       }
-      // A save that fails (a moment without signal) must not stop the round.
-      const res = await recordGameAnswer(profile.id, item.vocabularyItemId, isCorrect, "vocab_game_catch").catch(() => null);
+      // A save that fails or hangs (a moment without signal) must not stop the round.
+      const res = await withTimeout(
+        recordGameAnswer(profile.id, item.vocabularyItemId, isCorrect, "vocab_game_catch"),
+        GAME_SAVE_TIMEOUT_MS
+      ).catch(() => null);
       xpAwardedRef.current += res?.xpAwarded ?? 0;
 
       function advanceTo(nextIdx: number) {

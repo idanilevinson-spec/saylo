@@ -5,6 +5,7 @@ import { Zap } from "lucide-react";
 import { useAuth } from "@/context/AuthProvider";
 import GameResults, { withReplay, type MissedWord } from "@/components/games/GameResults";
 import { supabase } from "@/lib/supabase/browserClient";
+import { withTimeout, GAME_SAVE_TIMEOUT_MS } from "@/lib/utils/withTimeout";
 import { getDailyReview, type DueReviewItem } from "@/lib/srs/queue";
 import { startAttempt } from "@/lib/exercises/recordAttempt";
 import { runSerially } from "@/lib/gamification/answerTail";
@@ -115,13 +116,17 @@ function SpeedRoundPage({ onReplay }: { onReplay: () => void }) {
   async function advance() {
     if (!profile || !items) return;
     if (index + 1 >= items.length) {
-      await supabase.from("vocabulary_game_sessions").insert({
-        profile_id: profile.id,
-        game_type: "speed_round",
-        total_questions: items.length,
-        correct_count: correctCountRef.current,
-        xp_awarded: bonusXpRef.current,
-      });
+      // Results must not wait on a save that hangs (a weak signal).
+      await withTimeout(
+        supabase.from("vocabulary_game_sessions").insert({
+          profile_id: profile.id,
+          game_type: "speed_round",
+          total_questions: items.length,
+          correct_count: correctCountRef.current,
+          xp_awarded: bonusXpRef.current,
+        }),
+        GAME_SAVE_TIMEOUT_MS
+      ).catch(() => undefined);
       playCompleteSound();
       setFinished(true);
     } else {

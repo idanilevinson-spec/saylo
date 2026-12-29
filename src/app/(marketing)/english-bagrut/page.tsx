@@ -82,6 +82,18 @@ export default function EnglishBagrutPage() {
       </HubHeader>
 
       <div className="max-w-4xl mx-auto px-4 pb-16">
+        {/* The oral exam is what the videos talk about, and its section is a
+            long scroll down on a phone, so it gets a line at the top. */}
+        <Link
+          href="/english-bagrut/oral"
+          className="game-press mt-6 flex min-h-14 items-center justify-between gap-3 rounded-lg border border-primary/60 bg-card px-5 py-3 font-bold hover:border-primary transition-[border-color,transform] duration-150"
+        >
+          <span>
+            באתם בגלל הבגרות בעל פה?
+            <span className="block text-sm font-normal text-muted">בדקו בחינם כמה נקודות יורדות על תשובה קצרה</span>
+          </span>
+          <ChevronLeft size={18} aria-hidden="true" className="shrink-0 text-primary" />
+        </Link>
         <div className="mt-6 flex flex-wrap gap-2">
           <Link
             href="/signup"
@@ -191,6 +203,11 @@ export default function EnglishBagrutPage() {
           <p className="mt-3 text-sm text-muted leading-relaxed">
             זו סימולציה של Saylo, לא בחינה רשמית. הציון הוא הערכה של AI, לא ציון של בוחן. השאלות והקטעים נכתבו על ידינו
             ואינם שאלות של משרד החינוך. בתקופת הניסיון: {TRIAL_SIMULATIONS === 1 ? "סימולציה אחת" : `${TRIAL_SIMULATIONS} סימולציות`}. במנוי: עד {PAID_SIMULATIONS_PER_DAY} סימולציות ביום.
+          </p>
+          <p className="mt-3">
+            <Link href="/english-bagrut/oral" className="font-bold text-primary underline-offset-4 hover:underline">
+              לשעון הדיבור ולכל הכללים של הבחינה
+            </Link>
           </p>
         </section>
 

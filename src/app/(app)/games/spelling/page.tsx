@@ -7,6 +7,7 @@ import { PenTool, Star } from "lucide-react";
 import { useAuth } from "@/context/AuthProvider";
 import GameResults, { withReplay, type MissedWord } from "@/components/games/GameResults";
 import { supabase } from "@/lib/supabase/browserClient";
+import { withTimeout, GAME_SAVE_TIMEOUT_MS } from "@/lib/utils/withTimeout";
 import { getDailyReview, type DueReviewItem } from "@/lib/srs/queue";
 import { recordGameAnswer } from "@/lib/games/recordGameAnswer";
 import { maskWord, checkSpelling, clozeSentence } from "@/lib/games/spelling";
@@ -117,13 +118,17 @@ function SpellingChallengePage({ onReplay }: { onReplay: () => void }) {
   async function advance() {
     if (!profile || !items) return;
     if (index + 1 >= items.length) {
-      await supabase.from("vocabulary_game_sessions").insert({
-        profile_id: profile.id,
-        game_type: "spelling",
-        total_questions: items.length,
-        correct_count: correctCountRef.current,
-        xp_awarded: xpAwardedRef.current,
-      });
+      // Results must not wait on a save that hangs (a weak signal).
+      await withTimeout(
+        supabase.from("vocabulary_game_sessions").insert({
+          profile_id: profile.id,
+          game_type: "spelling",
+          total_questions: items.length,
+          correct_count: correctCountRef.current,
+          xp_awarded: xpAwardedRef.current,
+        }),
+        GAME_SAVE_TIMEOUT_MS
+      ).catch(() => undefined);
       playCompleteSound();
       setFinished(true);
     } else {
